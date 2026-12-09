@@ -1,30 +1,14 @@
 /* ==========================================
-   SPOLEČNÉ MENU, PATIČKA A EFEKTY PRO VŠECHNY STRÁNKY
+   SPOLEČNÉ MENU A PATIČKA PRO VŠECHNY STRÁNKY
    Menu i patičku vkládá soubor layout.js.
    Když chceš změnit odkazy, uprav layout.js.
    ========================================== */
-
-/* Písma celého webu: Cinzel na nadpisy, Manrope na text */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Manrope:wght@400;500;700;800&display=swap');
-
-/* Barva akcentu se mění podle světa (viz js/svety.js) – díky @property plynule */
-@property --akcent {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #a855f7;
-}
 
 :root {
     --nav-vyska: 64px;
     --barva-fialova: #a855f7;
     --barva-tyrkysova: #0fa;
-    --akcent: #a855f7;
-    --pismo-nadpis: 'Cinzel', 'Times New Roman', serif;
-    --pismo-text: 'Manrope', 'Arial', sans-serif;
-    --plynule: cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-body { transition: --akcent 0.8s ease; }
 
 body {
     padding-top: var(--nav-vyska); /* místo pro pevné menu nahoře */
@@ -47,13 +31,12 @@ body {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    font-family: var(--pismo-text);
+    font-family: 'Arial', sans-serif;
 }
 
 .site-nav__logo {
-    font-family: var(--pismo-nadpis);
-    font-weight: 900;
-    font-size: 1.3rem;
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: 1.25rem;
     letter-spacing: 6px;
     color: #fff;
     text-decoration: none;
@@ -61,7 +44,7 @@ body {
 }
 
 .site-nav__logo:hover {
-    text-shadow: 0 0 14px var(--akcent);
+    text-shadow: 0 0 12px var(--barva-fialova);
 }
 
 .site-nav__menu {
@@ -84,30 +67,9 @@ body {
     transition: color 0.2s;
 }
 
-.site-nav__menu a { position: relative; }
-
-/* Podtržení, které se při najetí "rozjede" do stran */
-.site-nav__menu a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -6px;
-    height: 2px;
-    background: var(--akcent);
-    box-shadow: 0 0 8px var(--akcent);
-    transform: scaleX(0);
-    transition: transform 0.35s var(--plynule);
-}
-
 .site-nav__menu a:hover,
 .site-nav__menu a[aria-current="page"] {
-    color: #fff;
-}
-
-.site-nav__menu a:hover::after,
-.site-nav__menu a[aria-current="page"]::after {
-    transform: scaleX(1);
+    color: var(--barva-tyrkysova);
 }
 
 /* Položky, které ještě nefungují (obchod, přihlášení, košík) */
@@ -138,14 +100,14 @@ body {
     border-radius: 6px;
     background: transparent;
     color: #ddd;
-    font: 700 0.85rem var(--pismo-text);
+    font: bold 0.85rem 'Arial', sans-serif;
     letter-spacing: 1px;
     text-transform: uppercase;
     white-space: nowrap;
 }
 
 .site-nav__tlacitko { text-decoration: none; position: relative; transition: border-color 0.2s, color 0.2s; }
-.site-nav__tlacitko:hover { border-color: var(--akcent); color: #fff; box-shadow: 0 0 14px color-mix(in srgb, var(--akcent) 35%, transparent); }
+.site-nav__tlacitko:hover { border-color: var(--barva-tyrkysova); color: #fff; }
 
 /* Číslo u košíku */
 .site-nav__pocet {
@@ -156,7 +118,7 @@ body {
     height: 20px;
     padding: 0 5px;
     border-radius: 10px;
-    background: var(--akcent);
+    background: var(--barva-tyrkysova);
     color: #000;
     font-size: 0.75rem;
     line-height: 20px;
@@ -189,14 +151,13 @@ li[hidden] { display: none !important; }
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     background: #050505;
     color: #777;
-    font-family: var(--pismo-text);
+    font-family: 'Arial', sans-serif;
     font-size: 0.9rem;
     text-align: center;
 }
 
 .site-footer__logo {
-    font-family: var(--pismo-nadpis);
-    font-weight: 900;
+    font-family: 'Arial Black', 'Arial', sans-serif;
     color: #ddd;
     letter-spacing: 6px;
     font-size: 1.1rem;
@@ -222,7 +183,7 @@ li[hidden] { display: none !important; }
 .site-footer p a { color: #777; }
 
 .site-footer__odkazy a:hover {
-    color: var(--akcent);
+    color: var(--barva-tyrkysova);
 }
 
 /* --- MOBIL --- */
@@ -256,82 +217,4 @@ li[hidden] { display: none !important; }
     }
 
     .site-nav.je-otevrene .site-nav__menu { display: flex; }
-}
-
-/* ==========================================
-   EFEKTY (ovládá je layout.js)
-   ========================================== */
-
-/* Přechod mezi stránkami: barevná clona, která se roztáhne/stáhne */
-.prechod {
-    position: fixed;
-    inset: 0;
-    z-index: 5000;
-    background: radial-gradient(circle at center, color-mix(in srgb, var(--prechod-barva, #a855f7) 45%, #050505) 0%, #050505 70%);
-    pointer-events: none;
-    clip-path: circle(0% at var(--prechod-x, 50%) var(--prechod-y, 50%));
-    transition: clip-path 0.6s var(--plynule);
-}
-.prechod.je-zavrene { clip-path: circle(150% at var(--prechod-x, 50%) var(--prechod-y, 50%)); }
-
-/* Prvky s atributem data-odhalit plynule vyjedou, když se dostanou na obrazovku */
-.js [data-odhalit] {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.9s var(--plynule), transform 0.9s var(--plynule);
-    transition-delay: var(--zpozdeni, 0s);
-}
-.js [data-odhalit].je-videt { opacity: 1; transform: none; }
-
-/* Běžící pás s nápisy */
-.pas {
-    position: relative;
-    z-index: 2;
-    overflow: hidden;
-    padding: 22px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(5, 5, 8, 0.6);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-}
-.pas__obsah {
-    display: flex;
-    width: max-content;
-    animation: pas-jede 40s linear infinite;
-}
-.pas__obsah span {
-    padding: 0 28px;
-    font-family: var(--pismo-nadpis);
-    font-weight: 900;
-    font-size: clamp(1.6rem, 4vw, 3rem);
-    letter-spacing: 4px;
-    white-space: nowrap;
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
-}
-.pas__obsah span:nth-child(even) {
-    color: var(--akcent);
-    -webkit-text-stroke: 0;
-    text-shadow: 0 0 18px var(--akcent);
-}
-.pas:hover .pas__obsah { animation-play-state: paused; }
-@keyframes pas-jede { to { transform: translateX(-50%); } }
-
-/* 3D náklon karet (data-naklon) a odlesk podle polohy myši */
-[data-naklon] {
-    transform-style: preserve-3d;
-    transition: transform 0.5s var(--plynule);
-    will-change: transform;
-}
-[data-naklon].je-nakloneno { transition: transform 0.1s linear; }
-
-/* Kdo má v systému vypnuté animace, dostane klidnou verzi */
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-    .js [data-odhalit] { opacity: 1; transform: none; }
 }
