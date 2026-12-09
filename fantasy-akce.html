@@ -3,25 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fantasy Realm - WonderLands</title>
+    <title>Fantasy – VondrLands</title>
+    <meta name="description" content="Fantasy svět VondrLands – temné hvozdy, prastará magie a epické bitvy. Svět se právě připravuje.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Metamorphous&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
-    
+
+    <!-- Společný vzhled všech světů + menu a patička -->
+    <link rel="stylesheet" href="akce.css">
+    <link rel="stylesheet" href="layout.css">
+
+    <!-- Barvy a efekty jen pro tento svět -->
     <style>
-        /* --- ZÁKLADNÍ NASTAVENÍ A POSUVNÍK --- */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
         body {
-            background-color: #050505;
-            background-image: radial-gradient(circle at center, rgba(30, 10, 50, 0.6) 0%, rgba(5, 5, 5, 0.95) 100%), url('fantasyles.jpeg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: #d4cfc5;
+            background-image: radial-gradient(circle at center, rgba(30, 10, 50, 0.6) 0%, rgba(5, 5, 5, 0.95) 100%), url('img/fantasyles.webp');
             font-family: 'Cinzel', serif;
-            min-height: 100vh;
-            overflow-x: hidden;
         }
 
         /* Temný magický posuvník */
@@ -30,26 +27,13 @@
         ::-webkit-scrollbar-thumb { background: #581c87; border-radius: 5px; border: 1px solid #a855f7; }
         ::-webkit-scrollbar-thumb:hover { background: #7e22ce; }
 
-        /* --- LÉTAJÍCÍ RUNY (POZADÍ) --- */
-        .magic-runes {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-        
+        /* --- LÉTAJÍCÍ RUNY --- */
         .floating-rune {
-            position: absolute;
-            color: rgba(233, 213, 255, 0.6); 
+            color: rgba(233, 213, 255, 0.6);
             text-shadow: 0 0 10px #c084fc, 0 0 20px #a855f7, 0 0 40px #7e22ce;
             animation: float-rune infinite linear;
-            opacity: 0;
-            user-select: none;
             font-family: 'Cinzel', sans-serif;
         }
-
-        /* Různé velikosti, pozice a rychlosti pro každou runu */
         .floating-rune:nth-child(1) { left: 10%; font-size: 2rem; animation-duration: 18s; animation-delay: 0s; }
         .floating-rune:nth-child(2) { left: 85%; font-size: 3.5rem; animation-duration: 25s; animation-delay: -5s; color: rgba(192, 132, 252, 0.4); }
         .floating-rune:nth-child(3) { left: 50%; font-size: 1.5rem; animation-duration: 15s; animation-delay: -2s; }
@@ -57,8 +41,6 @@
         .floating-rune:nth-child(5) { left: 75%; font-size: 2.5rem; animation-duration: 22s; animation-delay: -12s; }
         .floating-rune:nth-child(6) { left: 40%; font-size: 1.8rem; animation-duration: 19s; animation-delay: -7s; }
         .floating-rune:nth-child(7) { left: 65%; font-size: 3rem; animation-duration: 28s; animation-delay: -15s; }
-
-        /* Animace: Stoupání vzhůru a pomalá rotace o 360 stupňů */
         @keyframes float-rune {
             0% { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
             20% { opacity: 0.8; }
@@ -67,57 +49,29 @@
         }
 
         /* --- HLAVIČKA --- */
-        header {
-            position: relative;
-            text-align: center;
-            padding: 100px 20px 40px;
-            z-index: 2;
-        }
-
         .stewie-notice {
-            position: absolute;
-            top: 60px;
-            left: 50%;
-            transform: translateX(-50%);
             color: #d4af37;
             font-family: 'Metamorphous', cursive;
             font-size: 1rem;
-            letter-spacing: 5px;
-            text-transform: uppercase;
             text-shadow: 0 0 10px #d4af37;
             animation: whisper 3s infinite alternate ease-in-out;
         }
-
         @keyframes whisper {
             0% { opacity: 0.3; transform: translateX(-50%) translateY(0); filter: blur(1px); }
             100% { opacity: 1; transform: translateX(-50%) translateY(-5px); filter: blur(0); }
         }
-
         h1 {
             font-family: 'Metamorphous', cursive;
-            font-size: 6rem;
             color: #ffffff;
             text-shadow: 0 0 20px #7e22ce, 0 0 40px #581c87, 0 0 80px #3b0764;
-            letter-spacing: 12px;
-            text-transform: uppercase;
-            margin-bottom: 20px;
         }
 
-        /* --- OBSIDIÁNOVÁ DESKA (HLAVNÍ KONTEJNER) --- */
+        /* --- OBSIDIÁNOVÁ DESKA --- */
         .grimoire-container {
-            position: relative;
-            max-width: 1200px;
-            margin: 0 auto 50px;
-            padding: 50px 80px;
             background: rgba(15, 5, 20, 0.85);
             border: 1px solid #3b0764;
             box-shadow: inset 0 0 60px rgba(0,0,0,0.9), 0 0 30px rgba(88, 28, 135, 0.5);
-            z-index: 2;
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 50px;
         }
-
         .grimoire-container::before, .grimoire-container::after {
             content: '';
             position: absolute;
@@ -129,48 +83,32 @@
         .grimoire-container::before { top: -10px; left: -10px; border-right: none; border-bottom: none; }
         .grimoire-container::after { bottom: -10px; right: -10px; border-left: none; border-top: none; }
 
-        /* --- ZÁŘÍCÍ RUNY NA OKRAJÍCH DESKY --- */
+        /* --- ZÁŘÍCÍ RUNY NA OKRAJÍCH --- */
         .runic-border {
-            position: absolute;
-            top: 20px;
-            bottom: 20px;
-            width: 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
+            top: 20px; bottom: 20px; width: 40px;
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
             font-size: 1.5rem;
             color: rgba(168, 85, 247, 0.4);
             text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
-            user-select: none;
         }
         .runic-left { left: 15px; }
         .runic-right { right: 15px; }
-
-        .runic-border span {
-            transition: 0.3s;
-            cursor: crosshair;
-        }
+        .runic-border span { transition: 0.3s; cursor: crosshair; }
         .runic-border span:hover {
             color: #ffffff;
             text-shadow: 0 0 15px #c084fc, 0 0 30px #e9d5ff, 0 0 50px #a855f7;
             transform: scale(1.5);
         }
 
-        /* --- LEVÁ STRANA: PŘÍBĚH A LORE --- */
+        /* --- PŘÍBĚH --- */
         .lore-section h2 {
             font-family: 'Metamorphous', cursive;
-            color: #d4af37; 
-            font-size: 2.5rem;
-            margin-bottom: 30px;
-            text-align: center;
+            color: #d4af37;
             text-shadow: 2px 2px 4px #000;
             position: relative;
         }
-
         .lore-section h2::after {
             content: 'ᚲ ᛗ ᚨ ᚷ ᛁ ᚨ ᚲ';
-            display: block;
             font-size: 1.2rem;
             color: #a855f7;
             margin-top: 15px;
@@ -178,106 +116,51 @@
             text-indent: 15px;
             text-shadow: 0 0 15px #7e22ce;
         }
-
-        .lore-text {
-            font-size: 1.2rem;
-            line-height: 1.9;
-            text-align: justify;
-        }
-
         .lore-text p:first-of-type::first-letter {
             font-family: 'Metamorphous', cursive;
-            float: left;
-            font-size: 5rem;
-            line-height: 0.8;
-            padding-right: 15px;
-            padding-top: 5px;
             color: #a855f7;
             text-shadow: 2px 2px 5px #000, 0 0 20px #7e22ce;
         }
 
-        .lore-text p { margin-bottom: 25px; }
-
-        /* --- PRAVÁ STRANA: MAGICKÉ KRYSTALY (INFO) --- */
-        .info-section {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-            padding-top: 20px;
-        }
-
+        /* --- MAGICKÉ KRYSTALY --- */
         .crystal-card {
-            position: relative;
             background: linear-gradient(135deg, #1a0b2e 0%, #0a0216 100%);
-            padding: 25px 20px 25px 60px;
             border: 1px solid #3b0764;
             clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-            transition: 0.4s;
             cursor: default;
         }
-
         .crystal-card:hover {
             border-color: #a855f7;
             box-shadow: inset 0 0 20px rgba(168, 85, 247, 0.2);
             transform: scale(1.02) translateX(-5px);
         }
-
         .crystal-card::before {
             content: '';
-            position: absolute;
             left: 20px;
-            top: 50%;
             transform: translateY(-50%) rotate(45deg);
-            width: 15px;
-            height: 15px;
+            width: 15px; height: 15px;
             background: #000;
             border: 2px solid #a855f7;
             box-shadow: 0 0 10px #a855f7;
             transition: 0.4s;
         }
-
         .crystal-card:hover::before {
             background: #a855f7;
             box-shadow: 0 0 20px #e9d5ff;
             transform: translateY(-50%) rotate(225deg);
         }
+        .crystal-card h3 { font-family: 'Metamorphous', cursive; color: #e9d5ff; font-size: 1.2rem; }
+        .crystal-card p { color: #94a3b8; }
 
-        .crystal-card h3 {
-            font-family: 'Metamorphous', cursive;
-            color: #e9d5ff;
-            font-size: 1.2rem;
-            margin-bottom: 5px;
-        }
-
-        .crystal-card p {
-            font-size: 0.95rem;
-            color: #94a3b8;
-        }
-
-        /* --- TLAČÍTKO ZPĚT (PORTÁL) --- */
-        .portal-btn-container {
-            text-align: center;
-            padding-bottom: 80px;
-            z-index: 2;
-            position: relative;
-        }
-
+        /* --- TLAČÍTKO ZPĚT --- */
         .btn-portal {
-            display: inline-block;
-            padding: 15px 50px;
             background: transparent;
             color: #e9d5ff;
             font-family: 'Metamorphous', cursive;
-            font-size: 1.5rem;
-            text-decoration: none;
-            text-transform: uppercase;
-            letter-spacing: 4px;
             border: 2px solid #7e22ce;
             position: relative;
             overflow: hidden;
-            transition: 0.4s;
         }
-
         .btn-portal::before {
             content: '';
             position: absolute;
@@ -285,24 +168,21 @@
             background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.4), transparent);
             transition: 0.5s;
         }
-
         .btn-portal:hover {
             background: rgba(88, 28, 135, 0.5);
             box-shadow: 0 0 30px #7e22ce, inset 0 0 20px #a855f7;
             border-color: #c084fc;
             text-shadow: 0 0 10px #fff;
         }
-
         .btn-portal:hover::before { left: 100%; }
 
-        /* --- RESPONZIVITA (MOBILY) --- */
         @media (max-width: 960px) {
-            h1 { font-size: 3.5rem; letter-spacing: 5px; }
-            .grimoire-container { grid-template-columns: 1fr; padding: 30px 20px; }
-            .grimoire-container::before, .grimoire-container::after, .runic-border { display: none; }
+            .grimoire-container::before, .grimoire-container::after { display: none; }
             .lore-text p:first-of-type::first-letter { font-size: 4rem; }
         }
     </style>
+
+    <script src="layout.js" defer></script>
 </head>
 <body>
 

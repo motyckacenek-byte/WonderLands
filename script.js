@@ -114,7 +114,10 @@ track.addEventListener('mouseenter', () => isHovered = true); // Zastaví pás p
 // --- EVENT LISTENERY PRO MOBIL / DOTYK ---
 track.addEventListener('touchstart', (e) => dragStart(e.touches[0].clientX), {passive: true});
 track.addEventListener('touchmove', (e) => dragMove(e.touches[0].clientX), {passive: true});
-track.addEventListener('touchend', dragEnd);
+track.addEventListener('touchend', () => {
+    dragEnd();
+    isHovered = false; // Na mobilu není "odjetí myší", tak pás po puštění prstu znovu rozjedeme
+});
 
 // --- ZABRÁNĚNÍ NECHTĚNÝM PROKLIKŮM A "GHOST" TAHÁNÍ OBRÁZKŮ ---
 const portals = track.querySelectorAll('.portal');
