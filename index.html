@@ -12,12 +12,15 @@
     <link rel="stylesheet" href="layout.css">
     <link rel="stylesheet" href="css/uvod.css">
     <script src="layout.js" defer></script>
+    <script type="module" src="js/uvod-obchod.js"></script>
 </head>
 <body>
 
     <!-- ============ ÚVOD ============ -->
     <header class="u-hero">
-        <!-- Pozadí: pomalu běžící pás obrázků ze světů (nedá se na něj kliknout).
+        <h1 class="u-hero__nadpis">VONDRLANDS</h1>
+
+        <!-- Pomalu běžící pás obrázků ze světů (nedá se na něj kliknout).
              Obrázky jsou tam dvakrát za sebou, aby pás běžel dokola bez mezery. -->
         <div class="u-hero__pas" aria-hidden="true">
             <div class="u-hero__pas-stopa">
@@ -35,12 +38,38 @@
                 <span style="background-image:url('img/zlodej.webp')"></span>
             </div>
         </div>
-        <h1 class="u-hero__nadpis">VONDRLANDS</h1>
-        <div class="u-hero__tlacitka">
-            <a href="svety.html" class="u-tlacitko">Prozkoumat světy</a>
-            <a href="obchod.html" class="u-tlacitko u-tlacitko--obrys">Obchod</a>
-        </div>
     </header>
+
+    <!-- ============ DVĚ OKÉNKA: SVĚTY A OBCHOD ============ -->
+    <section class="u-okna">
+
+        <a href="svety.html" class="u-okno u-okno--svety">
+            <div class="u-okno__obsah">
+                <p class="u-stitek">LARP</p>
+                <h2 class="u-okno__nadpis">Světy VONDRLANDS</h2>
+                <p>Fantasy, postapo, cyberpunk, frostpunk, krčma i loupežnický les. Každý LARP se odehrává ve vlastním světě – s vlastním příběhem, pravidly a atmosférou.</p>
+                <span class="u-okno__odkaz">Prozkoumat světy →</span>
+            </div>
+        </a>
+
+        <!-- Produkty se tu samy střídají (doplní js/uvod-obchod.js). Klik vede na produkt. -->
+        <div class="u-okno u-okno--obchod" data-ukazka-obchodu>
+            <div class="u-okno__hlavicka">
+                <p class="u-stitek">Z obchodu</p>
+                <a href="obchod.html" class="u-okno__odkaz">Celý obchod →</a>
+            </div>
+            <a class="u-produkt" href="obchod.html" data-ukazka-odkaz>
+                <div class="u-produkt__obrazek" data-ukazka-obrazek></div>
+                <div class="u-produkt__text">
+                    <span class="u-produkt__kategorie" data-ukazka-kategorie>Obrazy · skicáky · knihy</span>
+                    <span class="u-produkt__nazev" data-ukazka-nazev>Originály ze světů VONDRLANDS</span>
+                    <span class="u-produkt__cena" data-ukazka-cena></span>
+                </div>
+            </a>
+            <div class="u-produkt__tecky" data-ukazka-tecky></div>
+        </div>
+
+    </section>
 
     <!-- ============ O PROJEKTU ============ -->
     <section class="u-sekce">
