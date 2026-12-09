@@ -29,14 +29,16 @@ body::before {
 }
 
 /* --- HLAVIČKA S OBRÁZKEM SVĚTA ---
-   Obrázek jde přes celou šířku a do stran i dolů se ztrácí do tmy (jako na úvodu). */
+   Obrázek jde přes celou šířku a do stran i dolů se ztrácí do tmy (jako na úvodu).
+   --svet-pozice (v <style> stránky) posune obrázek tak, aby byl vidět obličej. */
 .svet-hero {
     position: relative;
     z-index: 1;
     isolation: isolate;
-    height: clamp(300px, 36vw, 520px);
+    height: clamp(320px, 38vw, 540px);
+    padding-bottom: clamp(30px, 4vw, 56px);
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
     text-align: center;
 }
@@ -45,7 +47,7 @@ body::before {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(rgba(5, 5, 5, 0.35), rgba(5, 5, 5, 0.6)), var(--svet-obraz) center / cover;
+    background: linear-gradient(rgba(5, 5, 5, 0.35), rgba(5, 5, 5, 0.6)), var(--svet-obraz) var(--svet-pozice, center 20%) / cover;
     -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
     mask-image: linear-gradient(to bottom, #000 55%, transparent), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
     -webkit-mask-composite: source-in;
@@ -205,7 +207,7 @@ body::before {
 .btn-portal--male:hover { color: #fff; border-color: var(--svet); box-shadow: none; }
 
 @media (max-width: 760px) {
-    .svet-hero { height: 280px; }
+    .svet-hero { height: 320px; }
     .larp-deska { padding: 0 12px; }
     .lore-section { padding: 26px 18px; }
     .lore-section h2 { font-size: 1.4rem; }
