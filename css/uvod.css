@@ -62,9 +62,15 @@ body {
     padding: 80px 24px;
 }
 
-/* --- ÚVOD: název a pod ním běžící pás obrázků --- */
+/* --- ÚVOD: název a za ním decentně běžící pás obrázků --- */
 .u-hero {
-    padding: 60px 0 30px;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(300px, 34vw, 560px);
+    padding: 40px 20px;
     text-align: center;
     overflow: hidden;
 }
@@ -76,35 +82,49 @@ body {
     padding-left: clamp(6px, 1.5vw, 20px);
     color: #fff;
     line-height: 1;
-    margin-bottom: 44px;
+    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.9);
 }
 
-/* Pás obrázků: rovné obdélníky, které pomalu jedou doleva. Kraje se ztrácejí do tmy. */
+/* Pás obrázků za nadpisem: rovné obdélníky, pomalu jedou doleva, jsou jen decentně vidět */
 .u-hero__pas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    align-items: center;
     overflow: hidden;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 
 .u-hero__pas-stopa {
     display: flex;
     gap: 24px;
     width: max-content;
-    animation: u-pas-jede 70s linear infinite;
+    animation: u-pas-jede 120s linear infinite; /* čím vyšší číslo, tím pomaleji */
 }
 
 .u-hero__pas-stopa span {
-    flex: 0 0 240px;
-    height: 320px;
+    /* Tři obrázky na šířku obrazovky */
+    flex: 0 0 calc(33.333vw - 16px);
+    height: clamp(240px, 30vw, 500px);
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
     background: #111 center 20% / cover no-repeat;
-    filter: brightness(0.85);
+    filter: brightness(0.35) saturate(0.8);
+}
+
+/* Ztmavení ke krajům a dolů, aby byl nadpis dobře čitelný */
+.u-hero__pas::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at center, rgba(5, 5, 5, 0.55) 0%, rgba(5, 5, 5, 0.1) 60%),
+        linear-gradient(90deg, #050505 0%, transparent 10%, transparent 90%, #050505 100%),
+        linear-gradient(to bottom, #050505 0%, transparent 18%, transparent 82%, #050505 100%);
 }
 
 /* Posun o polovinu = o jednu sadu obrázků, pak to plynule začne znovu
-   (24px = mezera mezi obrázky, aby navázání nebylo vidět) */
+   (12px = půlka mezery mezi obrázky, aby navázání nebylo vidět) */
 @keyframes u-pas-jede {
     to { transform: translateX(calc(-50% - 12px)); }
 }
@@ -259,7 +279,8 @@ body {
 
 @media (max-width: 700px) {
     .u-hero__pas-stopa { gap: 14px; }
-    .u-hero__pas-stopa span { flex-basis: 150px; height: 200px; }
+    .u-hero__pas-stopa span { flex-basis: calc(33.333vw - 9px); height: 220px; }
+    .u-hero { min-height: 280px; }
     @keyframes u-pas-jede { to { transform: translateX(calc(-50% - 7px)); } }
     .u-okna { grid-template-columns: 1fr; }
     .u-okno { min-height: 0; padding: 24px; }
