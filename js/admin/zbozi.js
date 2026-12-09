@@ -1,6 +1,7 @@
 // ==========================================
 // ADMINISTRACE – ZBOŽÍ
-// Přidání, úprava, skrytí a smazání zboží včetně fotek.
+// Seznam zboží s hledáním a filtry, formulář pro přidání a úpravu:
+// fotky přetažením (i jejich pořadí), parametry, cena, sklad, náhled karty.
 // ==========================================
 
 import {
@@ -8,12 +9,17 @@ import {
 } from "../firebase.js";
 import { KATEGORIE, formatCena, escapeHtml, oznameni, prelozChybu } from "../utils.js";
 import { vytvorNahled, nahrajFotku, nactiFotku, smazFotku } from "../obrazky.js";
+import { normalizuj } from "./data.js";
 
 const seznam = document.querySelector("[data-seznam-zbozi]");
+const hledani = document.querySelector("[data-hledat-zbozi]");
+const filtrKategorie = document.querySelector("[data-filtr-kategorie]");
+const filtrViditelnost = document.querySelector("[data-filtr-viditelnost]");
 const modal = document.querySelector("[data-modal-zbozi]");
 const form = modal.querySelector("[data-form-zbozi]");
 const parametryBox = form.querySelector("[data-parametry]");
 const fotkyBox = form.querySelector("[data-fotky]");
+const nahravani = form.querySelector("[data-nahravani]");
 const chybaBox = form.querySelector("[data-chyba]");
 
 // Předvyplněné parametry podle kategorie (dají se smazat nebo přepsat)
@@ -26,18 +32,27 @@ let produkty = [];
 let upravovany = null;  // produkt, který se právě upravuje (null = nový)
 let fotky = [];         // [{ id?, src, soubor? }] – id mají už nahrané fotky, soubor mají nové
 let smazaneFotky = [];  // ID fotek ke smazání po uložení
+let pridatDalsi = false;
 
 export function spustZbozi() {
-    form.kategorie.innerHTML = Object.entries(KATEGORIE).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+    const moznosti = Object.entries(KATEGORIE).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+    form.kategorie.innerHTML = moznosti;
+    filtrKategorie.insertAdjacentHTML("beforeend", moznosti);
 
+    // --- Seznam ---
     document.querySelector("[data-pridat-zbozi]").addEventListener("click", () => otevri(null));
+    [hledani, filtrKategorie, filtrViditelnost].forEach(el => el.addEventListener("input", vykresli));
     seznam.addEventListener("click", e => {
-        const tlacitko = e.target.closest("[data-upravit]");
-        if (tlacitko) return otevri(produkty.find(p => p.id === tlacitko.dataset.upravit));
+        if (e.target.closest("[data-zverejnit]")) return;
+        const radek = e.target.closest("[data-upravit]");
+        if (radek) otevri(produkty.find(p => p.id === radek.dataset.upravit));
+    });
+    seznam.addEventListener("change", e => {
         const prepinac = e.target.closest("[data-zverejnit]");
         if (prepinac) prepniZverejneni(prepinac.dataset.zverejnit, prepinac.checked);
     });
 
+    // --- Parametry ---
     form.querySelector("[data-pridat-parametr]").addEventListener("click", () => pridejParametr());
     parametryBox.addEventListener("click", e => {
         if (e.target.closest("[data-odebrat-parametr]")) e.target.closest("[data-parametr]").remove();
@@ -50,30 +65,73 @@ export function spustZbozi() {
         }
     });
 
+    // --- Fotky: výběr, přetažení souborů, změna pořadí tažením ---
     form.querySelector("[data-nahrat-fotky]").addEventListener("change", e => {
-        [...e.target.files].forEach(soubor => fotky.push({ src: URL.createObjectURL(soubor), soubor }));
+        pridejSoubory(e.target.files);
         e.target.value = "";
+    });
+    ["dragenter", "dragover"].forEach(t => nahravani.addEventListener(t, e => {
+        if (!e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        nahravani.classList.add("je-nad");
+    }));
+    ["dragleave", "drop"].forEach(t => nahravani.addEventListener(t, () => nahravani.classList.remove("je-nad")));
+    nahravani.addEventListener("drop", e => {
+        e.preventDefault();
+        pridejSoubory(e.dataTransfer.files);
+    });
+
+    let tazenaIndex = null;
+    fotkyBox.addEventListener("dragstart", e => {
+        const dlazdice = e.target.closest("[data-index]");
+        if (!dlazdice) return;
+        tazenaIndex = Number(dlazdice.dataset.index);
+        dlazdice.classList.add("je-tazena");
+        e.dataTransfer.effectAllowed = "move";
+    });
+    fotkyBox.addEventListener("dragover", e => {
+        if (tazenaIndex === null) return;
+        e.preventDefault();
+        fotkyBox.querySelectorAll(".je-cil").forEach(d => d.classList.remove("je-cil"));
+        e.target.closest("[data-index]")?.classList.add("je-cil");
+    });
+    fotkyBox.addEventListener("drop", e => {
+        const cil = e.target.closest("[data-index]");
+        if (tazenaIndex === null || !cil) return;
+        e.preventDefault();
+        const [presunuta] = fotky.splice(tazenaIndex, 1);
+        fotky.splice(Number(cil.dataset.index), 0, presunuta);
+        vykresliFotky();
+    });
+    fotkyBox.addEventListener("dragend", () => {
+        tazenaIndex = null;
         vykresliFotky();
     });
     fotkyBox.addEventListener("click", e => {
-        const polozka = e.target.closest("[data-index]");
-        if (!polozka) return;
-        const i = Number(polozka.dataset.index);
-        if (e.target.closest("[data-odebrat-fotku]")) {
-            const [odebrana] = fotky.splice(i, 1);
-            if (odebrana.id) smazaneFotky.push(odebrana.id);
-        } else {
-            fotky.unshift(...fotky.splice(i, 1)); // kliknutá fotka bude hlavní
-        }
+        if (!e.target.closest("[data-odebrat-fotku]")) return;
+        const i = Number(e.target.closest("[data-index]").dataset.index);
+        const [odebrana] = fotky.splice(i, 1);
+        if (odebrana.id) smazaneFotky.push(odebrana.id);
         vykresliFotky();
     });
 
+    // --- Živý náhled, počet znaků, text u přepínače ---
+    form.addEventListener("input", aktualizujNahled);
+    form.aktivni.addEventListener("change", () => {
+        form.querySelector("[data-viditelnost-text]").textContent = form.aktivni.checked ? "Zveřejněno v obchodě" : "Skryto (zákazníci nevidí)";
+    });
+
+    // --- Uložení ---
+    form.querySelector("[data-ulozit-dalsi]").addEventListener("click", () => { pridatDalsi = true; });
+    form.querySelector('[type=submit]:not([data-ulozit-dalsi])').addEventListener("click", () => { pridatDalsi = false; });
     form.addEventListener("submit", uloz);
     form.querySelector("[data-smazat]").addEventListener("click", smaz);
+    form.querySelector("[data-duplikovat]").addEventListener("click", duplikuj);
 
     nacti();
 }
 
+// ---------- SEZNAM ZBOŽÍ ----------
 async function nacti() {
     try {
         const snap = await getDocs(collection(db, "products"));
@@ -91,18 +149,31 @@ function vykresli() {
         seznam.innerHTML = `<p class="prazdne">Zatím tu žádné zboží není. Klikněte na „+ Přidat zboží“.</p>`;
         return;
     }
+    const dotaz = normalizuj(hledani.value.trim());
+    const kategorie = filtrKategorie.value;
+    const viditelnost = filtrViditelnost.value;
+    const zobrazit = produkty
+        .filter(p => !dotaz || normalizuj(`${p.nazev} ${p.kod || ""}`).includes(dotaz))
+        .filter(p => kategorie === "vse" || p.kategorie === kategorie)
+        .filter(p => viditelnost === "vse" ? true : viditelnost === "ano" ? p.aktivni : viditelnost === "ne" ? !p.aktivni : p.sklad <= 0);
+
+    if (zobrazit.length === 0) {
+        seznam.innerHTML = `<p class="prazdne">Nic nenalezeno.</p>`;
+        return;
+    }
+
     seznam.innerHTML = `
+        <p class="pole__napoveda" style="margin-bottom:10px">Zobrazeno ${zobrazit.length} z ${produkty.length}. Kliknutím na řádek zboží upravíte.</p>
         <div class="tabulka-obal">
         <table class="tabulka">
-            <tr><th></th><th>Název</th><th>Kategorie</th><th>Cena</th><th>Skladem</th><th>Zveřejněno</th><th></th></tr>
-            ${produkty.map(p => `<tr>
+            <tr><th></th><th>Název</th><th>Kategorie</th><th class="cislo">Cena</th><th class="cislo">Skladem</th><th>Zveřejněno</th></tr>
+            ${zobrazit.map(p => `<tr class="klikaci" data-upravit="${p.id}">
                 <td><div class="tabulka__nahled" style="background-image:url('${p.nahled || ""}')"></div></td>
-                <td><strong>${escapeHtml(p.nazev)}</strong></td>
+                <td><strong>${escapeHtml(p.nazev)}</strong>${p.kod ? `<small class="kod">${escapeHtml(p.kod)}</small>` : ""}</td>
                 <td>${escapeHtml(KATEGORIE[p.kategorie] || p.kategorie)}</td>
-                <td>${formatCena(p.cena)}</td>
-                <td>${p.sklad > 0 ? `${p.sklad} ks` : `<span style="color:#fca5a5">prodáno</span>`}</td>
-                <td><input type="checkbox" data-zverejnit="${p.id}" ${p.aktivni ? "checked" : ""} aria-label="Zveřejněno"></td>
-                <td><button class="tlacitko tlacitko--obrys tlacitko--male" data-upravit="${p.id}">Upravit</button></td>
+                <td class="cislo">${formatCena(p.cena)}</td>
+                <td class="cislo">${p.sklad > 0 ? `${p.sklad} ks` : `<span style="color:#fca5a5">vyprodáno</span>`}</td>
+                <td><label class="prepinac" title="Zveřejnit / skrýt"><input type="checkbox" data-zverejnit="${p.id}" ${p.aktivni ? "checked" : ""}><span class="prepinac__kolejnice"></span></label></td>
             </tr>`).join("")}
         </table>
         </div>`;
@@ -119,7 +190,7 @@ async function prepniZverejneni(id, aktivni) {
     }
 }
 
-// ---------- OKNO PRO ÚPRAVU ----------
+// ---------- FORMULÁŘ ----------
 function pridejParametr(nazev = "", hodnota = "") {
     const radek = document.createElement("div");
     radek.className = "formular__radek";
@@ -132,50 +203,84 @@ function pridejParametr(nazev = "", hodnota = "") {
     parametryBox.append(radek);
 }
 
-function vykresliFotky() {
-    fotkyBox.innerHTML = fotky.map((f, i) => `
-        <div class="foto-seznam__polozka" data-index="${i}" title="Kliknutím nastavíte jako hlavní">
-            <img src="${f.src}" alt="">
-            <button type="button" data-odebrat-fotku title="Odebrat">✕</button>
-        </div>`).join("");
+function pridejSoubory(soubory) {
+    const obrazky = [...soubory].filter(s => s.type.startsWith("image/"));
+    if (obrazky.length < soubory.length) oznameni("Některé soubory nejsou obrázky a byly přeskočeny.", "chyba");
+    obrazky.forEach(soubor => fotky.push({ src: URL.createObjectURL(soubor), soubor }));
+    vykresliFotky();
 }
 
-async function otevri(produkt) {
+function vykresliFotky() {
+    fotkyBox.innerHTML = fotky.map((f, i) => `
+        <div class="foto-dlazdice" data-index="${i}" draggable="true" title="Přetažením změníte pořadí">
+            ${f.src ? `<img src="${f.src}" alt="" draggable="false">` : ""}
+            ${i === 0 ? `<span class="foto-dlazdice__stitek">Hlavní</span>` : ""}
+            <button type="button" class="foto-dlazdice__smazat" data-odebrat-fotku title="Odebrat fotku">✕</button>
+        </div>`).join("");
+    aktualizujNahled();
+}
+
+function aktualizujNahled() {
+    const nazev = form.nazev.value.trim() || "Název zboží";
+    const cena = Number(form.cena.value) || 0;
+    const sklad = Number(form.sklad.value);
+    form.querySelector("[data-pocet-znaku]").textContent = `${form.popis.value.length} znaků`;
+    form.querySelector("[data-nahled-karty]").innerHTML = `
+        <div class="produkt-karta">
+            <div class="produkt-karta__obrazek" style="background-image:url('${fotky[0]?.src || ""}')">
+                ${sklad > 0 ? "" : `<span class="produkt-karta__vyprodano">Prodáno</span>`}
+            </div>
+            <div class="produkt-karta__telo">
+                <span class="produkt-karta__kategorie">${escapeHtml(KATEGORIE[form.kategorie.value] || "")}</span>
+                <span class="produkt-karta__nazev">${escapeHtml(nazev)}</span>
+                <span class="produkt-karta__cena">${formatCena(cena)}</span>
+            </div>
+        </div>`;
+}
+
+async function otevri(produkt, predvyplnit = null) {
     upravovany = produkt;
     smazaneFotky = [];
     chybaBox.hidden = true;
     form.reset();
     parametryBox.innerHTML = "";
-    modal.querySelector("[data-nadpis]").textContent = produkt ? "Upravit zboží" : "Nové zboží";
+    modal.querySelector("[data-nadpis]").textContent = produkt ? `Upravit: ${produkt.nazev}` : "Nové zboží";
     form.querySelector("[data-smazat]").hidden = !produkt;
+    form.querySelector("[data-duplikovat]").hidden = !produkt;
+    form.querySelector("[data-ulozit-dalsi]").hidden = !!produkt;
 
-    if (produkt) {
-        form.nazev.value = produkt.nazev || "";
-        form.kategorie.value = produkt.kategorie || "obraz";
-        form.poradi.value = produkt.poradi ?? "";
-        form.cena.value = produkt.cena ?? "";
-        form.sklad.value = produkt.sklad ?? 0;
-        form.popis.value = produkt.popis || "";
-        form.aktivni.checked = !!produkt.aktivni;
-        (produkt.parametry || []).forEach(p => pridejParametr(p.nazev, p.hodnota));
-        // Nejdřív ukážeme náhled, velké fotky se donačtou
-        fotky = (produkt.obrazky || []).map((id, i) => ({ id, src: i === 0 && produkt.nahled ? produkt.nahled : "" }));
-        vykresliFotky();
-        modal.hidden = false;
-        const data = await Promise.all(fotky.map(f => nactiFotku(f.id).catch(() => null)));
-        fotky.forEach((f, i) => { if (data[i]) f.src = data[i]; });
-        fotky = fotky.filter(f => f.src);
-        vykresliFotky();
+    const zdroj = produkt || predvyplnit;
+    if (zdroj) {
+        form.nazev.value = zdroj.nazev || "";
+        form.kategorie.value = zdroj.kategorie || "obraz";
+        form.kod.value = zdroj.kod || "";
+        form.poradi.value = zdroj.poradi ?? "";
+        form.cena.value = zdroj.cena ?? "";
+        form.sklad.value = zdroj.sklad ?? 0;
+        form.popis.value = zdroj.popis || "";
+        form.aktivni.checked = !!zdroj.aktivni;
+        (zdroj.parametry || []).forEach(p => pridejParametr(p.nazev, p.hodnota));
     } else {
         form.kategorie.value = "obraz";
         form.sklad.value = 1;
         form.aktivni.checked = true;
-        (VYCHOZI_PARAMETRY.obraz).forEach(n => pridejParametr(n));
-        fotky = [];
-        vykresliFotky();
-        modal.hidden = false;
+        VYCHOZI_PARAMETRY.obraz.forEach(n => pridejParametr(n));
     }
+    form.aktivni.dispatchEvent(new Event("change"));
+
+    // U úpravy nejdřív ukážeme náhled, velké fotky se donačtou
+    fotky = produkt ? (produkt.obrazky || []).map((id, i) => ({ id, src: i === 0 ? produkt.nahled || "" : "" })) : [];
+    vykresliFotky();
+    modal.hidden = false;
+    modal.scrollTop = 0;
     form.nazev.focus();
+
+    if (produkt) {
+        const data = await Promise.all(fotky.map(f => nactiFotku(f.id).catch(() => null)));
+        fotky.forEach((f, i) => { if (data[i]) f.src = data[i]; });
+        fotky = fotky.filter(f => f.src);
+        vykresliFotky();
+    }
 }
 
 async function uloz(e) {
@@ -185,14 +290,14 @@ async function uloz(e) {
     const nazev = form.nazev.value.trim();
     const cena = Number(form.cena.value);
     const sklad = Number(form.sklad.value);
-    if (!nazev) return ukazChybu("Vyplňte název.");
-    if (!Number.isFinite(cena) || cena < 0 || form.cena.value === "") return ukazChybu("Vyplňte cenu.");
-    if (!Number.isInteger(sklad) || sklad < 0) return ukazChybu("Počet kusů musí být celé číslo 0 nebo víc.");
+    if (!nazev) return ukazChybu("Vyplňte název.", form.nazev);
+    if (form.cena.value === "" || !Number.isFinite(cena) || cena < 0) return ukazChybu("Vyplňte cenu.", form.cena);
+    if (!Number.isInteger(sklad) || sklad < 0) return ukazChybu("Počet kusů musí být celé číslo 0 nebo víc.", form.sklad);
     if (fotky.length === 0) return ukazChybu("Přidejte aspoň jednu fotku.");
 
-    const tlacitko = form.querySelector("[type=submit]");
-    tlacitko.disabled = true;
-    tlacitko.textContent = "Ukládám…";
+    const tlacitka = form.querySelectorAll("[type=submit]");
+    const hlavni = form.querySelector('[type=submit]:not([data-ulozit-dalsi])');
+    tlacitka.forEach(t => t.disabled = true);
 
     try {
         const odkaz = upravovany ? doc(db, "products", upravovany.id) : doc(collection(db, "products"));
@@ -200,15 +305,15 @@ async function uloz(e) {
         // 1) Nahrajeme nové fotky
         for (const [i, f] of fotky.entries()) {
             if (!f.id) {
-                tlacitko.textContent = `Nahrávám fotku ${i + 1}/${fotky.length}…`;
+                hlavni.textContent = `Nahrávám fotku ${i + 1}/${fotky.length}…`;
                 f.id = await nahrajFotku(f.soubor, odkaz.id);
             }
         }
+        hlavni.textContent = "Ukládám…";
 
         // 2) Náhled z hlavní (první) fotky
-        const hlavni = fotky[0];
-        const zdroj = hlavni.soubor || await (await fetch(hlavni.src)).blob();
-        const nahled = await vytvorNahled(zdroj);
+        const prvni = fotky[0];
+        const nahled = await vytvorNahled(prvni.soubor || await (await fetch(prvni.src)).blob());
 
         // 3) Uložíme produkt
         const parametry = [...parametryBox.querySelectorAll("[data-parametr]")]
@@ -218,6 +323,7 @@ async function uloz(e) {
         const data = {
             nazev,
             kategorie: form.kategorie.value,
+            kod: form.kod.value.trim(),
             cena: Math.round(cena),
             sklad,
             popis: form.popis.value.trim(),
@@ -235,21 +341,36 @@ async function uloz(e) {
         // 4) Smažeme odebrané fotky
         await Promise.all(smazaneFotky.map(id => smazFotku(id).catch(() => {})));
 
-        modal.hidden = true;
-        oznameni(upravovany ? "Zboží uloženo." : "Zboží přidáno.");
-        nacti();
+        oznameni(upravovany ? "Zboží uloženo." : `„${nazev}“ přidáno.`);
+        await nacti();
+        if (pridatDalsi && !upravovany) {
+            // Nový formulář se stejnou kategorií – rychlé přidávání více kusů za sebou
+            const kategorie = form.kategorie.value;
+            await otevri(null);
+            form.kategorie.value = kategorie;
+            form.kategorie.dispatchEvent(new Event("change"));
+        } else {
+            modal.hidden = true;
+        }
     } catch (chyba) {
         console.error(chyba);
         ukazChybu(prelozChybu(chyba));
     } finally {
-        tlacitko.disabled = false;
-        tlacitko.textContent = "Uložit";
+        tlacitka.forEach(t => t.disabled = false);
+        hlavni.textContent = "Uložit";
     }
+}
+
+// Duplikát: stejné údaje, ale bez fotek a jako nové zboží (hodí se pro sérii skicáků)
+function duplikuj() {
+    const zdroj = { ...upravovany, nazev: `${upravovany.nazev} (kopie)`, kod: "" };
+    otevri(null, zdroj);
+    oznameni("Údaje zkopírovány – přidejte fotky a uložte.");
 }
 
 async function smaz() {
     if (!upravovany) return;
-    if (!confirm(`Opravdu smazat „${upravovany.nazev}“? Pokud už se prodal, je lepší ho jen skrýt (odškrtnout „Zveřejnit“).`)) return;
+    if (!confirm(`Opravdu smazat „${upravovany.nazev}“? Pokud už se prodal, je lepší ho jen skrýt (vypnout „Zveřejněno“).`)) return;
     try {
         await deleteDoc(doc(db, "products", upravovany.id));
         await Promise.all((upravovany.obrazky || []).map(id => smazFotku(id).catch(() => {})));
@@ -261,7 +382,8 @@ async function smaz() {
     }
 }
 
-function ukazChybu(text) {
+function ukazChybu(text, pole = null) {
     chybaBox.textContent = text;
     chybaBox.hidden = false;
+    pole?.focus();
 }

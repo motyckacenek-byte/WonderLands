@@ -1,0 +1,263 @@
+/* ==========================================
+   ÚVODNÍ STRÁNKA (index.html)
+   Jednoduchá a přehledná: úvod, o projektu, světy, autor.
+   ========================================== */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { background: #050505; scroll-behavior: smooth; }
+
+body {
+    background: #050505;
+    color: #d4d4d4;
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* Kotvy (#svety) nesmí zajet pod pevné menu */
+[id] { scroll-margin-top: 80px; }
+
+/* --- Společné prvky --- */
+.u-stitek {
+    font: bold 0.8rem 'Arial', sans-serif;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #a855f7;
+    margin-bottom: 10px;
+}
+
+.u-nadpis {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.u-podnadpis { color: #999; margin-top: 10px; font-size: 1.05rem; }
+
+.u-tlacitko {
+    display: inline-block;
+    padding: 14px 30px;
+    border: 2px solid #a855f7;
+    border-radius: 6px;
+    background: #a855f7;
+    color: #fff;
+    font: bold 0.9rem 'Arial', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+
+.u-tlacitko:hover { box-shadow: 0 0 20px rgba(168, 85, 247, 0.5); }
+.u-tlacitko--obrys { background: transparent; border-color: rgba(255, 255, 255, 0.3); }
+.u-tlacitko--obrys:hover { border-color: #fff; box-shadow: none; }
+
+.u-sekce {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 24px;
+}
+
+/* --- ÚVOD --- */
+.u-hero {
+    position: relative;
+    min-height: calc(78vh - var(--nav-vyska, 64px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+    background:
+        linear-gradient(to bottom, rgba(5, 5, 5, 0.55), #050505 95%),
+        radial-gradient(ellipse at center, rgba(5, 5, 5, 0.2), rgba(5, 5, 5, 0.9) 75%),
+        url('../img/fantasyles.webp') center / cover no-repeat;
+}
+
+.u-hero__nadpis {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: clamp(2.6rem, 9vw, 6.5rem);
+    letter-spacing: clamp(6px, 1.5vw, 20px);
+    padding-left: clamp(6px, 1.5vw, 20px);
+    color: #fff;
+    line-height: 1;
+    margin: 6px 0 24px;
+}
+
+.u-hero__text {
+    max-width: 640px;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    color: #ddd;
+    margin-bottom: 36px;
+}
+
+.u-hero__tlacitka { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+/* --- O PROJEKTU --- */
+.u-uvod {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 50px;
+    align-items: start;
+    margin-bottom: 60px;
+}
+
+.u-uvod__text p { font-size: 1.1rem; color: #bbb; margin-bottom: 16px; }
+
+.u-pilire {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.u-pilir {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 28px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: #0d0d12;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.u-pilir:hover { border-color: #a855f7; transform: translateY(-4px); }
+.u-pilir__ikona { font-size: 1.6rem; color: #a855f7; }
+.u-pilir h3 { font-family: 'Arial Black', 'Arial', sans-serif; font-size: 1.2rem; color: #fff; text-transform: uppercase; letter-spacing: 2px; }
+.u-pilir p { color: #999; font-size: 0.95rem; flex: 1; }
+.u-pilir__odkaz { color: #0fa; font-weight: bold; font-size: 0.9rem; }
+
+/* --- SVĚTY --- */
+.u-svety { text-align: center; }
+
+.u-svety__zalozky {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 36px 0 30px;
+}
+
+.u-svety__zalozky button {
+    padding: 10px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    background: transparent;
+    color: #aaa;
+    font: bold 0.85rem 'Arial', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.u-svety__zalozky button:hover { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+.u-svety__zalozky button[aria-selected="true"] { color: #fff; border-color: var(--barva-sveta); background: color-mix(in srgb, var(--barva-sveta) 20%, transparent); }
+
+.u-svet {
+    --barva-sveta: #a855f7;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    border: 1px solid color-mix(in srgb, var(--barva-sveta) 40%, transparent);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0b0b10;
+    text-align: left;
+    transition: border-color 0.4s;
+}
+
+.u-svet__obrazek {
+    min-height: 460px;
+    background: #111 center 20% / cover no-repeat;
+    transition: opacity 0.35s;
+}
+
+.u-svet__obsah {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 50px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--barva-sveta) 10%, #0b0b10), #0b0b10 60%);
+    transition: opacity 0.35s;
+}
+
+.u-svet.meni-se .u-svet__obrazek,
+.u-svet.meni-se .u-svet__obsah { opacity: 0; }
+
+.u-svet__stav {
+    align-self: flex-start;
+    padding: 4px 12px;
+    border: 1px solid var(--barva-sveta);
+    border-radius: 999px;
+    color: var(--barva-sveta);
+    font: bold 0.72rem 'Arial', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.u-svet__nazev {
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 0 25px color-mix(in srgb, var(--barva-sveta) 60%, transparent);
+    margin-bottom: 10px;
+}
+
+.u-svet__podtitul { color: var(--barva-sveta); font-weight: bold; font-size: 1.1rem; margin-bottom: 18px; }
+.u-svet__popis { color: #bbb; font-size: 1.05rem; margin-bottom: 32px; }
+
+.u-svet__tlacitka { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.u-svet .u-tlacitko { background: var(--barva-sveta); border-color: var(--barva-sveta); color: #000; }
+.u-svet__sipky { display: flex; gap: 8px; }
+
+.u-sipka {
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.u-sipka:hover { border-color: var(--barva-sveta); }
+
+/* --- AUTOR --- */
+.u-autor {
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 50px 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.u-autor p:not(.u-stitek) { color: #bbb; font-size: 1.1rem; margin: 18px 0 28px; }
+
+/* --- MOBIL --- */
+@media (max-width: 900px) {
+    .u-uvod { grid-template-columns: 1fr; gap: 20px; }
+    .u-pilire { grid-template-columns: 1fr 1fr; }
+    .u-svet { grid-template-columns: 1fr; }
+    .u-svet__obrazek { min-height: 280px; }
+    .u-svet__obsah { padding: 30px 24px; }
+    .u-sekce { padding: 70px 18px; }
+}
+
+@media (max-width: 520px) {
+    .u-pilire { grid-template-columns: 1fr; }
+    .u-svety__zalozky { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 6px; }
+    .u-svety__zalozky button { white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .u-svet__obrazek, .u-svet__obsah { transition: none; }
+}

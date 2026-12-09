@@ -3,46 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VondrLands – LARP světy</title>
-    <meta name="description" content="VondrLands – srdcový projekt pro oživení české LARP scény. Fantasy, postapo, cyberpunk, frostpunk a další světy s ručně vyráběnými rekvizitami.">
+    <title>VondrLands – kreativní projekt: LARP, umění a hry</title>
+    <meta name="description" content="VONDRLANDS je kreativní projekt Václava „Stevieho“ Vondry – LARPové světy, obrazy, skicáky, ručně vyráběné rekvizity a hry.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=MedievalSharp&family=Metamorphous&family=Rajdhani:wght@700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="layout.css">
+    <link rel="stylesheet" href="css/uvod.css">
+    <script src="layout.js" defer></script>
+    <script src="js/uvod-svety.js" defer></script>
 </head>
 <body>
 
-    <h1 class="main-title">VONDRLANDS</h1>
-
-    <main class="carousel-container" id="svety">
-        <div class="carousel-track">
-            
-            <div class="slide-group">
-                <a href="fantasy-akce.html" class="portal medival under-construction"><span>FANTASY</span></a>
-                <a href="postapo-akce.html" class="portal postapo under-construction"><span>POSTAPO</span></a>
-                <a href="cyberpunk-akce.html" class="portal cyber under-construction"><span>CYBERPUNK</span></a>
-                <a href="frost-akce.html" class="portal frost under-construction"><span>FROSTPUNK</span></a>
-                <a href="hospoda-akce.html" class="portal hospoda"><span>KRČMA</span></a>
-                <a href="zlodej-akce.html" class="portal zlodej"><span>LOUPEŽNICKÝ LES</span></a>
-            </div>
-
-            <div class="slide-group">
-                <a href="fantasy-akce.html" class="portal medival under-construction"><span>FANTASY</span></a>
-                <a href="postapo-akce.html" class="portal postapo under-construction"><span>POSTAPO</span></a>
-                <a href="cyberpunk-akce.html" class="portal cyber under-construction"><span>CYBERPUNK</span></a>
-                <a href="frost-akce.html" class="portal frost under-construction"><span>FROSTPUNK</span></a>
-                <a href="hospoda-akce.html" class="portal hospoda"><span>KRČMA</span></a>
-                <a href="zlodej-akce.html" class="portal zlodej"><span>LOUPEŽNICKÝ LES</span></a>
-            </div>
-
+    <!-- ============ ÚVOD ============ -->
+    <header class="u-hero">
+        <p class="u-stitek">Kreativní projekt</p>
+        <h1 class="u-hero__nadpis">VONDRLANDS</h1>
+        <p class="u-hero__text">LARPové světy, obrazy, skicáky, ručně dělané rekvizity a hry.<br>Jeden projekt, který propojuje všechno, co nás baví tvořit.</p>
+        <div class="u-hero__tlacitka">
+            <a href="#svety" class="u-tlacitko">Prozkoumat světy</a>
+            <a href="obchod.html" class="u-tlacitko u-tlacitko--obrys">Obchod</a>
         </div>
-    </main>
+    </header>
 
+    <!-- ============ O PROJEKTU ============ -->
+    <section class="u-sekce">
+        <div class="u-uvod">
+            <div>
+                <p class="u-stitek">O co jde?</p>
+                <h2 class="u-nadpis">Projekt, který tvoří světy</h2>
+            </div>
+            <div class="u-uvod__text">
+                <p>VONDRLANDS je srdcový projekt kreativní činnosti. Začalo to snem oživit českou LARPovou scénu a postupně se z toho stal celý svět – vlastně několik světů.</p>
+                <p>Každý z nich má svůj příběh, pravidla a atmosféru. A kolem nich vzniká všechno ostatní: obrazy, skicáky plné kreseb, rekvizity vyrobené ručně a teď i počítačové hry.</p>
+            </div>
+        </div>
 
-    <script src="layout.js" defer></script>
-    <script src="script.js" defer></script>
+        <!-- Čím se projekt zabývá – každá karta vede na svou část webu -->
+        <div class="u-pilire">
+            <a href="#svety" class="u-pilir">
+                <span class="u-pilir__ikona">⚔</span>
+                <h3>LARP</h3>
+                <p>Víkendy ve fantasy, postapokalypse, cyberpunku i mrazivém survivalu. Hrané naživo, v kostýmech, s příběhem.</p>
+                <span class="u-pilir__odkaz">Světy a akce →</span>
+            </a>
+            <a href="obchod.html" class="u-pilir">
+                <span class="u-pilir__ikona">✎</span>
+                <h3>Umění</h3>
+                <p>Originální obrazy na plátně, skicáky a knihy s ilustracemi ze světů VONDRLANDS.</p>
+                <span class="u-pilir__odkaz">Do obchodu →</span>
+            </a>
+            <a href="info.html#kdo" class="u-pilir">
+                <span class="u-pilir__ikona">⚒</span>
+                <h3>Rekvizity</h3>
+                <p>Zbraně, artefakty a herní předměty vyrobené ručně, s důrazem na každý detail.</p>
+                <span class="u-pilir__odkaz">Více o projektu →</span>
+            </a>
+            <a href="studio.html" class="u-pilir">
+                <span class="u-pilir__ikona">◈</span>
+                <h3>Hry</h3>
+                <p>VONDRLANDS Studio vyvíjí getGred – sci-fi vesmírnou zastavárnu.</p>
+                <span class="u-pilir__odkaz">VONDRLANDS Studio →</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ============ SVĚTY (přepínač) ============ -->
+    <section class="u-sekce u-svety" id="svety">
+        <p class="u-stitek">LARP</p>
+        <h2 class="u-nadpis">Světy VONDRLANDS</h2>
+        <p class="u-podnadpis">Každý LARP se odehrává ve vlastním světě. Vyber si ten svůj.</p>
+
+        <!-- Záložky se světy doplní js/uvod-svety.js -->
+        <div class="u-svety__zalozky" role="tablist" data-svety-zalozky></div>
+
+        <div class="u-svet" data-svet-panel>
+            <div class="u-svet__obrazek" data-svet-obrazek></div>
+            <div class="u-svet__obsah">
+                <span class="u-svet__stav" data-svet-stav></span>
+                <h3 class="u-svet__nazev" data-svet-nazev></h3>
+                <p class="u-svet__podtitul" data-svet-podtitul></p>
+                <p class="u-svet__popis" data-svet-popis></p>
+                <div class="u-svet__tlacitka">
+                    <a class="u-tlacitko" data-svet-odkaz>Více o LARPu</a>
+                    <div class="u-svet__sipky">
+                        <button class="u-sipka" data-svet-predchozi aria-label="Předchozí svět">←</button>
+                        <button class="u-sipka" data-svet-dalsi aria-label="Další svět">→</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ AUTOR ============ -->
+    <section class="u-sekce">
+        <div class="u-autor">
+            <p class="u-stitek">Za projektem stojí</p>
+            <h2 class="u-nadpis">Václav „Stevie“ Vondra</h2>
+            <p>Autor, tvůrce světů a lore master. Na VONDRLANDS pracuje hlavou i rukama – od příběhů a pravidel přes obrazy a skicáky až po ručně vyráběné rekvizity a hry.</p>
+            <a href="info.html" class="u-tlacitko u-tlacitko--obrys">Více o projektu</a>
+        </div>
+    </section>
 
 </body>
 </html>

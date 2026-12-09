@@ -82,15 +82,40 @@
                     </div>
                     <button class="tlacitko tlacitko--obrys tlacitko--male" data-obnovit-objednavky>↻ Obnovit</button>
                 </div>
+                <!-- Lišta hromadných akcí – ukáže se, když zaškrtnete objednávky -->
+                <div class="hromadne" data-hromadne hidden>
+                    <span>Vybráno: <strong data-hromadne-pocet>0</strong></span>
+                    <span class="hromadne__popis">Označit jako:</span>
+                    <button class="tlacitko tlacitko--male" data-hromadne-stav="odeslana">Odeslané</button>
+                    <button class="tlacitko tlacitko--obrys tlacitko--male" data-hromadne-stav="zaplacena">Zaplacené</button>
+                    <button class="tlacitko tlacitko--obrys tlacitko--male" data-hromadne-stav="pripravena">Připravené k převzetí</button>
+                    <button class="tlacitko tlacitko--obrys tlacitko--male" data-hromadne-stav="vyrizena">Vyřízené</button>
+                    <button class="odkaz-tlacitko" data-hromadne-zrusit>Zrušit výběr</button>
+                </div>
                 <div class="karta" data-seznam-objednavek><p class="nacitani">Načítám…</p></div>
             </section>
 
             <!-- ============ ZBOŽÍ ============ -->
             <section class="panel-zalozky" data-panel="zbozi" hidden>
                 <div class="lista">
-                    <span class="pole__napoveda">Skryté zboží zákazníci nevidí. Prodané originály nechte skryté, ať zůstanou v historii objednávek.</span>
+                    <div class="pole" style="flex:1; max-width:320px">
+                        <input type="search" placeholder="Hledat zboží (název, kód)…" data-hledat-zbozi aria-label="Hledat zboží">
+                    </div>
+                    <div class="pole">
+                        <select data-filtr-kategorie aria-label="Kategorie"><option value="vse">Všechny kategorie</option></select>
+                    </div>
+                    <div class="pole">
+                        <select data-filtr-viditelnost aria-label="Viditelnost">
+                            <option value="vse">Zveřejněné i skryté</option>
+                            <option value="ano">Jen zveřejněné</option>
+                            <option value="ne">Jen skryté</option>
+                            <option value="vyprodano">Vyprodané</option>
+                        </select>
+                    </div>
+                    <span style="flex:1"></span>
                     <button class="tlacitko" data-pridat-zbozi>+ Přidat zboží</button>
                 </div>
+                <p class="pole__napoveda" style="margin-bottom:14px">Skryté zboží zákazníci nevidí. Prodané originály nechte skryté, ať zůstanou v historii objednávek.</p>
                 <div class="karta" data-seznam-zbozi><p class="nacitani">Načítám…</p></div>
             </section>
 
@@ -244,67 +269,104 @@
         </div>
     </div>
 
-    <!-- OKNO: ÚPRAVA ZBOŽÍ -->
+    <!-- OKNO: ÚPRAVA ZBOŽÍ (dva sloupce: obsah vlevo, nastavení vpravo) -->
     <div class="modal" data-modal-zbozi hidden>
-        <div class="modal__okno">
-            <button class="modal__zavrit" data-zavrit aria-label="Zavřít">✕</button>
-            <h2 data-nadpis>Nové zboží</h2>
-            <br>
-            <form class="formular" data-form-zbozi novalidate>
-                <div class="pole">
-                    <label for="z-nazev">Název *</label>
-                    <input id="z-nazev" name="nazev" required>
+        <div class="modal__okno modal__okno--siroke">
+            <div class="zbozi-hlavicka">
+                <h2 data-nadpis>Nové zboží</h2>
+                <button class="modal__zavrit" data-zavrit aria-label="Zavřít">✕</button>
+            </div>
+
+            <form class="zbozi-form" data-form-zbozi novalidate>
+                <div class="zbozi-form__hlavni">
+
+                    <section class="zbozi-blok">
+                        <h3>Základní údaje</h3>
+                        <div class="pole">
+                            <label for="z-nazev">Název *</label>
+                            <input id="z-nazev" name="nazev" maxlength="120" required placeholder="např. Strážce run – originál na plátně">
+                        </div>
+                        <div class="pole">
+                            <label for="z-popis">Popis</label>
+                            <textarea id="z-popis" name="popis" rows="8" placeholder="Příběh obrazu, technika, z jakého světa pochází, jak je zabalený…"></textarea>
+                            <span class="pole__napoveda" data-pocet-znaku></span>
+                        </div>
+                    </section>
+
+                    <section class="zbozi-blok">
+                        <h3>Fotky</h3>
+                        <label class="nahravani" data-nahravani>
+                            <input type="file" accept="image/*" multiple data-nahrat-fotky hidden>
+                            <span class="nahravani__ikona">⇪</span>
+                            <strong>Přetáhněte fotky sem</strong>
+                            <span>nebo klikněte a vyberte z počítače</span>
+                        </label>
+                        <div class="foto-mrizka" data-fotky></div>
+                        <p class="pole__napoveda">První fotka je hlavní. Pořadí změníte přetažením. Fotky se automaticky zmenší.</p>
+                    </section>
+
+                    <section class="zbozi-blok">
+                        <h3>Parametry</h3>
+                        <div class="formular" data-parametry></div>
+                        <div><button type="button" class="tlacitko tlacitko--obrys tlacitko--male" data-pridat-parametr>+ Přidat parametr</button></div>
+                    </section>
                 </div>
-                <div class="formular__radek">
-                    <div class="pole">
-                        <label for="z-kategorie">Kategorie</label>
-                        <select id="z-kategorie" name="kategorie"></select>
+
+                <aside class="zbozi-form__bok">
+                    <section class="zbozi-blok">
+                        <h3>Viditelnost</h3>
+                        <label class="prepinac">
+                            <input type="checkbox" name="aktivni" checked>
+                            <span class="prepinac__kolejnice"></span>
+                            <span data-viditelnost-text>Zveřejněno v obchodě</span>
+                        </label>
+                    </section>
+
+                    <section class="zbozi-blok">
+                        <h3>Cena a sklad</h3>
+                        <div class="pole">
+                            <label for="z-cena">Cena *</label>
+                            <div class="pole-s-jednotkou"><input id="z-cena" name="cena" type="number" min="0" step="1" required><span>Kč</span></div>
+                        </div>
+                        <div class="pole">
+                            <label for="z-sklad">Skladem *</label>
+                            <div class="pole-s-jednotkou"><input id="z-sklad" name="sklad" type="number" min="0" step="1" value="1" required><span>ks</span></div>
+                            <span class="pole__napoveda">U originálního obrazu nechte 1.</span>
+                        </div>
+                    </section>
+
+                    <section class="zbozi-blok">
+                        <h3>Zařazení</h3>
+                        <div class="pole">
+                            <label for="z-kategorie">Kategorie</label>
+                            <select id="z-kategorie" name="kategorie"></select>
+                        </div>
+                        <div class="pole">
+                            <label for="z-kod">Kód produktu</label>
+                            <input id="z-kod" name="kod" placeholder="nepovinné, např. OBR-012">
+                        </div>
+                        <div class="pole">
+                            <label for="z-poradi">Pořadí v obchodě</label>
+                            <input id="z-poradi" name="poradi" type="number" placeholder="menší číslo = výš">
+                        </div>
+                    </section>
+
+                    <section class="zbozi-blok">
+                        <h3>Náhled v obchodě</h3>
+                        <div class="nahled-karty" data-nahled-karty></div>
+                    </section>
+                </aside>
+
+                <div class="zbozi-paticka">
+                    <div class="hlaska hlaska--chyba" data-chyba hidden></div>
+                    <div class="zbozi-paticka__tlacitka">
+                        <button type="button" class="tlacitko tlacitko--cervene tlacitko--male" data-smazat hidden>Smazat</button>
+                        <button type="button" class="tlacitko tlacitko--obrys tlacitko--male" data-duplikovat hidden>Duplikovat</button>
+                        <span style="flex:1"></span>
+                        <button type="button" class="tlacitko tlacitko--obrys" data-zavrit>Zrušit</button>
+                        <button type="submit" class="tlacitko tlacitko--obrys" data-ulozit-dalsi>Uložit a přidat další</button>
+                        <button type="submit" class="tlacitko">Uložit</button>
                     </div>
-                    <div class="pole">
-                        <label for="z-poradi">Pořadí v obchodě</label>
-                        <input id="z-poradi" name="poradi" type="number" placeholder="nepovinné, menší číslo = výš">
-                    </div>
-                </div>
-                <div class="formular__radek">
-                    <div class="pole">
-                        <label for="z-cena">Cena v Kč *</label>
-                        <input id="z-cena" name="cena" type="number" min="0" step="1" required>
-                    </div>
-                    <div class="pole">
-                        <label for="z-sklad">Kusů skladem *</label>
-                        <input id="z-sklad" name="sklad" type="number" min="0" step="1" value="1" required>
-                        <span class="pole__napoveda">U originálního obrazu nechte 1.</span>
-                    </div>
-                </div>
-                <div class="pole">
-                    <label for="z-popis">Popis</label>
-                    <textarea id="z-popis" name="popis" rows="6"></textarea>
-                </div>
-
-                <div class="pole">
-                    <label>Parametry (rozměry, technika, počet stran…)</label>
-                    <div class="formular" data-parametry></div>
-                    <div><button type="button" class="tlacitko tlacitko--obrys tlacitko--male" data-pridat-parametr>+ Parametr</button></div>
-                </div>
-
-                <div class="pole">
-                    <label>Fotky (první je hlavní – kliknutím na fotku ji uděláte hlavní)</label>
-                    <div class="foto-seznam" data-fotky></div>
-                    <input type="file" accept="image/*" multiple data-nahrat-fotky>
-                    <span class="pole__napoveda">Fotky se automaticky zmenší, nemusíte je upravovat.</span>
-                </div>
-
-                <label class="zaskrtavatko">
-                    <input type="checkbox" name="aktivni" checked>
-                    <span>Zveřejnit v obchodě</span>
-                </label>
-
-                <div class="hlaska hlaska--chyba" data-chyba hidden></div>
-
-                <div class="modal__tlacitka">
-                    <button type="button" class="tlacitko tlacitko--cervene" data-smazat hidden>Smazat</button>
-                    <button type="button" class="tlacitko tlacitko--obrys" data-zavrit>Zrušit</button>
-                    <button type="submit" class="tlacitko">Uložit</button>
                 </div>
             </form>
         </div>

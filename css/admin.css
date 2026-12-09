@@ -215,6 +215,28 @@ body.admin::before { opacity: 0.5; }
 .admin .tabulka td small { display: block; color: #888; font-size: 0.8rem; }
 .admin .tabulka .cislo { text-align: right; white-space: nowrap; font-weight: bold; }
 
+/* Zaškrtávání objednávek a lišta hromadných akcí */
+.admin .tabulka .vyber { width: 36px; padding-right: 0; }
+.admin .tabulka .vyber input { width: 18px; height: 18px; accent-color: var(--fialova); cursor: pointer; }
+.admin .tabulka tr.je-vybrano td { background: rgba(168, 85, 247, 0.08); }
+
+.hromadne {
+    position: sticky;
+    top: calc(var(--lista-vyska) + 10px);
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    border: 1px solid var(--fialova);
+    border-radius: 10px;
+    background: #160d24;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+.hromadne__popis { color: #999; margin-left: 8px; }
+
 /* Statistiky */
 .stat-dva { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
 .stat-dva .karta + .karta { margin-top: 0; }
@@ -258,4 +280,175 @@ body.admin::before { opacity: 0.5; }
     .graf__hodnota { display: none; }
     .dlazdice__polozka { padding: 14px 16px; }
     .dlazdice__cislo { font-size: 1.3rem; }
+}
+
+/* ==========================================
+   ÚPRAVA ZBOŽÍ – dvousloupcový formulář
+   ========================================== */
+.modal__okno--siroke { max-width: 1120px; padding: 0; }
+
+.zbozi-hlavicka {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0e0e14;
+    border-radius: 10px 10px 0 0;
+}
+.zbozi-hlavicka .modal__zavrit { position: static; }
+
+.zbozi-form {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    padding: 24px 28px 0;
+}
+
+.zbozi-form__hlavni, .zbozi-form__bok { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+.zbozi-blok {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: #12121a;
+}
+
+.zbozi-blok h3 {
+    margin: 0 !important;
+    font-family: 'Arial', sans-serif !important;
+    font-size: 0.8rem !important;
+    color: #999 !important;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Pole s jednotkou (Kč, ks) */
+.pole-s-jednotkou { display: flex; }
+.pole-s-jednotkou input { border-radius: 8px 0 0 8px !important; }
+.pole-s-jednotkou span {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    background: #1a1a22;
+    color: #999;
+}
+
+/* Přepínač zveřejnění */
+.prepinac { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: bold; }
+.prepinac input { position: absolute; opacity: 0; pointer-events: none; }
+.prepinac__kolejnice {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: #333;
+    transition: background 0.2s;
+}
+.prepinac__kolejnice::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+}
+.prepinac input:checked + .prepinac__kolejnice { background: var(--zelena); }
+.prepinac input:checked + .prepinac__kolejnice::after { transform: translateX(20px); }
+.prepinac input:focus-visible + .prepinac__kolejnice { outline: 2px solid var(--fialova); outline-offset: 2px; }
+
+/* Nahrávání fotek přetažením */
+.nahravani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 28px;
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    color: #999;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+.nahravani strong { color: #fff; }
+.nahravani__ikona { font-size: 1.8rem; color: var(--fialova); }
+.nahravani:hover, .nahravani.je-nad { border-color: var(--fialova); background: rgba(168, 85, 247, 0.08); }
+
+.foto-mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+.foto-mrizka:empty { display: none; }
+
+.foto-dlazdice {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: #0c0c11;
+    cursor: grab;
+}
+.foto-dlazdice:first-child { border-color: var(--fialova); }
+.foto-dlazdice img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-dlazdice.je-tazena { opacity: 0.4; }
+.foto-dlazdice.je-cil { border-color: var(--tyrkysova); }
+.foto-dlazdice__stitek {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--fialova);
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+.foto-dlazdice__smazat {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    cursor: pointer;
+}
+.foto-dlazdice__smazat:hover { background: var(--cervena); }
+
+/* Náhled karty v obchodě */
+.nahled-karty .produkt-karta { pointer-events: none; max-width: 260px; }
+
+/* Patička okna s tlačítky – drží se dole */
+.zbozi-paticka {
+    grid-column: 1 / -1;
+    position: sticky;
+    bottom: 0;
+    margin: 0 -28px;
+    padding: 16px 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0e0e14;
+    border-radius: 0 0 10px 10px;
+}
+.zbozi-paticka .hlaska { margin-bottom: 12px; }
+.zbozi-paticka__tlacitka { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.admin .tabulka small.kod { color: #777; }
+
+@media (max-width: 900px) {
+    .zbozi-form { grid-template-columns: 1fr; padding: 18px 16px 0; }
+    .zbozi-paticka { margin: 0 -16px; padding: 14px 16px; }
+    .zbozi-hlavicka { padding: 16px; }
 }

@@ -14,16 +14,65 @@ const modal = document.querySelector("[data-modal-objednavka]");
 const obsahModalu = modal.querySelector("[data-obsah]");
 
 let objednavky = [];
+const vybrane = new Set(); // ID zaškrtnutých objednávek
+const lista = document.querySelector("[data-hromadne]");
 
 export function spustObjednavky() {
     filtr.addEventListener("change", vykresli);
     hledani.addEventListener("input", vykresli);
     document.querySelector("[data-obnovit-objednavky]").addEventListener("click", () => nacti(true));
     seznam.addEventListener("click", e => {
+        if (e.target.closest(".vyber")) return; // klik na zaškrtávátko neotevírá detail
         const radek = e.target.closest("[data-id]");
         if (radek) otevriDetail(radek.dataset.id);
     });
+
+    // --- Hromadné akce se zaškrtnutými objednávkami ---
+    seznam.addEventListener("change", e => {
+        if (e.target.matches("[data-vyber-vse]")) {
+            seznam.querySelectorAll("[data-vyber]").forEach(ch => {
+                ch.checked = e.target.checked;
+                ch.checked ? vybrane.add(ch.dataset.vyber) : vybrane.delete(ch.dataset.vyber);
+            });
+        } else if (e.target.matches("[data-vyber]")) {
+            e.target.checked ? vybrane.add(e.target.dataset.vyber) : vybrane.delete(e.target.dataset.vyber);
+        }
+        aktualizujListu();
+    });
+    lista.querySelectorAll("[data-hromadne-stav]").forEach(b => b.addEventListener("click", () => zmenStavVybranych(b.dataset.hromadneStav)));
+    lista.querySelector("[data-hromadne-zrusit]").addEventListener("click", () => {
+        vybrane.clear();
+        vykresli();
+    });
     nacti();
+}
+
+function aktualizujListu() {
+    lista.hidden = vybrane.size === 0;
+    lista.querySelector("[data-hromadne-pocet]").textContent = vybrane.size;
+    const vse = seznam.querySelector("[data-vyber-vse]");
+    const policka = [...seznam.querySelectorAll("[data-vyber]")];
+    if (vse) {
+        vse.checked = policka.length > 0 && policka.every(ch => ch.checked);
+        vse.indeterminate = !vse.checked && policka.some(ch => ch.checked);
+    }
+}
+
+async function zmenStavVybranych(stav) {
+    const ids = [...vybrane];
+    if (!ids.length) return;
+    try {
+        const batch = writeBatch(db);
+        ids.forEach(id => batch.update(doc(db, "orders", id), { stav, upraveno: serverTimestamp() }));
+        await batch.commit();
+        ids.forEach(id => { const o = objednavky.find(x => x.id === id); if (o) o.stav = stav; });
+        vybrane.clear();
+        vykresli();
+        objednavkyZmeneny();
+        oznameni(`${ids.length} ${ids.length === 1 ? "objednávka označena" : ids.length < 5 ? "objednávky označeny" : "objednávek označeno"} jako „${STAVY[stav].text}“.`);
+    } catch (chyba) {
+        oznameni(prelozChybu(chyba), "chyba");
+    }
 }
 
 // Hledání z horní lišty: vyplní hledání a ukáže všechny objednávky
@@ -53,17 +102,22 @@ function vykresli() {
             : o.stav === volba)
         .filter(o => !dotaz || normalizuj(`${o.cislo} ${o.zakaznik?.jmeno} ${o.email} ${o.zakaznik?.telefon}`).includes(dotaz));
 
+    // Zaškrtnuté zůstanou jen ty, které jsou vidět
+    [...vybrane].forEach(id => { if (!zobrazit.some(o => o.id === id)) vybrane.delete(id); });
+
     if (zobrazit.length === 0) {
         seznam.innerHTML = `<p class="prazdne">${dotaz ? "Nic nenalezeno." : volba === "aktivni" ? "Žádné nevyřízené objednávky 🎉" : "Žádné objednávky."}</p>`;
+        aktualizujListu();
         return;
     }
 
     seznam.innerHTML = `
         <div class="tabulka-obal">
         <table class="tabulka">
-            ${radkyTabulky(zobrazit)}
+            ${radkyTabulky(zobrazit, vybrane)}
         </table>
         </div>`;
+    aktualizujListu();
 }
 
 export async function otevriDetail(id) {
@@ -177,11 +231,14 @@ async function ulozZmeny(e, o) {
 }
 
 // Řádky tabulky objednávek – používá je i Základní přehled
-export function radkyTabulky(seznamObjednavek) {
-    return `<tr><th>Číslo a datum</th><th>Jméno a příjmení</th><th>Doprava</th><th>Platba</th><th>Stav</th><th class="cislo">Cena</th></tr>
+// vybrane = Set zaškrtnutých ID (když chybí, tabulka je bez zaškrtávátek – např. na Přehledu)
+export function radkyTabulky(seznamObjednavek, vybrane = null) {
+    const vyber = vybrane !== null;
+    return `<tr>${vyber ? `<th class="vyber"><input type="checkbox" data-vyber-vse aria-label="Vybrat vše"></th>` : ""}<th>Číslo a datum</th><th>Jméno a příjmení</th><th>Doprava</th><th>Platba</th><th>Stav</th><th class="cislo">Cena</th></tr>
         ${seznamObjednavek.map(o => {
             const stav = STAVY[o.stav] || STAVY.nova;
-            return `<tr class="klikaci" data-id="${o.id}">
+            return `<tr class="klikaci${vyber && vybrane.has(o.id) ? " je-vybrano" : ""}" data-id="${o.id}">
+                ${vyber ? `<td class="vyber"><input type="checkbox" data-vyber="${o.id}" ${vybrane.has(o.id) ? "checked" : ""} aria-label="Vybrat objednávku ${o.cislo}"></td>` : ""}
                 <td><strong>${o.cislo}</strong><small>${formatDatum(o.vytvoreno)}</small></td>
                 <td>${escapeHtml(o.zakaznik?.jmeno)}<small>${escapeHtml(o.email)}</small></td>
                 <td>${escapeHtml(o.doprava?.nazev)}</td>
