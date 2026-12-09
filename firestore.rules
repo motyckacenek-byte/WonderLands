@@ -23,7 +23,7 @@ service cloud.firestore {
     // E-mail musí být stejný jako v souboru js/firebase-config.js
     function jeHlavniAdmin() {
       return prihlasen()
-        && request.auth.token.email == 'SEM-DOPLNIT@email.cz'
+        && request.auth.token.email == 'motycka.cenek@gmail.com'
         && request.auth.token.email_verified == true;
     }
 

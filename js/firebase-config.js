@@ -16,4 +16,4 @@ export const firebaseConfig = {
 
 // E-mail hlavního admina. Když se tento uživatel přihlásí (s ověřeným e-mailem),
 // automaticky dostane práva admina. Stejný e-mail musí být i ve firestore.rules.
-export const HLAVNI_ADMIN_EMAIL = "SEM-DOPLNIT@email.cz";
+export const HLAVNI_ADMIN_EMAIL = "motycka.cenek@gmail.com";
