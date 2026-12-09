@@ -16,6 +16,8 @@
 
     <!-- Barvy a efekty jen pro tento svět -->
     <style>
+        :root { --svet: #00ffaa; }
+
         body {
             background-image: radial-gradient(circle at center, rgba(0, 30, 30, 0.8) 0%, rgba(5, 5, 5, 0.95) 100%), url('img/cyber.webp');
             font-family: 'Chakra Petch', sans-serif;
@@ -80,8 +82,10 @@
     </style>
 
     <script src="layout.js" defer></script>
+    <script src="js/larp-zalozky.js" defer></script>
+    <script type="module" src="js/larp-stranka.js"></script>
 </head>
-<body>
+<body data-svet="cyberpunk">
 
     <div class="magic-runes">
         <div class="floating-rune">010</div><div class="floating-rune">1</div>
@@ -92,34 +96,61 @@
     <header>
         <div class="stewie-notice">~ Systém se kompiluje, Stevie ~</div>
         <h1>Cyberpunk</h1>
+        <p class="larp-podtitul" data-larp-podtitul hidden></p>
     </header>
 
-    <main class="grimoire-container">
+    <main class="grimoire-container larp-deska">
         <div class="runic-border runic-left">
             <span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>1</span>
         </div>
         <div class="runic-border runic-right">
             <span>1</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span>
         </div>
-        
-        <section class="lore-section">
-            <h2>Sektor Offline</h2>
-            <div class="lore-text">
+
+        <!-- SOUHRN: termín, místo, obtížnost… (doplní js/larp-stranka.js z administrace) -->
+        <div class="larp-fakta" data-larp-fakta></div>
+
+        <!-- ZÁLOŽKY -->
+        <nav class="larp-zalozky" role="tablist" aria-label="Informace o LARPu">
+            <button role="tab" data-larp-zalozka="informace" aria-selected="true">Informace</button>
+            <button role="tab" data-larp-zalozka="pravidla" aria-selected="false">Pravidla</button>
+            <button role="tab" data-larp-zalozka="vybava" aria-selected="false">Co s sebou</button>
+            <button role="tab" data-larp-zalozka="obtiznost" aria-selected="false">Obtížnost</button>
+        </nav>
+
+        <section class="lore-section larp-panel" data-larp-panel="informace" role="tabpanel">
+            <h2 data-larp-nazev>Sektor Offline</h2>
+            <div class="lore-text" data-larp-obsah="informace">
                 <p>Tento server je momentálně odpojen od hlavní sítě. Korporátní droni právě staví nové neonové mrakodrapy, překupníci ladí kybernetické implantáty a hackeři píšou kód pro nová pravidla ulice.</p>
                 <p>Systém vyžaduje masivní update. Zůstaňte připojeni k síti, budeme vás informovat hned, jakmile proběhne reboot a brány Night City se opět otevřou.</p>
             </div>
         </section>
 
-        <aside class="info-section">
-            <div class="crystal-card">
-                <h3>System Status</h3>
-                <p>OFFLINE (Probíhá kódování loru)</p>
-            </div>
-        </aside>
+        <section class="lore-section larp-panel" data-larp-panel="pravidla" role="tabpanel" hidden>
+            <h2>Pravidla</h2>
+            <div class="lore-text" data-larp-obsah="pravidla"><p>Pravidla právě sepisujeme. Brzy je tu najdete.</p></div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="vybava" role="tabpanel" hidden>
+            <h2>Co s sebou</h2>
+            <div class="lore-text" data-larp-obsah="vybava"><p>Seznam potřebných věcí doplníme s pravidly.</p></div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="obtiznost" role="tabpanel" hidden>
+            <h2>Obtížnost</h2>
+            <div class="larp-obtiznost" data-larp-obtiznost-meridlo></div>
+            <div class="lore-text" data-larp-obsah="obtiznost"><p>Obtížnost upřesníme, až bude hotový scénář.</p></div>
+        </section>
     </main>
 
+    <!-- PŘIHLÁŠKA (zatím "brzy") -->
+    <div class="larp-prihlaska">
+        <button class="btn-portal" disabled data-larp-prihlasit>Přihlásit se na LARP</button>
+        <p class="larp-prihlaska__info" data-larp-stav>Přihlašování spustíme brzy</p>
+    </div>
+
     <div class="portal-btn-container">
-        <a href="index.html" class="btn-portal">Odpojit / Zpět</a>
+        <a href="index.html" class="btn-portal btn-portal--male">Odpojit / Zpět</a>
     </div>
 
 </body>

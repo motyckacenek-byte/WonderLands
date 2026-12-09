@@ -16,6 +16,8 @@
 
     <!-- Barvy a efekty jen pro tento svět -->
     <style>
+        :root { --svet: #e6c280; }
+
         body {
             background-color: #020502;
             background-image: radial-gradient(circle at center, rgba(10, 30, 10, 0.7) 0%, rgba(2, 5, 2, 0.95) 100%), url('img/zlodej.webp');
@@ -78,8 +80,10 @@
     </style>
 
     <script src="layout.js" defer></script>
+    <script src="js/larp-zalozky.js" defer></script>
+    <script type="module" src="js/larp-stranka.js"></script>
 </head>
-<body>
+<body data-svet="zlodej">
 
     <div class="magic-runes">
         <div class="floating-rune">🍂</div><div class="floating-rune">🍃</div>
@@ -90,31 +94,55 @@
     <header>
         <div class="stewie-notice">~ Les má oči, Stevie ~</div>
         <h1>Loupežnický les</h1>
+        <p class="larp-podtitul" data-larp-podtitul hidden></p>
     </header>
 
-    <main class="grimoire-container">
-        <section class="lore-section">
-            <h2>Království Stínů</h2>
-            <div class="lore-text">
+    <main class="grimoire-container larp-deska">
+
+        <!-- SOUHRN: termín, místo, obtížnost… (doplní js/larp-stranka.js z administrace) -->
+        <div class="larp-fakta" data-larp-fakta></div>
+
+        <!-- ZÁLOŽKY -->
+        <nav class="larp-zalozky" role="tablist" aria-label="Informace o LARPu">
+            <button role="tab" data-larp-zalozka="informace" aria-selected="true">Informace</button>
+            <button role="tab" data-larp-zalozka="pravidla" aria-selected="false">Pravidla</button>
+            <button role="tab" data-larp-zalozka="vybava" aria-selected="false">Co s sebou</button>
+            <button role="tab" data-larp-zalozka="obtiznost" aria-selected="false">Obtížnost</button>
+        </nav>
+
+        <section class="lore-section larp-panel" data-larp-panel="informace" role="tabpanel">
+            <h2 data-larp-nazev>Království Stínů</h2>
+            <div class="lore-text" data-larp-obsah="informace">
                 <p>Vstupuješ do hvozdu, kde neplatí zákony krále. Zde spravedlnost měří jen tětiva luku a ostří schované v rukávu. Zbojníci, lapkové i ti, co ztratili všechno, zde nacházejí nový domov. Dávej si dobrý pozor na svůj měšec.</p>
                 <p>Lesní cesty se teprve prošlapávají a pasti se líčí. Naše první tajné stezky a turnaje ve vrhání nožů se již brzy otevřou. Buďte ve střehu.</p>
             </div>
         </section>
 
-        <aside class="info-section">
-            <div class="crystal-card">
-                <h3>Úroveň Nebezpečí</h3>
-                <p>Vysoká (Ale zábavná!)</p>
-            </div>
-            <div class="crystal-card">
-                <h3>Zaměření</h3>
-                <p>Lehčí LARP, stealth akce, zbojnické stezky.</p>
-            </div>
-        </aside>
+        <section class="lore-section larp-panel" data-larp-panel="pravidla" role="tabpanel" hidden>
+            <h2>Pravidla</h2>
+            <div class="lore-text" data-larp-obsah="pravidla"><p>Pravidla právě sepisujeme. Brzy je tu najdete.</p></div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="vybava" role="tabpanel" hidden>
+            <h2>Co s sebou</h2>
+            <div class="lore-text" data-larp-obsah="vybava"><p>Seznam potřebných věcí doplníme s pravidly.</p></div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="obtiznost" role="tabpanel" hidden>
+            <h2>Obtížnost</h2>
+            <div class="larp-obtiznost" data-larp-obtiznost-meridlo></div>
+            <div class="lore-text" data-larp-obsah="obtiznost"><p>Obtížnost upřesníme, až bude hotový scénář.</p></div>
+        </section>
     </main>
 
+    <!-- PŘIHLÁŠKA (zatím "brzy") -->
+    <div class="larp-prihlaska">
+        <button class="btn-portal" disabled data-larp-prihlasit>Přihlásit se na LARP</button>
+        <p class="larp-prihlaska__info" data-larp-stav>Přihlašování spustíme brzy</p>
+    </div>
+
     <div class="portal-btn-container">
-        <a href="index.html" class="btn-portal">Zpět k Portálům</a>
+        <a href="index.html" class="btn-portal btn-portal--male">Zpět k Portálům</a>
     </div>
 
 </body>

@@ -99,6 +99,12 @@ service cloud.firestore {
       allow update: if prihlasen() && request.resource.data.hodnota == resource.data.hodnota + 1;
     }
 
+    // ---------- LARPY (obsah stránek světů) ----------
+    match /larpy/{svet} {
+      allow read: if true;
+      allow write: if jeAdmin();
+    }
+
     // ---------- NASTAVENÍ OBCHODU ----------
     match /settings/{nazev} {
       allow read: if true;

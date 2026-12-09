@@ -1,0 +1,234 @@
+/* ==========================================
+   ADMINISTRACE – rozložení jako Shoptet (lišta nahoře, menu vlevo)
+   Barvy a prvky (karty, tabulky, tlačítka) bere z css/shop.css.
+   ========================================== */
+
+:root {
+    --lista-vyska: 58px;
+    --menu-sirka: 240px;
+}
+
+body.admin { background: #07070b; }
+body.admin::before { opacity: 0.5; }
+
+/* --- HORNÍ LIŠTA --- */
+.admin-lista {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--lista-vyska);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 20px;
+    background: linear-gradient(90deg, #1b0f2b, #0d0d14 60%);
+    border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+}
+
+.admin-lista__menu {
+    display: none;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.6rem;
+    cursor: pointer;
+}
+
+.admin-lista__logo {
+    width: calc(var(--menu-sirka) - 20px);
+    flex-shrink: 0;
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 4px;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-lista__logo small {
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--fialova);
+    font: 700 0.65rem 'Arial', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
+.admin-lista__hledat { display: flex; flex: 1; max-width: 440px; }
+
+.admin-lista__hledat input {
+    flex: 1;
+    padding: 9px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-right: none;
+    border-radius: 6px 0 0 6px;
+    background: #0c0c11;
+    color: #fff;
+    font: 0.9rem 'Arial', sans-serif;
+}
+
+.admin-lista__hledat input:focus { outline: none; border-color: var(--fialova); }
+
+.admin-lista__hledat button {
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0 6px 6px 0;
+    background: #16161e;
+    color: #ccc;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.admin-lista__vpravo { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+
+.admin-lista__uzivatel { color: #999; font-size: 0.85rem; }
+
+.admin-lista__odkaz {
+    background: none;
+    border: none;
+    color: #ccc;
+    font: bold 0.85rem 'Arial', sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.admin-lista__odkaz:hover { color: var(--tyrkysova); }
+
+/* --- MENU VLEVO --- */
+.admin-menu {
+    position: fixed;
+    top: var(--lista-vyska);
+    bottom: 0;
+    left: 0;
+    width: var(--menu-sirka);
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 18px 12px;
+    background: #0b0b10;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    overflow-y: auto;
+}
+
+.admin-menu button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: #bbb;
+    font: bold 0.95rem 'Arial', sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.admin-menu button:hover { background: rgba(255, 255, 255, 0.04); color: #fff; }
+
+.admin-menu button.aktivni {
+    background: rgba(168, 85, 247, 0.14);
+    border-left-color: var(--fialova);
+    color: #fff;
+}
+
+.admin-menu__ikona { width: 20px; text-align: center; font-size: 1.05rem; color: var(--fialova); }
+
+.admin-menu__pocet {
+    margin-left: auto;
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--fialova);
+    color: #fff;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.admin-menu__oddelovac { height: 1px; margin: 12px 8px; background: rgba(255, 255, 255, 0.08); }
+
+/* --- OBSAH --- */
+.admin-obsah {
+    margin-left: var(--menu-sirka);
+    padding: calc(var(--lista-vyska) + 28px) 36px 60px;
+    min-height: 100vh;
+}
+
+.admin-nadpis {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    text-transform: none;
+    margin-bottom: 24px;
+}
+
+.karta__nadpis {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 1.25rem !important;
+    color: var(--fialova) !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
+.karta__nadpis::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.1); }
+
+/* Dlaždice s čísly na přehledu */
+.dlazdice {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.dlazdice__polozka {
+    padding: 20px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: rgba(18, 18, 24, 0.85);
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.dlazdice__polozka:hover { border-color: rgba(168, 85, 247, 0.5); }
+.dlazdice__popis { display: block; color: #999; font-size: 0.85rem; margin-bottom: 6px; }
+.dlazdice__cislo { display: block; font-family: 'Arial Black', 'Arial', sans-serif; font-size: 1.7rem; color: #fff; }
+.dlazdice__polozka--zvyraznena .dlazdice__cislo { color: var(--tyrkysova); }
+
+/* Tabulky v adminu trochu hutnější (jako Shoptet) */
+.admin .tabulka td { padding: 10px 12px; }
+.admin .tabulka td small { display: block; color: #888; font-size: 0.8rem; }
+.admin .tabulka .cislo { text-align: right; white-space: nowrap; font-weight: bold; }
+
+/* Přehled LARPů */
+.larp-radek__stav { color: #999; font-size: 0.85rem; }
+
+/* --- MOBIL: menu se schová a otevírá tlačítkem ☰ --- */
+@media (max-width: 900px) {
+    .admin-lista { gap: 12px; padding: 0 12px; }
+    .admin-lista__menu { display: block; }
+    .admin-lista__logo { width: auto; font-size: 0.9rem; letter-spacing: 2px; }
+    .admin-lista__logo small, .admin-lista__uzivatel, .admin-lista__odkaz span { display: none; }
+    .admin-lista__hledat { display: none; }
+
+    .admin-menu { transform: translateX(-100%); transition: transform 0.25s; box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6); }
+    body.menu-otevrene .admin-menu { transform: none; }
+
+    .admin-obsah { margin-left: 0; padding: calc(var(--lista-vyska) + 20px) 14px 40px; }
+    .dlazdice { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .dlazdice__polozka { padding: 14px 16px; }
+    .dlazdice__cislo { font-size: 1.3rem; }
+}
