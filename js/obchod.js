@@ -3,8 +3,7 @@
 // ==========================================
 
 import { db, collection, query, where, getDocs } from "./firebase.js";
-import { KATEGORIE, parametr } from "./utils.js";
-import { kartaHtml } from "./karty.js";
+import { KATEGORIE, formatCena, escapeHtml, parametr } from "./utils.js";
 
 const mrizka = document.querySelector("[data-produkty]");
 const filtry = document.querySelector("[data-filtry]");
@@ -40,7 +39,18 @@ function vykresli() {
         return;
     }
 
-    mrizka.innerHTML = produkty.map(kartaHtml).join("");
+    mrizka.innerHTML = produkty.map(p => `
+        <a class="produkt-karta" href="produkt.html?id=${encodeURIComponent(p.id)}">
+            <div class="produkt-karta__obrazek" style="background-image: url('${p.nahled || "img/medival.webp"}')">
+                ${p.sklad > 0 ? "" : `<span class="produkt-karta__vyprodano">Prodáno</span>`}
+            </div>
+            <div class="produkt-karta__telo">
+                <span class="produkt-karta__kategorie">${escapeHtml(KATEGORIE[p.kategorie] || "")}</span>
+                <span class="produkt-karta__nazev">${escapeHtml(p.nazev)}</span>
+                <span class="produkt-karta__cena">${formatCena(p.cena)}</span>
+            </div>
+        </a>
+    `).join("");
 }
 
 async function nactiProdukty() {
