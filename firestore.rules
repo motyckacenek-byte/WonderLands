@@ -105,6 +105,18 @@ service cloud.firestore {
       allow write: if jeAdmin();
     }
 
+    // ---------- PŘIHLÁŠKY NA LARPY ----------
+    // Uživatel vidí jen své přihlášky a může podat novou. Stav mění jen admin.
+    match /prihlasky/{id} {
+      allow read: if jeAdmin() || (prihlasen() && resource.data.uzivatelId == request.auth.uid);
+      allow create: if prihlasen()
+        && request.resource.data.uzivatelId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.stav == 'nova'
+        && request.resource.data.vytvoreno == request.time;
+      allow update, delete: if jeAdmin();
+    }
+
     // ---------- NASTAVENÍ OBCHODU ----------
     match /settings/{nazev} {
       allow read: if true;

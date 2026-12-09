@@ -11,7 +11,7 @@ let uzivatele = null;
 
 export async function nactiObjednavky(znovu = false) {
     if (!objednavky || znovu) {
-        const snap = await getDocs(query(collection(db, "orders"), orderBy("vytvoreno", "desc"), limit(500)));
+        const snap = await getDocs(query(collection(db, "orders"), orderBy("vytvoreno", "desc"), limit(2000)));
         objednavky = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         window.dispatchEvent(new CustomEvent("objednavky-zmena"));
     }

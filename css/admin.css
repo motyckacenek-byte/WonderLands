@@ -154,6 +154,8 @@ body.admin::before { opacity: 0.5; }
     text-align: center;
 }
 
+.admin-menu button.admin-menu__pod { padding: 8px 14px 8px 30px; font-size: 0.85rem; font-weight: normal; }
+
 .admin-menu__oddelovac { height: 1px; margin: 12px 8px; background: rgba(255, 255, 255, 0.08); }
 
 /* --- OBSAH --- */
@@ -213,6 +215,29 @@ body.admin::before { opacity: 0.5; }
 .admin .tabulka td small { display: block; color: #888; font-size: 0.8rem; }
 .admin .tabulka .cislo { text-align: right; white-space: nowrap; font-weight: bold; }
 
+/* Statistiky */
+.stat-dva { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+.stat-dva .karta + .karta { margin-top: 0; }
+
+.graf { display: flex; align-items: flex-end; gap: 8px; height: 220px; padding: 10px 0 0; margin-bottom: 24px; }
+.graf__sloupec { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.graf__hodnota { font-size: 0.72rem; color: #bbb; margin-bottom: 4px; white-space: nowrap; }
+.graf__bar {
+    width: 100%;
+    max-width: 54px;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(to top, #7e22ce, var(--fialova));
+}
+.graf__sloupec:last-child .graf__bar { background: linear-gradient(to top, #00a372, var(--tyrkysova)); }
+.graf__popisek { margin-top: 6px; font-size: 0.75rem; color: #888; white-space: nowrap; }
+
+.podil { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 18px; }
+.podil h3 { grid-column: 1 / -1; font-size: 0.85rem !important; color: #999; text-transform: uppercase; letter-spacing: 1px; margin: 6px 0 4px !important; }
+.podil__radek { display: contents; }
+.podil__pruh { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); grid-column: 1 / -1; margin-bottom: 6px; }
+.podil__pruh span { display: block; height: 100%; border-radius: 3px; background: var(--fialova); }
+
 /* Přehled LARPů */
 .larp-radek__stav { color: #999; font-size: 0.85rem; }
 
@@ -229,6 +254,8 @@ body.admin::before { opacity: 0.5; }
 
     .admin-obsah { margin-left: 0; padding: calc(var(--lista-vyska) + 20px) 14px 40px; }
     .dlazdice { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-dva { grid-template-columns: 1fr; }
+    .graf__hodnota { display: none; }
     .dlazdice__polozka { padding: 14px 16px; }
     .dlazdice__cislo { font-size: 1.3rem; }
 }
