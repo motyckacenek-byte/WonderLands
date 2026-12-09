@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O projektu – VondrLands</title>
+    <meta name="description" content="Co je VondrLands, kdo za ním stojí a kam projekt směřuje. Srdcový projekt pro oživení české LARP scény.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="layout.css">
+
+    <style>
+        /* Vzhled jen pro stránku O projektu (zbytek bere ze style.css) */
+        .about-page {
+            min-height: auto;
+            justify-content: flex-start;
+            padding-top: 70px;
+        }
+
+        .about-content {
+            position: relative;
+            z-index: 1;
+            max-width: 860px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .about-block {
+            background: rgba(15, 15, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            scroll-margin-top: 100px; /* aby nadpis po kliknutí nezajel pod menu */
+        }
+
+        .about-block:hover { transform: translateY(-4px) !important; }
+
+        .about-block h2 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 2rem;
+            color: #fff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .about-block p {
+            font-family: 'Arial', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #bbb;
+            margin-bottom: 16px;
+        }
+
+        .about-block p:last-child { margin-bottom: 0; }
+
+        .about-back {
+            align-self: center;
+            margin-top: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #a855f7;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .about-back:hover { color: #0fa; }
+
+        @media (max-width: 768px) {
+            .about-page { padding-top: 40px; }
+            .about-block { padding: 28px 22px; }
+            .about-block h2 { font-size: 1.6rem; }
+        }
+    </style>
+
+    <script src="layout.js" defer></script>
+</head>
+<body>
+
+    <section class="info-section about-page">
+
+        <div class="ambient-glow glow-purple"></div>
+        <div class="ambient-glow glow-cyan"></div>
+
+        <div class="info-header">
+            <h1 class="info-main-title">O PROJEKTU</h1>
+            <div class="title-separator"></div>
+            <p class="info-subtitle">Vstupte do světa, kde se fantazie stává realitou</p>
+        </div>
+
+        <!--
+            TEXTY NÍŽE JSOU ZATÍM JEN ZÁKLAD PODLE KARET NA ÚVODNÍ STRÁNCE.
+            Klidně je přepiš vlastními slovy – stačí měnit text mezi <p> a </p>.
+        -->
+        <div class="about-content">
+
+            <article class="info-card about-block" id="co-je">
+                <div class="card-glow-line"></div>
+                <div class="card-bg-watermark">🌍</div>
+                <h2>Co je VondrLands?</h2>
+                <p>VondrLands je srdcový projekt, který chce oživit českou LARP scénu.</p>
+                <p>Najdete u nás epické bitvy, mrazivý survival i kyberpunk. Každý svět má vlastní atmosféru, pravidla a příběh a stavíme ho tak, aby zážitek přesáhl obyčejný víkend.</p>
+            </article>
+
+            <article class="info-card about-block" id="kdo">
+                <div class="card-glow-line"></div>
+                <div class="card-bg-watermark">🛠️</div>
+                <h2>Kdo za tím stojí?</h2>
+                <p>Za projektem stojí Stevie – tvůrce světů a lore master.</p>
+                <p>Klade extrémní důraz na detail a silnou atmosféru a herní rekvizity vyrábí ručně, takže každá je jedinečná.</p>
+            </article>
+
+            <article class="info-card about-block" id="vize">
+                <div class="card-glow-line"></div>
+                <div class="card-bg-watermark">👁️</div>
+                <h2>Naše vize</h2>
+                <p>Chceme posouvat hranice rolových her v Česku – přinášet inovativní mechaniky a technologie přímo do terénu.</p>
+                <p>A hlavně budovat silnou komunitu hráčů, na kterou se nezapomíná.</p>
+            </article>
+
+            <a href="index.html" class="about-back">← Zpět k portálům</a>
+        </div>
+
+    </section>
+
+</body>
+</html>

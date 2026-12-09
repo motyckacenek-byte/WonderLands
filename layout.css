@@ -1,0 +1,196 @@
+/* ==========================================
+   SPOLEČNÉ MENU A PATIČKA PRO VŠECHNY STRÁNKY
+   Menu i patičku vkládá soubor layout.js.
+   Když chceš změnit odkazy, uprav layout.js.
+   ========================================== */
+
+:root {
+    --nav-vyska: 64px;
+    --barva-fialova: #a855f7;
+    --barva-tyrkysova: #0fa;
+}
+
+body {
+    padding-top: var(--nav-vyska); /* místo pro pevné menu nahoře */
+}
+
+/* --- HORNÍ MENU --- */
+.site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--nav-vyska);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 0 28px;
+    background: rgba(5, 5, 8, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: 'Arial', sans-serif;
+}
+
+.site-nav__logo {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: 1.25rem;
+    letter-spacing: 6px;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.site-nav__logo:hover {
+    text-shadow: 0 0 12px var(--barva-fialova);
+}
+
+.site-nav__menu {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.site-nav__menu a,
+.site-nav__menu .site-nav__brzy {
+    color: #bbb;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+}
+
+.site-nav__menu a:hover,
+.site-nav__menu a[aria-current="page"] {
+    color: var(--barva-tyrkysova);
+}
+
+/* Položky, které ještě nefungují (obchod, přihlášení, košík) */
+.site-nav__brzy {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.site-nav__brzy small {
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    margin-left: 4px;
+    color: var(--barva-fialova);
+}
+
+.site-nav__akce {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.site-nav__tlacitko {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    background: transparent;
+    color: #ddd;
+    font: bold 0.85rem 'Arial', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.site-nav__tlacitko[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Tlačítko pro mobilní menu (tři čárky) */
+.site-nav__hamburger {
+    display: none;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.8rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
+/* --- PATIČKA --- */
+.site-footer {
+    position: relative;
+    z-index: 2;
+    padding: 40px 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #050505;
+    color: #777;
+    font-family: 'Arial', sans-serif;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.site-footer__logo {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    color: #ddd;
+    letter-spacing: 6px;
+    font-size: 1.1rem;
+    margin-bottom: 14px;
+}
+
+.site-footer__odkazy {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px 26px;
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+.site-footer__odkazy a {
+    color: #aaa;
+    text-decoration: none;
+}
+
+.site-footer__odkazy a:hover {
+    color: var(--barva-tyrkysova);
+}
+
+/* --- MOBIL --- */
+@media (max-width: 860px) {
+    :root { --nav-vyska: 56px; }
+
+    .site-nav { padding: 0 16px; }
+    .site-nav__logo { font-size: 1rem; letter-spacing: 4px; }
+    .site-nav__hamburger { display: block; }
+    .site-nav__tlacitko span { display: none; } /* na mobilu jen ikony */
+
+    .site-nav__menu {
+        display: none;
+        position: absolute;
+        top: var(--nav-vyska);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        background: rgba(5, 5, 8, 0.97);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .site-nav__menu li { width: 100%; }
+
+    .site-nav__menu a,
+    .site-nav__menu .site-nav__brzy {
+        display: block;
+        padding: 16px 20px;
+    }
+
+    .site-nav.je-otevrene .site-nav__menu { display: flex; }
+}

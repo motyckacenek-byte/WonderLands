@@ -3,17 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WonderLands</title>
+    <title>VondrLands – LARP světy</title>
+    <meta name="description" content="VondrLands – srdcový projekt pro oživení české LARP scény. Fantasy, postapo, cyberpunk, frostpunk a další světy s ručně vyráběnými rekvizitami.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=MedievalSharp&family=Metamorphous&family=Rajdhani:wght@700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="layout.css">
 </head>
 <body>
 
-    <h1 class="main-title">WONDERLANDS</h1>
+    <h1 class="main-title">VONDRLANDS</h1>
 
-    <main class="carousel-container">
+    <main class="carousel-container" id="svety">
         <div class="carousel-track">
             
             <div class="slide-group">
@@ -42,7 +45,7 @@
         <div class="ambient-glow glow-purple"></div>
         <div class="ambient-glow glow-cyan"></div>
 
-        <div class="section-watermark">WONDERLANDS</div>
+        <div class="section-watermark">VONDRLANDS</div>
 
         <div class="info-header">
             <h2 class="info-main-title">O PROJEKTU</h2>
@@ -52,10 +55,10 @@
         
         <div class="cards-container">
             
-            <a href="info.html" class="info-card float-1">
+            <a href="info.html#co-je" class="info-card float-1">
                 <div class="card-glow-line"></div>
                 <div class="card-bg-watermark">🌍</div>
-                <h3 class="card-title">CO JE WONDERLANDS?</h3>
+                <h3 class="card-title">CO JE VONDRLANDS?</h3>
                 <ul class="card-list">
                     <li>Srdcový projekt pro oživení české LARP scény.</li>
                     <li>Epické bitvy, mrazivý survival i kyberpunk.</li>
@@ -64,7 +67,7 @@
                 <div class="card-click-hint">Více informací ➔</div>
             </a>
 
-            <a href="info.html" class="info-card float-2">
+            <a href="info.html#kdo" class="info-card float-2">
                 <div class="card-glow-line"></div>
                 <div class="card-bg-watermark">🛠️</div>
                 <h3 class="card-title">KDO ZA TÍM STOJÍ?</h3>
@@ -76,7 +79,7 @@
                 <div class="card-click-hint">Více informací ➔</div>
             </a>
 
-            <a href="info.html" class="info-card float-3">
+            <a href="info.html#vize" class="info-card float-3">
                 <div class="card-glow-line"></div>
                 <div class="card-bg-watermark">👁️</div>
                 <h3 class="card-title">NAŠE VIZE</h3>
@@ -91,6 +94,7 @@
         </div>
     </section>
 
+    <script src="layout.js" defer></script>
     <script src="script.js" defer></script>
 
 </body>
