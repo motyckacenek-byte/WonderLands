@@ -105,16 +105,118 @@ service cloud.firestore {
       allow write: if jeAdmin();
     }
 
-    // ---------- PŘIHLÁŠKY NA LARPY ----------
-    // Uživatel vidí jen své přihlášky a může podat novou. Stav mění jen admin.
+    // ---------- PŘIHLÁŠKY NA LARPY (hráčský profil) ----------
+    // ID dokumentu = "{svet}_{uid}", takže každý hráč má na svět jen jednu přihlášku.
+    // Hráč smí měnit jen své údaje, postavu a označit platbu/žádost o slevu.
+    // Stav, potvrzení platby, slevu, schválení postavy a zámek mění jen admin.
     match /prihlasky/{id} {
       allow read: if jeAdmin() || (prihlasen() && resource.data.uzivatelId == request.auth.uid);
+
       allow create: if prihlasen()
+        && id == request.resource.data.larp + '_' + request.auth.uid
+        && (prihlaskaOtevrena(request.resource.data.larp) || jeAdmin())
+        && request.resource.data.keys().hasOnly(['larp', 'uzivatelId', 'email', 'cislo', 'stav', 'udaje', 'frakce', 'postava',
+             'postavaNazev', 'vlastni', 'platbaOdeslana', 'zadostSleva', 'zamceno', 'vytvoreno', 'upraveno'])
         && request.resource.data.uzivatelId == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.stav == 'nova'
+        && request.resource.data.udaje is map
+        && request.resource.data.frakce == null
+        && request.resource.data.postava == null
+        && request.resource.data.platbaOdeslana == false
+        && request.resource.data.zadostSleva == false
+        && request.resource.data.zamceno == false
+        && request.resource.data.vytvoreno == request.time
+        && request.resource.data.cislo == getAfter(/databases/$(database)/documents/counters/prihlasky).data.hodnota + 5000;
+
+      allow update: if jeAdmin() || (prihlasen()
+        && resource.data.uzivatelId == request.auth.uid
+        && request.resource.data.upraveno == request.time
+        && (zmenaProfiluHracem() || oznaceniPlatbyHracem()));
+
+      allow delete: if jeAdmin();
+    }
+
+    // Úprava údajů a postavy – jen když profil není zamčený
+    function zmenaProfiluHracem() {
+      let nova = request.resource.data;
+      return resource.data.zamceno != true
+        && nova.diff(resource.data).affectedKeys().hasOnly(['udaje', 'frakce', 'postava', 'postavaNazev', 'vlastni',
+             'vlastniSchvalena', 'platbaOdeslana', 'zadostSleva', 'upraveno'])
+        && (nova.get('vlastniSchvalena', false) == resource.data.get('vlastniSchvalena', false)
+            || nova.get('vlastniSchvalena', false) == false)
+        && (nova.postava == null
+            || getAfter(/databases/$(database)/documents/obsazene/$(nova.larp + '__' + nova.postava)).data.uid == request.auth.uid)
+        && (nova.frakce == null || !frakceZamcena(nova.larp, nova.frakce) || nova.frakce == resource.data.frakce);
+    }
+
+    // „Zaplatil jsem“ jde označit i v zamčeném profilu
+    function oznaceniPlatbyHracem() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['platbaOdeslana', 'upraveno'])
+        && request.resource.data.platbaOdeslana == true;
+    }
+
+    function prihlaskaOtevrena(svet) {
+      return get(/databases/$(database)/documents/larpy/$(svet)).data.get('stav', '') == 'otevreno';
+    }
+
+    function frakceZamcena(svet, frakce) {
+      return get(/databases/$(database)/documents/larpy/$(svet)).data.get('zamky', {}).get(frakce, false) == true;
+    }
+
+    // ---------- POČÍTADLO ČÍSEL PŘIHLÁŠEK (variabilní symbol) ----------
+    match /counters/prihlasky {
+      allow read: if prihlasen();
+      allow create: if prihlasen() && request.resource.data.hodnota == 1;
+      allow update: if prihlasen() && request.resource.data.hodnota == resource.data.hodnota + 1;
+    }
+
+    // ---------- OBSAZENÉ POSTAVY ----------
+    // ID = "{svet}__{postava}". Dokud dokument existuje, postavu nikdo jiný nevybere.
+    match /obsazene/{id} {
+      allow read: if true;
+      allow create: if prihlasen()
+        && id == request.resource.data.larp + '__' + request.resource.data.postava
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.postava.matches(request.resource.data.frakce + '-.*')
+        && !frakceZamcena(request.resource.data.larp, request.resource.data.frakce)
+        && get(/databases/$(database)/documents/prihlasky/$(request.resource.data.larp + '_' + request.auth.uid)).data.zamceno == false;
+      allow update: if false;
+      allow delete: if jeAdmin() || (prihlasen()
+        && resource.data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/prihlasky/$(resource.data.larp + '_' + request.auth.uid)).data.zamceno == false);
+    }
+
+    // ---------- ZPRÁVY HRÁČ ↔ ORGANIZÁTOŘI ----------
+    match /zpravy/{id} {
+      allow read: if jeAdmin() || (prihlasen() && resource.data.uid == request.auth.uid);
+      allow create: if jeAdmin() || (prihlasen()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.od == 'hrac'
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.prectenoOrg == false
+        && request.resource.data.cas == request.time);
+      // Hráč si smí jen označit odpověď organizátorů jako přečtenou
+      allow update: if jeAdmin() || (prihlasen()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prectenoHrac']));
+      allow delete: if jeAdmin();
+    }
+
+    // ---------- LEGENDY OD HRÁČŮ ----------
+    // Schválené čte kdokoli, čekající jen autor a admin.
+    match /legendy/{id} {
+      allow read: if resource.data.stav == 'schvaleno' || jeAdmin() || (prihlasen() && resource.data.uid == request.auth.uid);
+      allow create: if prihlasen()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.stav == 'ceka'
+        && request.resource.data.nazev is string && request.resource.data.nazev.size() <= 80
+        && request.resource.data.text is string && request.resource.data.text.size() <= 3000
         && request.resource.data.vytvoreno == request.time;
-      allow update, delete: if jeAdmin();
+      allow update: if jeAdmin();
+      allow delete: if jeAdmin() || (prihlasen() && resource.data.uid == request.auth.uid && resource.data.stav == 'ceka');
     }
 
     // ---------- SLEVOVÉ KÓDY ZA TAJNOU HRU ----------

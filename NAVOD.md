@@ -78,3 +78,18 @@ nepustí moduly JavaScriptu ze souboru). Možnosti:
   v objektu `NASTAVENI` na začátku souboru.
 - Hra běží v prohlížeči, takže zkušený programátor by ji teoreticky mohl obejít.
   Proto je sleva jednorázová, vázaná na účet a v objednávce je vidět, že byl kód použit.
+
+## Hráčský profil LARPu (Loupežnický les)
+
+Svět Loupežnický les funguje jako původní RATALARP portál. Ostatní světy půjdou předělat stejně.
+
+- **Stránka světa** (`zlodej-akce.html`) má záložky Informace, Příběh, Frakce, Postavy, Legendy, Pravidla, Co s sebou, Obtížnost a Kontakty. Texty jsou přímo v HTML.
+- **Frakce a postavy** jsou v `js/svety/zlodej.js`. Novou postavu přidáte jako nový řádek. Její `id` musí být jedinečné a pak už se nesmí měnit.
+- **Hráčský profil** (`larp-profil.html?svet=zlodej`) obsahuje osobní údaje, výběr postavy, platbu s QR kódem, zprávy s organizátory a posílání legend. Hráč se přihlašuje stejným účtem jako do obchodu.
+- **Administrace:**
+  - **LARPy**: stav „Přihlašování otevřeno“, začátek akce (odpočet), herní poplatek, zvýhodněné vstupné a zamčené frakce.
+  - **Přihlášení účastníci**: kliknutím na hráče otevřete detail. Odtud potvrdíte platbu nebo slevu, schválíte vlastní postavu, uvolníte postavu, zamknete profil a odpovíte na zprávy. Číslo u položky v menu ukazuje nepřečtené zprávy.
+  - **Legendy hráčů**: legendy zveřejníte nebo skryjete.
+- Variabilní symbol platby je číslo přihlášky (5001, 5002…). Číslo účtu se bere z Nastavení obchodu.
+- Každou postavu může mít jen jeden hráč. Obsazení hlídá kolekce `obsazene` v databázi.
+- Po nasazení je potřeba znovu vložit `firestore.rules` do Firebase (Firestore → Pravidla → Publikovat). Bez toho se hráči nepřihlásí.

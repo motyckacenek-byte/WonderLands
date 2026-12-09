@@ -37,7 +37,8 @@
         <button data-zalozka="zakaznici"><span class="admin-menu__ikona">☺</span>Zákazníci</button>
         <button data-zalozka="statistiky"><span class="admin-menu__ikona">▥</span>Statistiky</button>
         <button data-zalozka="larpy"><span class="admin-menu__ikona">⚔</span>LARPy</button>
-        <button data-zalozka="ucastnici" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Přihlášení účastníci</button>
+        <button data-zalozka="ucastnici" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Přihlášení účastníci<b class="admin-menu__pocet" data-pocet-zprav hidden></b></button>
+        <button data-zalozka="legendy" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Legendy hráčů</button>
         <div class="admin-menu__oddelovac"></div>
         <button data-zalozka="nastaveni"><span class="admin-menu__ikona">⚙</span>Nastavení</button>
         <button data-zalozka="admini"><span class="admin-menu__ikona">♛</span>Admini</button>
@@ -187,7 +188,14 @@
                     <button class="tlacitko tlacitko--obrys tlacitko--male" data-ucastnici-csv>⇩ Stáhnout seznam (Excel)</button>
                 </div>
                 <div class="dlazdice" data-ucastnici-souhrn></div>
+                <div class="dlazdice" data-ucastnici-frakce hidden></div>
                 <div class="karta" data-seznam-ucastniku><p class="nacitani">Načítám…</p></div>
+            </section>
+
+            <!-- ============ LEGENDY HRÁČŮ ============ -->
+            <section class="panel-zalozky" data-panel="legendy" hidden>
+                <p class="pole__napoveda" style="margin-bottom:20px">Legendy, které poslali hráči z hráčského profilu. Schválené se zobrazí na stránce světa v záložce Legendy.</p>
+                <div class="karta" data-seznam-legend><p class="nacitani">Načítám…</p></div>
             </section>
 
             <!-- ============ NASTAVENÍ ============ -->
@@ -420,7 +428,7 @@
                 </div>
                 <div class="formular__radek">
                     <div class="pole">
-                        <label for="l-cena">Cena (poplatek)</label>
+                        <label for="l-cena">Cena (text na stránce)</label>
                         <input id="l-cena" name="cena" placeholder="např. 1 200 Kč">
                     </div>
                     <div class="pole">
@@ -428,6 +436,31 @@
                         <input id="l-kapacita" name="kapacita" placeholder="např. 40 hráčů">
                     </div>
                 </div>
+
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="l-zacatek">Začátek akce (pro odpočet)</label>
+                        <input id="l-zacatek" name="zacatek" type="date">
+                    </div>
+                    <div class="pole">
+                        <label for="l-poplatek">Herní poplatek v Kč (pro QR platbu)</label>
+                        <input id="l-poplatek" name="poplatek" type="number" min="0" step="1" placeholder="např. 2500">
+                    </div>
+                </div>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="l-sleva-nazev">Zvýhodněné vstupné – pro koho</label>
+                        <input id="l-sleva-nazev" name="slevaNazev" placeholder="např. Člen RATABu z.s.">
+                    </div>
+                    <div class="pole">
+                        <label for="l-poplatek-sleva">Zvýhodněný poplatek v Kč</label>
+                        <input id="l-poplatek-sleva" name="poplatekSleva" type="number" min="0" step="1" placeholder="např. 2000">
+                    </div>
+                </div>
+                <fieldset class="pole larp-zamky" data-zamky hidden>
+                    <legend>Uzamčené frakce (hráči si z nich nemohou vybrat postavu)</legend>
+                    <div data-zamky-seznam></div>
+                </fieldset>
 
                 <div class="pole">
                     <label for="l-informace">Informace (záložka „Informace“)</label>
@@ -437,6 +470,7 @@
                 <div class="pole">
                     <label for="l-pravidla">Pravidla (záložka „Pravidla“)</label>
                     <textarea id="l-pravidla" name="pravidla" rows="7"></textarea>
+                    <span class="pole__napoveda" data-pevny-obsah hidden>Tento svět má pravidla i seznam věcí přímo na stránce. Když necháte pole prázdné, zůstanou zobrazená ta.</span>
                 </div>
                 <div class="pole">
                     <label for="l-vybava">Co s sebou (záložka „Co s sebou“)</label>
@@ -466,6 +500,14 @@
                     <button type="submit" class="tlacitko">Uložit</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ============ DETAIL ÚČASTNÍKA ============ -->
+    <div class="modal" data-modal-ucastnik hidden>
+        <div class="modal__okno modal__okno--ucastnik">
+            <button class="modal__zavrit" data-zavrit aria-label="Zavřít">✕</button>
+            <div data-detail-ucastnika></div>
         </div>
     </div>
 

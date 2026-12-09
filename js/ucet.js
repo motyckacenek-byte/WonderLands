@@ -8,6 +8,7 @@ import {
 } from "./firebase.js";
 import { vyzadujPrihlaseni } from "./prihlaseny.js";
 import { formatCena, formatDatum, escapeHtml, oznameni, prelozChybu, STAVY } from "./utils.js";
+import { SVETY, STAVY_PRIHLASKY } from "./larpy-data.js";
 
 const { user, jeAdmin } = await vyzadujPrihlaseni();
 
@@ -34,6 +35,35 @@ document.querySelectorAll("[data-zalozka]").forEach(tlacitko => {
         document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== tlacitko.dataset.zalozka);
     });
 });
+
+// --- Moje LARPy (přihlášky z hráčských profilů) ---
+async function nactiLarpy() {
+    const box = document.querySelector("[data-larpy]");
+    try {
+        const snap = await getDocs(query(collection(db, "prihlasky"), where("uzivatelId", "==", user.uid)));
+        const prihlasky = snap.docs.map(d => d.data());
+        if (prihlasky.length === 0) {
+            box.innerHTML = `<p class="prazdne">Zatím nejsi přihlášený/á na žádný LARP.<br><a href="svety.html">Prohlédnout světy</a></p>`;
+            return;
+        }
+        box.innerHTML = `
+            <div class="tabulka-obal"><table class="tabulka">
+                <tr><th>LARP</th><th>Postava</th><th>Stav</th><th></th></tr>
+                ${prihlasky.map(p => {
+                    const stav = STAVY_PRIHLASKY[p.stav] || STAVY_PRIHLASKY.nova;
+                    return `<tr>
+                        <td><strong>${escapeHtml(SVETY.find(s => s.id === p.larp)?.nazevSveta || p.larp)}</strong></td>
+                        <td>${escapeHtml(p.postavaNazev || "Zatím nevybraná")}</td>
+                        <td><span class="stitek" style="color:${stav.barva}">${stav.text}</span></td>
+                        <td><a class="tlacitko tlacitko--obrys tlacitko--male" href="larp-profil.html?svet=${encodeURIComponent(p.larp)}">Hráčský profil</a></td>
+                    </tr>`;
+                }).join("")}
+            </table></div>`;
+    } catch (chyba) {
+        box.innerHTML = `<p class="prazdne">${escapeHtml(prelozChybu(chyba))}</p>`;
+    }
+}
+nactiLarpy();
 
 // --- Objednávky ---
 async function nactiObjednavky() {

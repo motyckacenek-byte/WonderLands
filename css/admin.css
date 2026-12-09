@@ -466,3 +466,36 @@ body.admin::before { opacity: 0.5; }
     transition: opacity 0.2s, border-color 0.2s, background 0.2s;
 }
 .tlacitko-smazat:hover { opacity: 1; border-color: var(--cervena); background: rgba(239, 68, 68, 0.15); }
+
+/* ==========================================
+   LARP – DETAIL ÚČASTNÍKA, ZPRÁVY, LEGENDY
+   ========================================== */
+.modal__okno--ucastnik { max-width: 900px; }
+.ucastnik__hlavicka { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: baseline; margin-bottom: 18px; padding-right: 40px; }
+.ucastnik__hlavicka h2 { margin: 0; }
+.ucastnik__akce { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.ucastnik__mrizka { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+.ucastnik__blok { padding: 14px 16px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; }
+.ucastnik__blok h3 { font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+.ucastnik__blok dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 0.9rem; }
+.ucastnik__blok dt { color: #888; }
+.ucastnik__blok dd { white-space: pre-line; }
+.ucastnik__blok--cely { grid-column: 1 / -1; }
+.ucastnik__chat { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 12px; }
+.ucastnik__zprava { max-width: 80%; padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; background: #1a1a22; }
+.ucastnik__zprava--org { align-self: flex-end; background: rgba(168, 85, 247, 0.15); }
+.ucastnik__zprava small { display: block; color: #888; font-size: 0.75rem; margin-top: 2px; }
+.ucastnik__odpoved { display: flex; gap: 10px; }
+.ucastnik__odpoved textarea { flex: 1; padding: 8px 10px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: inherit; font: inherit; }
+.znacka { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; white-space: nowrap; }
+.znacka--ok { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.znacka--ceka { background: rgba(234, 179, 8, 0.15); color: #eab308; }
+.znacka--ne { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+.znacka--info { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+.larp-zamky { border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px 14px; }
+.larp-zamky legend { padding: 0 6px; font-size: 0.85rem; color: #bbb; }
+.larp-zamky [data-zamky-seznam] { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.legenda-admin { padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.legenda-admin:last-child { border-bottom: none; }
+.legenda-admin p { white-space: pre-line; color: #ccc; margin: 6px 0 10px; }
+@media (max-width: 700px) { .ucastnik__mrizka { grid-template-columns: 1fr; } }

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hráčský profil – VONDRLANDS</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/shop.css">
+    <link rel="stylesheet" href="css/profil.css">
+    <link rel="stylesheet" href="layout.css">
+    <script src="layout.js" defer></script>
+    <script type="module" src="js/larp-profil.js"></script>
+</head>
+<body>
+
+    <main class="stranka stranka--stredni">
+        <p class="profil-zpet"><a data-zpet-svet href="svety.html">← Zpět na svět</a></p>
+        <h1 class="stranka__nadpis" data-nadpis>Hráčský profil</h1>
+        <div class="oddelovac"></div>
+        <p class="stranka__podnadpis" data-podnadpis></p>
+
+        <div data-obsah><p class="nacitani">Načítám…</p></div>
+
+        <!-- Profil se ukáže po přihlášení -->
+        <div data-profil hidden>
+            <div class="profil-stav" data-souhrn></div>
+
+            <div class="zalozky profil-zalozky">
+                <button class="aktivni" data-zalozka="udaje">Osobní údaje</button>
+                <button data-zalozka="postava">Postava</button>
+                <button data-zalozka="platba">Platba</button>
+                <button data-zalozka="zpravy">Zprávy <span class="profil-odznak" data-odznak-zprav hidden></span></button>
+                <button data-zalozka="legenda">Legenda</button>
+            </div>
+
+            <!-- OSOBNÍ ÚDAJE -->
+            <section class="panel-zalozky" data-panel="udaje">
+                <div class="hlaska hlaska--info" data-zamceno-info hidden>Tvůj profil organizátoři uzamkli. Pro změny jim napiš do zpráv.</div>
+                <form class="karta formular" data-form-udaje>
+                    <h2>Základní informace</h2>
+                    <div class="pole">
+                        <label for="jmeno">Jméno a příjmení (případně přezdívka)</label>
+                        <input id="jmeno" name="jmeno" required autocomplete="name">
+                    </div>
+                    <div class="formular__radek">
+                        <div class="pole">
+                            <label for="narozeni">Datum narození (18+)</label>
+                            <input id="narozeni" name="narozeni" type="date" required>
+                        </div>
+                        <div class="pole">
+                            <label for="email">E-mail (z účtu)</label>
+                            <input id="email" name="email" readonly>
+                        </div>
+                    </div>
+                    <div class="formular__radek">
+                        <div class="pole">
+                            <label for="telefon">Telefon</label>
+                            <input id="telefon" name="telefon" type="tel" required autocomplete="tel">
+                        </div>
+                        <div class="pole">
+                            <label for="nouze">Kontakt pro případ nouze</label>
+                            <input id="nouze" name="nouze" required placeholder="Jméno a telefon na blízkého">
+                        </div>
+                    </div>
+
+                    <h2>Zdraví a stravování</h2>
+                    <div class="pole">
+                        <label for="alergie">Alergie (potravinové, na léky, na hmyz)</label>
+                        <textarea id="alergie" name="alergie" rows="2" placeholder="Pokud žádné nemáš, napiš „Žádné“"></textarea>
+                    </div>
+                    <div class="pole">
+                        <label for="zdravi">Zdravotní omezení a chronické nemoci</label>
+                        <textarea id="zdravi" name="zdravi" rows="2" placeholder="Pokud žádné nemáš, napiš „Žádné“"></textarea>
+                    </div>
+                    <div class="pole">
+                        <label for="dieta">Strava</label>
+                        <select id="dieta" name="dieta">
+                            <option>Všežravec</option><option>Vegetarián</option><option>Vegan</option>
+                            <option>Bez lepku</option><option>Bez laktózy</option><option>Jiné (upřesním organizátorům)</option>
+                        </select>
+                    </div>
+
+                    <h2>Hranice a komfort</h2>
+                    <div class="pole">
+                        <label for="fyzicke">Fyzické hranice (jaký herní kontakt ti je nepříjemný)</label>
+                        <textarea id="fyzicke" name="fyzicke" rows="2"></textarea>
+                    </div>
+                    <div class="pole">
+                        <label for="triggery">Témata a situace, kterým se chceš vyhnout</label>
+                        <textarea id="triggery" name="triggery" rows="2"></textarea>
+                    </div>
+                    <div class="pole">
+                        <label for="dospelaTemata">Dospělá témata (horor, psychologický nátlak, herní romantika)</label>
+                        <select id="dospelaTemata" name="dospelaTemata">
+                            <option>Souhlasím</option><option>Jen s mírou</option><option>Nesouhlasím</option>
+                        </select>
+                    </div>
+
+                    <h2>Logistika a preference</h2>
+                    <div class="formular__radek">
+                        <div class="pole">
+                            <label for="zkusenosti">Zkušenosti s LARPem</label>
+                            <select id="zkusenosti" name="zkusenosti">
+                                <option>Začátečník</option><option>Mírně pokročilý</option><option>Ostřílený hráč</option>
+                            </select>
+                        </div>
+                        <div class="pole">
+                            <label for="frakcePref">Preferovaná frakce</label>
+                            <input id="frakcePref" name="frakcePref" placeholder="Např. Noční stíny, nebo je mi to jedno">
+                        </div>
+                    </div>
+                    <div class="pole">
+                        <label for="herniPref">Co tě baví (boj, vyjednávání, hádanky…)</label>
+                        <textarea id="herniPref" name="herniPref" rows="2"></textarea>
+                    </div>
+                    <div class="formular__radek">
+                        <div class="pole">
+                            <label for="doprava">Doprava</label>
+                            <select id="doprava" name="doprava">
+                                <option>Jedu po vlastní ose</option><option>Hledám místo ve voze</option><option>Nabízím místo ve voze</option>
+                            </select>
+                        </div>
+                        <div class="pole">
+                            <label for="ubytovani">Ubytování</label>
+                            <select id="ubytovani" name="ubytovani">
+                                <option>Mám vlastní stan</option><option>Potřebuji místo v chatce</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h2>Souhlasy</h2>
+                    <label class="zaskrtavatko"><input type="checkbox" name="souhlasRiziko" required> Akce se účastním na vlastní nebezpečí a přebírám za sebe plnou odpovědnost.</label>
+                    <label class="zaskrtavatko"><input type="checkbox" name="souhlasPravidla" required> Souhlasím s pravidly akce, včetně bezpečnosti a zacházení se zbraněmi.</label>
+                    <label class="zaskrtavatko"><input type="checkbox" name="souhlasAlkohol" required> Souhlasím s pravidly ohledně alkoholu a omamných látek.</label>
+                    <label class="zaskrtavatko"><input type="checkbox" name="souhlasGdpr" required> Souhlasím se zpracováním osobních údajů pro organizaci této akce.</label>
+                    <label class="zaskrtavatko"><input type="checkbox" name="souhlasFoto"> Souhlasím s pořizováním fotek a videí z akce (nepovinné).</label>
+
+                    <div class="hlaska hlaska--chyba" data-chyba-udaju hidden></div>
+                    <button class="tlacitko" type="submit" data-ulozit-udaje>Uložit údaje</button>
+                </form>
+            </section>
+
+            <!-- POSTAVA -->
+            <section class="panel-zalozky" data-panel="postava" hidden>
+                <div data-postava></div>
+            </section>
+
+            <!-- PLATBA -->
+            <section class="panel-zalozky" data-panel="platba" hidden>
+                <div data-platba></div>
+            </section>
+
+            <!-- ZPRÁVY -->
+            <section class="panel-zalozky" data-panel="zpravy" hidden>
+                <div class="karta">
+                    <h2>Zprávy s organizátory</h2>
+                    <p class="pole__napoveda">Dotazy k postavě, pravidlům nebo platbě. Organizátoři odpoví tady.</p>
+                    <div class="chat" data-chat></div>
+                    <form class="chat__formular" data-form-zprava>
+                        <textarea name="text" rows="2" maxlength="2000" placeholder="Napiš zprávu…" required></textarea>
+                        <button class="tlacitko" type="submit">Odeslat</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- LEGENDA -->
+            <section class="panel-zalozky" data-panel="legenda" hidden>
+                <div class="karta">
+                    <h2>Pošli vlastní legendu</h2>
+                    <p class="pole__napoveda">Báchorka, pověst nebo zvěst z lesa. Po schválení organizátory se objeví na stránce světa v záložce Legendy.</p>
+                    <form class="formular" data-form-legenda>
+                        <div class="pole">
+                            <label for="legenda-nazev">Název</label>
+                            <input id="legenda-nazev" name="nazev" maxlength="80" required>
+                        </div>
+                        <div class="pole">
+                            <label for="legenda-text">Text legendy</label>
+                            <textarea id="legenda-text" name="text" rows="6" maxlength="3000" required></textarea>
+                        </div>
+                        <button class="tlacitko" type="submit">Odeslat ke schválení</button>
+                    </form>
+                    <div data-moje-legendy></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+</body>
+</html>

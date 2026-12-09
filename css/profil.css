@@ -1,0 +1,147 @@
+/* ==========================================
+   HRÁČSKÝ PROFIL LARPU (larp-profil.html)
+   Staví na css/shop.css – tady jsou jen věci navíc.
+   ========================================== */
+
+.profil-zpet { margin-bottom: 10px; }
+.profil-zpet a { color: var(--text-tlumeny); text-decoration: none; }
+.profil-zpet a:hover { color: #fff; }
+
+.karta h2 { font-family: 'Arial Black', Arial, sans-serif; font-size: 1.15rem; margin-bottom: 12px; color: #fff; }
+.formular h2 { margin-top: 18px; padding-bottom: 6px; border-bottom: 1px solid var(--okraj); }
+.formular h2:first-child { margin-top: 0; }
+
+.profil-vyzva { text-align: center; }
+.profil-vyzva .tlacitko { margin: 4px; }
+
+/* Souhrn přihlášky */
+.profil-stav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.profil-stav > div {
+    padding: 14px 16px;
+    border: 1px solid var(--okraj);
+    border-radius: var(--zaobleni);
+    background: var(--panel);
+}
+.profil-stav span { display: block; font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-tlumeny); }
+.profil-stav strong { font-size: 1rem; color: #fff; }
+.profil-stav > p { grid-column: 1 / -1; color: var(--text-tlumeny); }
+
+.profil-zalozky { flex-wrap: wrap; }
+.profil-odznak {
+    display: inline-block;
+    min-width: 20px;
+    padding: 0 6px;
+    margin-left: 4px;
+    border-radius: 10px;
+    background: var(--cervena);
+    color: #fff;
+    font-size: 0.75rem;
+    line-height: 20px;
+    text-align: center;
+}
+
+/* Výběr frakce */
+.profil-frakce {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+.profil-frakce__karta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 0 12px;
+    border: 1px solid var(--okraj);
+    border-radius: var(--zaobleni);
+    background: var(--panel-svetlejsi);
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.profil-frakce__karta:hover:not(:disabled) { border-color: var(--tyrkysova); }
+.profil-frakce__karta:disabled { opacity: 0.45; cursor: not-allowed; }
+.profil-frakce__karta img, .profil-frakce__otaznik {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    margin-bottom: 6px;
+}
+.profil-frakce__otaznik { display: flex; align-items: center; justify-content: center; font-size: 3rem; background: rgba(255, 255, 255, 0.04); }
+.profil-frakce__karta strong { color: #fff; padding: 0 8px; }
+.profil-frakce__karta span:last-child { font-size: 0.85rem; color: var(--text-tlumeny); }
+
+/* Seznam postav ve frakci */
+.profil-postavy { display: grid; gap: 10px; margin-top: 16px; }
+.profil-postavy__polozka {
+    border: 1px solid var(--okraj);
+    border-radius: var(--zaobleni);
+    padding: 12px 16px;
+    background: var(--panel-svetlejsi);
+}
+.profil-postavy__polozka summary { cursor: pointer; }
+.profil-postavy__polozka summary span:last-child { display: block; font-size: 0.9rem; color: var(--text-tlumeny); }
+.profil-postavy__polozka[open] summary { margin-bottom: 10px; }
+.profil-postavy__polozka p { margin-bottom: 8px; color: #ccc; }
+.profil-postavy__polozka.obsazena { opacity: 0.5; }
+
+/* Moje postava */
+.profil-postava { display: grid; grid-template-columns: 180px 1fr; gap: 22px; align-items: start; }
+.profil-postava:not(:has(img)) { grid-template-columns: 1fr; }
+.profil-postava__obrazek { width: 100%; border-radius: var(--zaobleni); }
+.profil-postava__frakce { font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; color: var(--tyrkysova); }
+.profil-postava__popis { color: #ccc; margin-bottom: 12px; white-space: pre-line; }
+.profil-postava p { margin-bottom: 6px; }
+
+/* Platba */
+.profil-sleva {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--fialova);
+    background: rgba(168, 85, 247, 0.08);
+}
+.profil-sleva p { margin: 4px 0 8px; color: #ccc; }
+.profil-zaplaceno h2 { color: var(--zelena); }
+
+/* Zprávy */
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 420px;
+    overflow-y: auto;
+    margin: 16px 0;
+    padding: 4px;
+}
+.chat__zprava { max-width: 80%; padding: 10px 14px; border-radius: 10px; }
+.chat__zprava span { display: block; margin-top: 4px; font-size: 0.75rem; color: var(--text-tlumeny); }
+.chat__zprava--ja { align-self: flex-end; background: rgba(0, 255, 170, 0.1); border: 1px solid rgba(0, 255, 170, 0.25); }
+.chat__zprava--org { align-self: flex-start; background: var(--panel-svetlejsi); border: 1px solid var(--okraj); }
+.chat__formular { display: flex; gap: 10px; align-items: flex-end; }
+.chat__formular textarea {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--okraj);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.4);
+    color: var(--text);
+    font: inherit;
+    resize: vertical;
+}
+
+/* Legendy */
+.profil-podnadpis { margin: 24px 0 10px; font-size: 1rem; }
+.profil-legenda { padding: 8px 0; border-bottom: 1px solid var(--okraj); }
+
+@media (max-width: 600px) {
+    .profil-postava { grid-template-columns: 1fr; }
+    .chat__formular { flex-direction: column; align-items: stretch; }
+}

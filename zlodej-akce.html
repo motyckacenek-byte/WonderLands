@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loupežnický les – VondrLands</title>
-    <meta name="description" content="Loupežnický les VondrLands – lehčí LARP, stealth akce a zbojnické stezky. Svět se právě připravuje.">
+    <meta name="description" content="Loupežnický les VONDRLANDS – sandboxový LARP ze 17. století: příběh, frakce, postavy, pravidla a přihláška.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,6 +82,7 @@
     <script src="layout.js" defer></script>
     <script src="js/larp-zalozky.js" defer></script>
     <script type="module" src="js/larp-stranka.js"></script>
+    <script type="module" src="js/svety/svet.js"></script>
 </head>
 <body data-svet="zlodej">
 
@@ -101,31 +102,498 @@
 
         <!-- SOUHRN: termín, místo, obtížnost… (doplní js/larp-stranka.js z administrace) -->
         <div class="larp-fakta" data-larp-fakta></div>
+        <p class="larp-odpocet" data-larp-odpocet hidden></p>
 
         <!-- ZÁLOŽKY -->
         <nav class="larp-zalozky" role="tablist" aria-label="Informace o LARPu">
             <button role="tab" data-larp-zalozka="informace" aria-selected="true">Informace</button>
+            <button role="tab" data-larp-zalozka="pribeh" aria-selected="false">Příběh</button>
+            <button role="tab" data-larp-zalozka="frakce" aria-selected="false">Frakce</button>
+            <button role="tab" data-larp-zalozka="postavy" aria-selected="false">Postavy</button>
+            <button role="tab" data-larp-zalozka="legendy" aria-selected="false">Legendy</button>
             <button role="tab" data-larp-zalozka="pravidla" aria-selected="false">Pravidla</button>
             <button role="tab" data-larp-zalozka="vybava" aria-selected="false">Co s sebou</button>
             <button role="tab" data-larp-zalozka="obtiznost" aria-selected="false">Obtížnost</button>
+            <button role="tab" data-larp-zalozka="kontakty" aria-selected="false">Kontakty</button>
         </nav>
 
         <section class="lore-section larp-panel" data-larp-panel="informace" role="tabpanel">
-            <h2 data-larp-nazev>Království Stínů</h2>
+            <h2 data-larp-nazev>Loupežnický les</h2>
             <div class="lore-text" data-larp-obsah="informace">
-                <p>Vstupuješ do hvozdu, kde neplatí zákony krále. Zde spravedlnost měří jen tětiva luku a ostří schované v rukávu. Zbojníci, lapkové i ti, co ztratili všechno, zde nacházejí nový domov. Dávej si dobrý pozor na svůj měšec.</p>
-                <p>Lesní cesty se teprve prošlapávají a pasti se líčí. Naše první tajné stezky a turnaje ve vrhání nožů se již brzy otevřou. Buďte ve střehu.</p>
+                <p>Sandboxový LARP volně inspirovaný českou historií 17. století. Na hvozd si dělá nárok hned několik rodů, ale vládnou mu loupežníci. Král proto do lesa posílá rytíře, inkvizici i své špehy. Kdo z toho vyjde živý, ukáže až hra.</p>
+                <p>Herní poplatek, termín i místo najdeš v přehledu nahoře. Instrukce k platbě, číslo účtu i QR kód se ti ukážou ve tvém hráčském profilu, jakmile vyplníš osobní údaje.</p>
             </div>
+            <div class="lore-text larp-predhra">
+                <h3>Předherní schůzky</h3>
+                <p>Před hrou plánujeme dvě setkání. Přesné datum oznámíme tady a na sociálních sítích.</p>
+                <ul>
+                    <li><strong>Praktická příprava a workshopy:</strong> výroba zbraní, konzultace kostýmů a drobné úpravy postav.</li>
+                    <li><strong>Teoretická příprava a mechaniky:</strong> pravidla, schopnosti postav, herní písmo a alchymie.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="pribeh" role="tabpanel" hidden>
+            <h2>Příběh lesa</h2>
+            <div class="lore-text">
+<nav class="larp-kapitoly" aria-label="Kapitoly"><button type="button" data-skoc="pribeh-kralovstvi">Království a tak obecně</button><button type="button" data-skoc="pribeh-hospoda">Les a hospoda na Mýtince</button><button type="button" data-skoc="pribeh-nocni">Noční Stíny</button><button type="button" data-skoc="pribeh-babin">Babin Lands</button><button type="button" data-skoc="pribeh-inkvizice">Inkvizice</button><button type="button" data-skoc="pribeh-vranovsti">Vranovští Rytíři</button></nav>
+<h3 id="pribeh-kralovstvi">Království a tak obecně</h3>
+<p>Na samotný les má právo hned několik rodů, které byť by chtěly držet obchodní trasy v lese, tak nemají v současné chvíli dostatečné vojenské kapacity na to, aby les zajistili. Velkomyslný král Karel z Valdštejna a Jičína tak nechal složit skupinu udatných rytířů různých rodů, aby společnými silami loupežníky pochytali a stanovili opět v lese pořádek. Pod vedením uznávaného generála Eldrica, který se už nejednou vypořádal s nepřáteli vedoucími gerilovou válku. Král následně pověřil dokonce svého bratrance Vojtěcha Smiřického, aby se svými muži podpořil snahy generála Eldrica a získal ho pod vládu koruny. Poslední dobou se ale proslýchá, že do lesa byli vysláni Inkvizitoři Dominikánského řádu, neboť les se hemží jak loupežníky tak i všelijakou jinou havětí.</p>
+<p>V lese také má několik šlechticů, jejichž léna les obklopují, pravomoc vymáhat zákony dle svého uvážení v souladu a spolupráci s královskou Gardou. Většina své snahy o individuální potlačení loupežníků již vzdala a raději les prostě nepoužívají.</p>
+<p>Hlavním důvodem, proč sám král pověřil některé své rytíře potlačením zbojníků v lese, je primárně válka s turkem, která se rozhořela již při nástupu králova otce na trůn. A aby toho nebylo málo, z druhé strany se nedávno začala Polsko-litevská unie domáhat ztracených území, především pak Slezska a dalších pohraničních částí. Les samotný tak brání logistice království a suroviny, zbraně i obvykle vojáci putují okolo v zájmu nezvyšovat ztráty, ještě před příjezdem na frontu.</p>
+<p>Král tedy není v jednoduché pozici, vojáků je na obou frontách málo a les, přes který vedou dvě z nejdůležitějších obchodních a zásobovacích cest, je plný loupežníků, banditů a lapků, kteří na blaho královské pokladnice neberou ohled.</p>
+<h3 id="pribeh-hospoda">Les a hospoda na Mýtince</h3>
+<p>Les samotný nebyl vždycky tak rušným a především nebezpečným místem. Léta zpátky patřil rodu rytířů z Trnkova, jejichž rod padl po meči se smrtí Rytíře Bruncvíka v Uhrách. Údajně se někde nachází jeho potomek bastard, ale pro to neexistují žádné důkazy. Les se tak stal zemí nikoho. Moc drahý na celkové obsazení, ale moc důležitý, než aby se nechal ladem. Také jedna legenda praví, že rytíř Bruncvík kdesi v lesích schoval poklad, ještě před osudnou cestou do Uher. Jestli je poklad skutečně v lese či je to pouhá povídačka dnes už nikdo neví. Rozhodně to ale k lesu přitahuje pozornost nejen zločinců.</p>
+<p>Jeho léno bylo následně přerozděleno mezi okolní šlechtu a Les zůstal po nekrátkou dobu ležet ladem. V lese, který kdysi býval důležitou obchodní stezkou, se tak začal rozmáhat zločin a všelijaké proradné živly zde začaly hledat útočiště a úkryt pod korunami jeho stromů. Stejně tak, jak se v lese začala rozmáhat zločinnost, vzrostla na mýtině vedle něj menší hospoda, která neváhala nabídnout nocleh či stravu komukoliv, kdo měl na zaplacení.</p>
+<p>V době, kdy byla situace již označitelná za kritickou, převzal hospodu po svém otci Václav Trnka, který se vrátil ze světa, kde byl tak říkajíc na zkušenou. Převzal jak hospodu, tak i heslo ,,Kšeft je svatej“ a chopil se příprav rekonstrukcí a rozšiřování podniku.</p>
+<p>Co čert nechtěl, jako na potvoru nedlouho po začátku plánování se v lese objevila Královská stráž a Václav Trnka člověk to podnikavý se rozhodl pro částečnou spolupráci s Královskou stráží, neb jinak by hospoda v jeho správě nemohla být dále prosperující. Les jako takový se tak více uzavřel a nejobávanější skupina, která se v lese za ta léta vytvořila přestal s hospodou navazovat mnohdy výhodné obchodní vztahy. Rytířů sice nebylo tolik jako stínů, ale královské zlaťáky cinkají nejhlasitěji. Sám králův bratranec si hospodu jako takovou brzy oblíbil a tak mohl podnik radostně vzkvétat i přes tato příkoří.</p>
+<p>Les ale není jen hospoda a pár stromů. V lese žije bába bylinkářka, kterou nechávají jak stíny tak další na pokoji. Dle některých kdysi pomohla Čarodějce Stínů a ta nedovolí loupežníkům ji škodit. Tak či onak si na ní loupežníci nedovolí a ona ráda pomůže zraněným či nemocným. Možná tak samotný faktor, že většina loupežníků v lese je jí dlužná životem, ji poskytuje dostatečnou ochranu.</p>
+<p>Samozřejmě o lese se traduje mnoho legend, včetně té o obrovi. Jak legenda praví, jedná se o původního obyvatele lesa. Tvora tak prastarého, že většinu stromů pamatuje ještě jako semínka. Ovšem kdo by věřil takovým báchorkám.</p>
+<h3 id="pribeh-nocni">Noční Stíny</h3>
+<p>Pravděpodobně nejstarší loupežnická banda v lese, která za léta svého působení ovládla téměř polovinu Lesa a rozhodně se nyní nehodlají stáhnout před hrozbou Královské stráže, nově příchozích Vranovských ani dlouhodobých rivalů.</p>
+<p>Vůdcem této skupiny je Noční stín, vždycky byl a vždycky bude. Noční stín není pouhým přízviskem jednoho muže, nýbrž titulem, který třímá vůdce této zbojnické bandy. Bylo jich tedy za ta léta nepočítaně a někteří nevydrželi ani celou zimu.</p>
+<p>Posledního Stína Nikolaje zabil Zikmund z Hochensteinu a tak se jím sám stal. Ten se mu původně chtěl pouze pomstít za smrt své milované ženy a vojáků, kteří ji měli chránit. Skrze les si našel cestu až k Nikolajovi, kterého vyzval na souboj a před jeho lidmi ho bez milosti zabil. Nikolaj doufal v pomoc své čarodějky, nevěda že ta už je na pravdě boží, neb nad ní měl Zikmund slitování ještě menší.</p>
+<p>Současný Stín jménem Zikmund z Hohensteinu však drží svůj loupežnický nově nabytý trůn pevně a je schopen platit mnoho nebezpečných lapků ze svých řad. Převzal tak jedno z nejsilnějších období Nočních Stínů celé historie. Bohužel pro něj se už nyní proslýchá že pozice vůdce, která vždy byla nebezpečná je nyní ještě nebezpečnější než kdy dřív nehledě na fakt, že už jen pro jeho panský původ ho mnozí nemají rádi. Nehledě na fakt, že jeho protivníků v lese je více než kdy dřív.</p>
+<p>Má k sobě dva obávané ochránce, které získal na své cestě za pomstou. Ti nejen že pronikají svým bojovým duchem, ale i taktickou schopností. Jsou to dva jeho věrní důstojníci, kteří mu pomohli dostat se na vrchol a neváhají tuto pozici bez milosti bránit.</p>
+<p>Noční stíny jsou skupinou, která krade na co přijde a hlavně pak v noci. Neštítí se ničeho, mučení, loupení a ani vraždy jim nejsou vždy cizí. Loupežníci z řad nočních stínů pod rouškou noci okrádají královskou gardu, své oponenty a neštítí se ani krádeží z hospody.</p>
+<h3 id="pribeh-babin">Babin Lands</h3>
+<p>V lese se za ta léta vystřídalo mnoho podnikavých živlů a jedním z nejvýraznějších je s jistotou Babin Úd. Se slovy ,,Bohatým beru a na chudý seru“ je znám ve více koutech království. Prý dříve loupil od panství k panství dokud na něj nevypsali odměnu téměř všichni nižší pánové na jihu země. Údajně ještě před svým přesunem do lesa stihl do své bandy naverbovat nejednoho obávaného loupežníka.</p>
+<p>O tom, kdy přesně se do lesa dostal, ani s kým vším to vlastně přitáhl nevíme, jisté však je, že se rozhodl bezpochyby pro husarský kousek a unesl tehdejšího Nočního Stína. Tehdy ještě nevěděl, že doba pro přesun tohoto lapky k lordovi ochotnému vyplatit Babinovi odměnu na jeho hlavu, bude dostatečně dlouhá, aby mocenské vakuum naplnil nový Stín a to konkrétně Nikolaj.</p>
+<p>S měšcem plným zlata se tak Babin vrátil do lesa, jen aby zjistil, že moc Stínů rostla s každým dnem, kdy byl na cestách. Babin se svou skupinou se tak rozhodli pomstít stínům a les, který přijali za svůj domov osvobodit od temnoty Stínů. Ty ovšem již mají nového vůdce, který možná nebude tak neuvážlivý, aby se nechtěl domluvit.</p>
+<p>Babin pravděpodobně ani nikdy nehledal poklad lesa, neboť jeho bohatstvím je les sám.</p>
+<p>O této skupině se rozhodně nedá hovořit jako o partě šlechetných dobráků, ale jsou to darebáci, kteří drží při sobě a každý jeden z nich stojí za svým vůdcem Babinem Údem. Stejně tak jako on je ochoten položit život za každého z nich.</p>
+<h3 id="pribeh-inkvizice">Inkvizice</h3>
+<p>Králův otec nedlouho po usednutí na český trůn nechal obnovit Dominikánský řád v Čechách a na Moravě, kteří se tak chopili plnit jeho vůli a hledat zrádce víry, kteří narušovali dobrotu křesťanské společnosti posledních sto let.</p>
+<p>Nebýt v lese situace tak špatná, pravděpodobně by Král s Arcibiskupem nedošli rozhodnutí nasadit v něm jednoho z nejobávanějších inkvizitorů své doby. Samotný Otec Sangvinius se svým osobním strážcem Guldou, jsou známí pro nekompromisní jednání s heretiky. A nejednou byl oceněn samotným králem, za svou pečlivost a vytrvalost.</p>
+<p>Jedním z nejznámějších příběhů, které předcházejí jejich cestě do lesa, je příběh o honu na devět posledních protestantských pánů, které nejen že Otec (Dejv) Snagvinius přivedl na popraviště, ale i přiměl k přiznání zrady jejich i všech jejich rodových příbuzných.</p>
+<h3 id="pribeh-vranovsti">Vranovští Rytíři</h3>
+<p>Vranovští rytíři jsou velice mladou skupinou v lese, ale to určitě neznamená, že by se jednalo o slabou skupinu. Tato skupina loupeživých rytířů pod vedením pána z Vranova je známá pro své nebývale strašlivé zacházení se zajatci a civilisty. ze všech skupin v lese, se zrovna těmto lidem pod ruce dostat nechcete.</p>
+<p>Svržený pán Vranov se po útěku ze svého panství dostal se svou družinou do lesa, kde na ně ruka zákona byla krátká. Tam společně s knězem, který byl exkomunikován za složení černých mší, začali plánovat převrat v mocenské bublině lesa.</p>
+<p>Chtějí se pomstít králi a hodlají k tomu využít jakýchkoliv prostředků.</p>
+
+            </div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="frakce" role="tabpanel" hidden>
+            <h2>Frakce</h2>
+            <p class="larp-uvod">Každou postavu může hrát jen jeden hráč. Vybrat si ji můžeš ve svém hráčském profilu.</p>
+            <div class="les-frakce" data-frakce-seznam><p class="larp-uvod">Načítám frakce…</p></div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="postavy" role="tabpanel" hidden>
+            <h2>Důležité postavy</h2>
+            <div class="lore-text">
+<nav class="larp-kapitoly" aria-label="Kapitoly"><button type="button" data-skoc="postavy-vojtech">👑 Bratranec krále Vojtěch Smiřický</button><button type="button" data-skoc="postavy-eldric">⚔️ Generál Konrád Eldric zvaný Železná ruka</button><button type="button" data-skoc="postavy-radek">👁️ Špeh Radek ze Samopše</button><button type="button" data-skoc="postavy-trnka">🍺 Hospodský Václav Trnka</button><button type="button" data-skoc="postavy-zikmund">🌑 Hrabě Zikmund II. z Hochensteinu</button><button type="button" data-skoc="postavy-volvivaldi">🧪 Alchymista Volvivaldi</button><button type="button" data-skoc="postavy-sanguinius">🔥 Hlavní inkvizitor Otec Sanguinius</button><button type="button" data-skoc="postavy-gulda">🛡️ Strážce Gulda</button><button type="button" data-skoc="postavy-vranov">🏰 Pán z Vranova</button><button type="button" data-skoc="postavy-pravoslav">📖 Černý kněz Pravoslav</button><button type="button" data-skoc="postavy-korenarka">🌿 Bába kořenářka</button><button type="button" data-skoc="postavy-kulda">🪓 Truhlář Kulda</button><button type="button" data-skoc="postavy-babin">💰 Babin Úd</button></nav>
+<p>Příběhy těch nejznámějších obyvatel a aktérů v našem hvozdu.</p>
+<h3 id="postavy-vojtech">👑 Bratranec krále Vojtěch Smiřický</h3>
+<p>Byť narozen jako nelegitimní potomek Jana Smiřického, byl ještě starým králem Albrechtem legitimován do šlechtického stavu, neboť potřeboval vytvořit větší stabilitu dvora.</p>
+<p>Tak se z chlapce, který v podstatě neměl nic stal šlechtic v opatrovnictví samotného krále. Většina zbývající šlechty s tímto rozhodnutím zrovna nesouhlasila, ale jejich stav byl v Čechách tak oslaben, že s tím nemohli příliš dělat.</p>
+<p>Když se pak králi narodil syn Karel, byl mladý Vojtěch odsunut na vedlejší kolej. Pro mladého šlechtice to ale nebylo velkým příkořím a v dané době menší množství povinností spíše přivítal.</p>
+<p>Vojtěch tak s králem téměř vyrůstal a když dospěl, byl ještě starým králem povýšen do stavu knížecího. Spolu s tím získal do správy léna jeho rodu a začal se postupně otrkávat ve vysoké politice. Tam, byť narazil na menší odpor skrze svůj původ, to nebylo pro chytrého mladíka, v úzkém spojení s králem, velkým příkořím.</p>
+<p>Když pak mladý princ Karel dospěl, vyrazili v období mezi válkami do zahraničí poznat svět, ovšem museli se vrátit dříve než plánovali. Král byl na smrt nemocen. Nechal si tak svého syna i synovce předvolat. To co jim tehdy řekl, není známe, ale rána následujícího dne skonal.</p>
+<p>Brzy na to byl Nový Král Karel vládcem českých zemí stojícím před následky válek, které začali ještě za jeho otce. Vojtěch tak byl povýšen do Arcivévodského stavu a jmenován místodržícím trůnu.</p>
+<p>Když pak začala válka o Slezsko byl Vojtěch zatažen do mnohem větších problémů, než kdy čekal. To vyústilo v moment, kdy byl jeho stan zasažen dělovou koulí, která ho těsně minula, ovšem třísky a úlomky věcí ve stanu ho zasáhly dostatečně na to, aby byl s okamžitou platností převezen hlouběji do Čech na zámek Hrubá Skála, kde se následně zotavoval.</p>
+<p>Po nějaké době, kdy se odmítal věnovat svým zemským povinnostem, byl navštíven králem, který ho požádal o dohled nad rytíři, kteří měli potlačit činnost loupežníků v lese.</p>
+<h3 id="postavy-eldric">⚔️ Generál Konrád Eldric zvaný Železná ruka</h3>
+<p>Za dob starého krále býval důležitým a uznávaným vojevůdce, ale časy se mění a s tím i přízeň u dvora. Jeho korouhev už dávno nezáří jako za časů bývalé slávy a stejně tak mocně už nevlaje jeho prapor.</p>
+<p>Generál ale svůj odsun z bojových linií do lesa plného lapků chápe. Je věrným služebníkem koruny a pokud Král rozhodl, že jeho místo je v lese, on není z těch, kteří by to zpochybňovali.</p>
+<p>Nad svými vojáky drží železnou ruku a neváhá s nimi pro krále zemřít.</p>
+<h3 id="postavy-radek">👁️ Špeh Radek ze Samopše</h3>
+<p>Dlouhá léta sloužil ve službách Králova bratrance, a jako chlapík, co se tak říkajíc dostane všude, pro něj byl v lese takřka nepostradatelný. (Henryho) žádost tak s tučným žoldem přijal a již v předstihu se vydal do lesa na výzvědy.</p>
+<p>Radek je muž většího charakteru než vzrůstu, který se nezalekne před kdejakým lapkou.</p>
+<h3 id="postavy-trnka">🍺 Hospodský Václav Trnka</h3>
+<p>Dlouhá léta strávil ve světě, kde byl tak říkajíc na zkušenou. Během svých cest údajně navštívil svatou zem, kde i prý přišel o oko. Když se vrátil tak odsloužil jedno léto jako pomocná síla v hospodě, než jeho otce zabil během lovu divočák. Hospoda mu tak spadla do klína se zatékající střechou a pár pobudy, kteří tam pravidelně pili.</p>
+<p>Ujal se tak oprav a úprav, spolu s rozšířením povědomí o hospodě v lese samotném. Moto své rodiny přijal za své a nemalé peníze, které si přivezl z cest do hospody investoval.</p>
+<p>Lapků se nebojí a jak sám říká, v mnoha ohledech k nim má blíže, než k měšťanům, nebo pánům.</p>
+<h3 id="postavy-zikmund">🌑 Hrabě Zikmund II. z Hochensteinu</h3>
+<p>Frakce: Noční Stíny</p>
+<p>Jakožto syn poměrně úspěšného vojevůdce ve službách starého krále si v mládí se svou budoucností nikdy nedělal hlavu. Jeho rod sice byl velmi vzdálenou větví rodu Thun-Hohensteinů, ale dokud do jejich panství tekly stříbrné groše z královské pokladny, Hochensteinové se nemuseli obávat nedostatku ani starých rodů. Jeho otec Zikmund se vypracoval z pouhého rytíře na Hraběte a tento titul předal se svou smrtí svému jedinému synovi titul panství a slušnou sumu královských grošů.</p>
+<p>Jako mladý a ambiciózní šlechtic část majetků investoval a část užil jako věno a vzal si dceru knížete Ferdinand Josef z Ditrichštejna. Ten mu sice svou dceru nechtěl dát, ale když Zikmund předložil věno ve značné výši, v kraji se povídalo že až dvakrát tolik co nabídl jiný šlechtic, kníže povolil. Mladý hrabě se oženil se s ní v kostele svatého Jakuba Většího v Jičíně a tak pojal šlechtičnu Anežku z Ditrichštejna za svou choť. Manželství to bylo krásné a pro jejich lásku ve vyšší šlechtě značně neobvyklé. Nechal tak pro ni postavit letohrádek Rosenburg.</p>
+<p>Bohužel brzy na to přišla válka o Slezsko a Zikmund cítící potřebu dostát odkazu svého otce, povolal vojáky a vydal se do slezska. Jeho žena Anežka mezitím spravovala majetek a úročila investice, které hrabě udělal. Když Zikmundovi na frontu přišla zpráva, že čeká potomka, mladý hrabě bezodkladně předal své vojáky pod velení příbuzného Oldřicha Hohensteina a vydal se domů. Následně se se svou chotí vydal na letohrádek, kde hodlali strávit dobu do Anežčina početí.</p>
+<p>Bohužel však pro svou cestu zvolili trasu, která lehce protínala les kde Noční stín Nikolaj potřeboval upevnit svou moc. Cestou Zikmund spatřil bílého Jelena, kterého se rozhodl ulovit. Nechal tak svou ženu s osobní gardou a vydal se na osamělý lov. Jelen se mu ztratil v lese, a když dohnal kočár ve kterém byla jeho choť, jeho život byl rázem v troskách.</p>
+<p>Za jeho nepřítomnosti byla celá jeho družina zmasakrována a svou ženu našel v kaluži krve s mečem stále v jejím břiše. Její chladnoucí ruka svírala stříbrný křížek a Zikmund se rozhodl pro tu nejkrutější pomstu. Zůstal v lese a po několika dnech plánování najal dva žoldáky a v nestřežený moment zabil Nikolajovu čarodějku a nedlouho na to i Nikolaje samotného.</p>
+<h3 id="postavy-volvivaldi">🧪 Alchymista Volvivaldi</h3>
+<p><i>,,Pražské univerzity učenec, teď je z něj šílenec. V alchymii a písmu záč, k nám teď přišel krást.”</i></p>
+<p>Býval mladým a nadějným učencem, který se brzy stal mistrem alchymie a dalších mistických učení. V jeho mládí potlačená inkvizice neměla prostředky, aby jeho a jemu podobné potlačila už v začátku. A tak na pražské univerzitě bujely okultní vědy.</p>
+<p>Jakožto mistr se údajně snažil vytvořit jed tak jedovatý, aby jedna kapka byla dost na zničení celé armády. Jeho další projekty nejsou blíže známé, ale jeden z nich přitáhl pozornost obnoveného dominikánského řádu, který potřeboval dát jasně najevo, že ti kdož si hrají s ohněm se i brzy spálí.</p>
+<p>Toho dne když vstoupili inkvizitoři na univerzitu, bylo zatčeno více než polovina mistrů a přibližně na dva tucty studentů. Toho dne, Volvivaldi již v pokročilém věku se rozhodl pro pomstu.</p>
+<p>Jestli se mu povedlo v jeho róbách uchovat nějaký jed, který tehdá použil, nebo v cele vytvořil nový, ví pouze on. Z vězení utekl a zanechal za sebou pár mrtvých, nebo omámených žalářníků a inkvizitorů. Do dnešních dní se o tomto incidentu mluví jako o nejhorší ráně, která postihla dominikánský řád od jeho obnovení. Neboť potupa, že někdo utekl byla veliká.</p>
+<p>V rychlosti tak starý alchymista vzal co mohl a odjel z prahy dříve, než se inkvizitoři vzpamatovali. Vydal se tehdy do lesa o kterém slyšel, že na něj je i král krátký. Brzy po příjezdu se ho pokusilo pár loupežníků okrást, leč nikdo je už nikdy neviděl a samotný Volivaldi přijel i s povozem přímo do tábora Nočních stínů.</p>
+<p>S tehdejším vůdcem Černým Jardou se vydali do hospody, kde se nad pivem dohodli o spolupráci a druhý den už loupežníci stavěli přístřeší pro alchymistovo vybavení.</p>
+<h3 id="postavy-sanguinius">🔥 Hlavní inkvizitor Otec Sanguinius</h3>
+<p>Jakožto poslední syn pána z Rožmberka byl již jako malý poslán do učení do říma kde se učil knězem. Pro své schopnosti byl brzy vybrán do programu cvičení nových inkvizitorů.</p>
+<p>Jak přesně jeho učení probíhalo se neví, neb Vatikán drží informace o učení jeho inkvizitorů v tajnosti, nicméně to co víme je, že právě zde mu bylo přiděleno jméno Sanguinius, se kterým byl poslán zpátky do čech, kde měl podpořit obnovu dominikánského řádu.</p>
+<p>Během jeho působení zde se zaměřil primárně na potření protestantské šlechty, která se zde začala rozmáhat během husitských válek. Sanguinius tak pochytal desítky pánů a jejich příbuzných, které nejen že přivedl před soud, ale i na popraviště, kde nad nimi pronesl i poslední slova.</p>
+<p>Svou práci rozhodně nepovažuje za hotovou, neb stále je třeba šířit pravou víru i na vesnicích. Ovšem, když si vás předvolá sám král a požádá vás o podporu dobrých křesťanů, kteří v lese potírají zločinné živly, tak neodmítáte už jen z principu. Natož pak svatý otec Sanguinius, který selice rád přijal možnost rozšířit své portfolio o další kuriózní zkušenost.</p>
+<p>Sestavil tak kárnou skupinu, která se pod jeho vedením vydala do lesa.</p>
+<h3 id="postavy-gulda">🛡️ Strážce Gulda</h3>
+<p>Jako sirotek pocházející ze zchudlého rytířského rodu, byl jako mladý poslán do učení na kněze v dominikánském řádu. Skrze svou neposlušnost, ale i svůj přeci jen alespoň trochu urozený původ byl po nedlouhé době přesunut do nové odnože řádu, která měla sloužit k jeho ochraně.</p>
+<p>Tam mladý Gulda začal vynikat. Stal se tak jedním z nejlepších šermířů z těchto řádových strážců. A i když nebyl zrovna zářným příkladem v plnění každého z přikázání, jeho bojové kvality to dostatečně převažovaly.</p>
+<p>Tak byl jednoho dne i vyslán k podpoře otce Sanguinia při obléhání hradu drženého zbytkem rodu Kaplířů. zde znovu prokázal své schopnosti, když byl schopen ubránit otce Sanguinia, když vstoupil do zákeřné pasti uvnitř hradu.</p>
+<h3 id="postavy-vranov">🏰 Pán z Vranova</h3>
+<p>Jakožto první a jediný syn pána z Vranova se od malička učil především boji a vedení vojáků, neboť jeho otec si velice dobře uvědomoval problematiku doby.</p>
+<p>Jeho rodiče zemřeli při požáru pravého křídla hradu Vranov, když mu bylo 13 let. Jejich léno společně s dohledem na mladého šlechtice bylo přiděleno do správy Fridrichu z Dubce, vzdálenému bratranci mladého šlechtice.</p>
+<p>Mladý šlechtic jménem Ctirad se tak od svého poručníka učil jak spravovat království, ale pochytil od něj i další vlastnosti. Jednou z nich byl sklon k alkoholu, který překonával pouze násilný přístup ke svým poddaným. Tomu ho Fridrich naučil velice dobře, neboť sám rád kompenzoval své postavení nižší šlechty v násilí vůči svým nevolníkům.</p>
+<p>S mladíkovou blížící se dospělostí se tyto věci jen stupňovali a když za záhadných okolností zemřel jeho poručník, poslední zbytky bezpečí odešly z kraje s jeho duší.</p>
+<p>Mladému Ctiradovi tak byla předána správa jeho léna a kraj následujících pět let zažíval jedno z nejhorších období, celé své historie. To eskalovalo až do bodu, kdy několik šlechticů z okolních panství zakročilo a Ctirada uvěznili.</p>
+<p>Za pomoci mu věrných rytířů se mu podařilo uprchnout a skrýt se v lese.</p>
+<h3 id="postavy-pravoslav">📖 Černý kněz Pravoslav</h3>
+<p>Býval prostým vesnickým knězem, dokud neobjevil v prostorách pod kostelem prastarou knihu. V té začal potají číst a s každou stranou se vzdaloval bohu.</p>
+<p>Přibližně v polovině knihy tak ztratil víru v boha, a pokusil se o první černou mši. Ta však byla přerušena místním rychtářem se zbrojnoši. Ten nechal pravoslava uvěznit a následně převést na hrad Vranov k soudu.</p>
+<p>Zpráva o jeho exkomunikaci tam sic přišla také, ovšem mladý pán Ctirad se brzy nechal strhnout ideami o světě tohoto padlého kněze. Ovšem než ho stačil propustit, byl sám uvězněn.</p>
+<p>Když pak věrní pánu z Vranova přišli Ctirada osvobodit, bylo naprosto logické vzít sebou i padlého kněze. Ten tak měl možnost ještě před příchodem do lesa černou mši, která ho propojila s mocnostmi temnot.</p>
+<h3 id="postavy-korenarka">🌿 Bába kořenářka</h3>
+<p>Pravděpodobně jedním z nejzáhadnějších né-li nejzáhadnější obyvatel lesa. V lese není nikdo, kdo by si pamatoval, že v lese nebyla. Někteří ji považují za mýtus, někteří z ní mají strach a mnozí jsou ji dlužní životem, neboť nejeden z nich skončil u ní na podlaze s prosíkem o záchranu života.</p>
+<p>Jestli v lese žila už za dob rytíře Bruncvíka se neví, ovšem jedny z nejstarších záznamů mluví o záchraně života jednoho Nočního stína nějakých patnáct let před tím, než se této pozice ujal Nikolaj.</p>
+<p>Stala se tak proslulou v okolí, že ještě v dobách kdy loupežníci v lese nebyl v takových počtech, mnohým z okolních vesnic se vyplatilo se trmácet přes les a riskovat.</p>
+<p>Jednoho dne prý pomohla Nikolajově Čarodějce, stát se tím čím je nyní a je to jeden z důvodů, proč s ní noční stíny stále udržují dobré vztahy. To se ale s novým vedením může rychle změnit.</p>
+<h3 id="postavy-kulda">🪓 Truhlář Kulda</h3>
+<p>Původně povolán bratrancem krále, který v rámci předsunutých mužů chtěl mít na místě řemeslníka, kterému může věřit a který je schopen vyřešit jeho požadavky v rámci příprav tábora stráže.</p>
+<p>Nakonec pro něj v lese bylo práce víc než dost. I hospodský Trnka s radostí využil jeho služeb v rámci rekonstrukce.</p>
+<p>Současně si užívá královský žold a venkovský vzduch.</p>
+<h3 id="postavy-babin">💰 Babin Úd</h3>
+<p>Pravděpodobně jeden z nejznámějších loupežníků v lese, který je nechvalně znám i napříč jižními lény českého království.</p>
+<p>Sic vyrostl v krajích severních Čech, kde i narazil na svého prvního komplice, se kterým okrádali cestující obchodníky na cestách do Němec. Jeho komplic ovšem chtěl do města. Blíže obchodům, zábavě a především lidem. Babin tak vzal polovinu společně získaných peněz a vyrazil na jih.</p>
+<p>Cestou sic okradl několik menších stavení, ale první zajímavější úlovek přichází zabráním zříceniny Potenštejn, kde se na nějakou dobu utábořil.</p>
+<p>Zde i pravděpodobně narazil na jednoho ze svých nejvíce známých kompliců, a to konkrétně na bratra Majkla. Ten na cestě z nedalekého opatství vezl menší zásobu medoviny a postupy jak ji správně vařit. Úd s chutí na nějaký lahodný nápoj unesl bratra Majkla i s celým jeho nákladem.</p>
+<p>Jak přesně řádového bratra přesvědčil Babin ke spolupráci se neví, ale v podstatě od toho momentu stojí za Údem a další měli ještě přijít.</p>
+<p>Následovalo tak období, kdy pod svá křídla Babin přijal několik dalších loupežníků a jejich činnost v kraji byla tak výrazná, že tamní lordi vyslali menší vojsko, aby zříceninu, ve které loupežníci pobývali, dobyli. Když vojáci přišli ke zbytkům Potenštejna, loupežníci už byli dávno pryč.</p>
+<p>A tak se přesunuli více na západ, až se dostali do Karlových Varů, kde během jarmarku způsobili takový poprask, že na ně byl vydán zatykač o hodnotě 2000 grošů za hlavu Babina a 500 na každého z jeho bandy.</p>
+<p>Tak se rozhodli přesunout zpátky na sever Čech, kde mohli mít takzvaně čistý štít. Dostali se tak do lesa, kde Babin zosnoval jeden z jeho nejlepších plánů a to konkrétně únos tehdejšího Nočního Stína zvaného černej Jarda. Černej se mu říkalo hlavně pro používání výbušnin, se kterými zabil dva ze členů Babinovi bandy, než ho nakonec dostali.</p>
+<p>Dostat ho k někomu, kdo za něj vyplatil odměnu, už nebyla tak těžká věc a tedy s měšcem plným zlata se vrátil do lesa. Zde ale zjistil, že místo původního Stína brzy nahradil nový, který je na to, koho si pustí k tělu, podstatně opatrnější.</p>
+<p>S příchodem Královské stráže se tak situace jen zhoršila.</p>
+
+            </div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="legendy" role="tabpanel" hidden>
+            <h2>Legendy hvozdu</h2>
+            <p class="larp-uvod">Báchorky, které si vyprávějí pytláci a pocestní, když oheň pohasíná. Svou vlastní legendu můžeš poslat z hráčského profilu.</p>
+            <div class="les-legendy" data-legendy-seznam></div>
         </section>
 
         <section class="lore-section larp-panel" data-larp-panel="pravidla" role="tabpanel" hidden>
             <h2>Pravidla</h2>
-            <div class="lore-text" data-larp-obsah="pravidla"><p>Pravidla právě sepisujeme. Brzy je tu najdete.</p></div>
+            <div class="lore-text" data-larp-obsah="pravidla">
+<nav class="larp-kapitoly" aria-label="Kapitoly"><button type="button" data-skoc="pravidla-pred-hrou">I. PŘED HROU</button><button type="button" data-skoc="pravidla-obecna-pravidla">II. OBECNÁ PRAVIDLA</button><button type="button" data-skoc="pravidla-zbrane">III. ZBRANĚ A MUNICE</button><button type="button" data-skoc="pravidla-zraneni">IV. STAVY ZRANĚNÍ A LÉČENÍ</button><button type="button" data-skoc="pravidla-felcari">V. Felčaři, alchymisté a další</button><button type="button" data-skoc="pravidla-smrt">VI. SMRT a RESPAWN</button><button type="button" data-skoc="pravidla-souboje">VII. SOUBOJOVÝ SYSTÉM</button><button type="button" data-skoc="pravidla-vybaveni">VIII. VYBAVENÍ A PŘEDMĚTY</button><button type="button" data-skoc="pravidla-zakladny">IX. ZÁKLADNY</button><button type="button" data-skoc="pravidla-komunikace">X. KOMUNIKACE a ČTENÍ</button><button type="button" data-skoc="pravidla-roleplay">XI. ROLE PLAY</button><button type="button" data-skoc="pravidla-karban">XII. KARBAN</button><button type="button" data-skoc="pravidla-dalsi">XIII. DALŠÍ PRAVIDLA</button></nav>
+<p>Loupežnický Les<br>2026</p>
+<h3 id="pravidla-pred-hrou">I. PŘED HROU</h3>
+<p><strong>1.1</strong> Loupežnický Les je sandboxový larp projektu VONDRLANDS, volně inspirovaný českou a evropskou historií, zejména obdobím 17. století (stylizace kostýmů je volně mezi 15. - 17. stoletím). Tato pravidla (dále jen „Pravidla“) upravují práva a povinnosti účastníků akce před hrou a během hry, stejně jako pravidla hry jako taková. O výkladu Pravidel rozhodují výhradně Organizátoři.</p>
+<p class="les-poznamka">Loupežnický Les je sice inspirován výše zmíněným obdobím, ale jde o akci s vlastním nastavením, příběhem a fungováním hry. Je to zkrátka něco trochu jiného, a je třeba s tím počítat.</p>
+<p><strong>1.2</strong> Pořadatelé akce (dále jen „Organizátoři“ nebo „Organizace“) uvedeni na oficiálních stránkách akce https://vonder-lands.vercel.app/zlodej-akce.html, budou představeni na začátku hry, ale v průběhu hry nebudou mít speciální označení. Organizátoři zajišťují chod akce a hru řídí. Rozhodnutí Organizátorů jsou vždy konečná a vykonatelná ihned. Organizátor může udělit Neherní pokyn, je li to třeba.</p>
+<p class="les-poznamka">Loupežnický Les je akce, kterou pořádají kamarádi pro kamarády, stojí to značné množství času a nemalého úsilí, takže aby akce proběhla bez problémů, je třeba se řídit Pravidly a našimi pokyny, je-li to třeba.</p>
+<p><strong>1.3</strong> Organizátoři v žádném případě nezodpovídají za případná zranění či poškození majetku Účastníků, způsobená během hry. Organizátoři nepřijímají odpovědnost za jednání Účastníků před, během a ani po skončení akce. Každý z Účastníků se účastní hry na vlastní nebezpečí a za své jednání nese plnou odpovědnost po celou dobu trvání akce, se všemi důsledky z toho plynoucími.</p>
+<p class="les-poznamka">Hra umí být divoká a terén náročný. Buďte opatrní, protože my vás varovali.</p>
+<p><strong>1.4</strong> Účastník akce je každá osoba, která se jakkoliv účastní akce (dále jen „Účastník“). Účastník musí být plně svéprávný, starší 18 let, mít občanství EU a ovládat Český nebo Slovenský jazyk. Výjimkou jsou Listonoši (viz kapitola X. KOMUNIKACE a ČTENÍ). O udělení výjimky z tohoto ustanovení rozhodují výhradně Organizátoři.</p>
+<p class="les-poznamka">Hráč, mutant, CéPéčko, tahle Pravidla zkrátka platí pro všechny bez rozdílu. Pokud nesplňujete některou z podmínek, napište nám a zkusíme něco vymyslet.</p>
+<p><strong>1.5</strong> Hráč je Účastník, který se nepodílí na realizaci akce (dále jen „Hráč“). Hráč je povinen před samotnou akcí projít řádnou registrací a uhradit registrační poplatek dle instrukcí na oficiálním webu akce nebo pokynů Organizátorů. Neregistrovaným osobám nebude umožněno se pohybovat v herním prostoru.</p>
+<p class="les-poznamka">Všechny informace pro Hráče včetně registračního formuláře najdete na webu https://vonder-lands.vercel.app/zlodej-akce.html.</p>
+<p><strong>1.6</strong> Každý Účastník je povinen znát Pravidla v plném rozsahu a též se jimi po celou dobu akce řídit. Porušování Pravidel či nerespektování neherních pokynů Organizátorů je důvodem k okamžitému vyloučení Účastníka ze hry a jeho vykázání z herního prostoru bez nároku na vrácení registračního poplatku. Vědomé zneužití nejasnosti v Pravidlech či v jejich výkladu, jakož i jejich záměrné obcházení a jednání proti jejich smyslu a účelu, povede s největší pravděpodobností k vyloučení Hráče ze hry.</p>
+<p class="les-poznamka">Organizování je dost složité samo o sobě. Na žehlení průšvihů nebude čas ani energie. Proto se prosím tato Pravidla naučte a dodržujte je, protože potížisty posíláme bez milosti domů a peníze nevracíme. Děkujeme za to, že vy takoví nejste!</p>
+<p><strong>1.7</strong> Při registraci Hráče proběhne ověření jeho znalosti Pravidel, kontrola kostýmu a test zbraní. Pokud Hráč neprojde testem Pravidel nebo kostýmovou zkouškou, nebude do hry vpuštěn. Hráč je povinen přijet ve vlastním kostýmu v souladu s tématem hry a postavou, kterou si zvolil.</p>
+<p class="les-poznamka">Všechno, co potřebujete k úspěšnému projití registrací, najdete na webu https://vonder-lands.vercel.app/zlodej-akce.html, případně se nebojte zeptat. Je to lepší, než jet hned první den domů.</p>
+<h3 id="pravidla-obecna-pravidla">II. OBECNÁ PRAVIDLA</h3>
+<p><strong>2.1</strong> Účastníci jsou povinni řídit se platnými zákony ČR a dbát na jejich dodržování. Jsou povinni svým chováním zamezovat možnosti zranění sebe nebo ostatních Účastníků, případně poškození majetku, a musí těmto situacím předcházet.</p>
+<p class="les-poznamka">Pravidlo jedna zní: nebejt dement!</p>
+<p><strong>2.2</strong> Během hry je přísně zakázáno požívat nelegální omamné látky. Toto může být předmětem namátkové či cílené kontroly. Účastník je povinen na výzvu Organizátorů podstoupit zkoušku na přítomnost omamných látek ve slinách.</p>
+<p class="les-poznamka">Pozitivní test nebo odmítnutí zkoušky znamená jednosměrnou jízdenku domů.</p>
+<p><strong>2.3</strong> Účastník je povinen mít po celou dobu hry u sebe jeden jasně bílý šátek.</p>
+<p class="les-poznamka">Šátek slouží k označení osoby, která není ve hře. Více se o tom dočtete v kapitole VI. SMRT a RESPAWN. Jelikož se ze hry dá vypadnout i cestou na toaletu, je třeba ho mít neustále u sebe, už jen kvůli možnosti zranění. A opět tím myslíme NEUSTÁLE. Bez výjimky.</p>
+<p><strong>2.4</strong> Hráčům je přísně zakázáno používání jakékoliv pyrotechniky.</p>
+<p class="les-poznamka">Dýmovnice, hrachové granáty a podobně nechte doma.</p>
+<p><strong>2.5</strong> V případě jakéhokoliv vážného narušení běhu hry, jako je např. zranění Účastníka, výskyt civilních osob v herním prostoru, příjezd POLICIE ČR, apod., je Účastník povinen ihned přerušit hru (RUDÁ STOP - viz níže) a vzniklou situaci neprodleně ohlásit Organizátorům.</p>
+<p class="les-poznamka">Někdo z Organizátorů bude vždy na určených místech a Pomůžeme vám.</p>
+<p><strong>2.6</strong> Organizátoři si vyhrazují právo zakázat vstup do určitých oblastí herního prostoru, ať už z důvodu bezpečnosti Hráčů (např. chátrající budovy), či z důvodů organizačních. Tyto prostory jsou označeny páskou s červenobílými pruhy.</p>
+<p class="les-poznamka">Za červenobílou pruhovanou pásku se neleze.</p>
+<p><strong>2.7</strong> Hráčům je zakázáno šplhat na stromy nebo posedy a vstup do nepovolených oblastí.</p>
+<p class="les-poznamka">Akce je dost zajímavá i bez zlomené nohy.</p>
+<p><strong>2.8</strong> Při pohybu v herním prostoru je třeba dbát zvýšené opatrnosti. Do vnitřních prostor a prostor s nedostatkem světla doporučujeme nechodit bez zdroje světla. Samozřejmě s ohledem na téma hry to není úplně nevyhnutelné, ale Hráč je povinen dbát primárně o svou bezpečnost.</p>
+<p class="les-poznamka">Kam nevidím, tam nelezu. Na vlastní nebezpečí. Buďte opatrní.</p>
+<p><strong>2.9</strong> Je přísně zakázáno kácet stromy a poškozovat, či ničit vybavení a zařízení herního prostoru.</p>
+<p class="les-poznamka">Vyhodili by nás z prostoru a akce by nemohla další rok proběhnout.</p>
+<p><strong>2.10</strong> V herním prostoru je zakázáno volné odhazování odpadků. Všichni Účastníci jsou povinni odpad třídit na plast, sklo, papír, plech a ostatní. Pytle na tříděný odpad jsou k dispozici u Organizátorů, kterým se následně odevzdávají plné pytle s odpadem.</p>
+<p class="les-poznamka">Pokud je to možné, obaly od mléčných výrobků, masa a podobně zavažte pevně do pytlíku, ať nám to v Lese nesmrdí.</p>
+<h3 id="pravidla-zbrane">III. ZBRANĚ A MUNICE</h3>
+<p><strong>3.1</strong> Účastníkům je přísně zakázáno na akci byť jen přivézt jiný typ palné zbraně, než larpový blaster v motivu Mechanismu křesadlové pistole (flintlock). Je též zakázáno nošení a používání jiných, než Organizátory schválených zbraní a používání jiné, než Organizátory dodané či schválené munice.</p>
+<p class="les-poznamka">Ostré zbraně nechte doma z důvodu zvýšeného rizika záměny. Jiné než larpové blastery nelze ani nechat odložené v osobním vozidle či mimo herní prostor. Přes tohle nejede vlak.</p>
+<p><strong>3.2</strong> Všichni Účastníci akce jsou povinni před vstupem do hry dodat Organizátorům ke schválení všechny zbraně, které do prostoru vnesli, střelné i kontaktní.</p>
+<p class="les-poznamka">Zbraň, která neprošla zkouškou, je třeba nechat odloženou mimo herní prostor (například ve vozidle), aby ji někdo omylem nepoužil ve hře.</p>
+<p><strong>3.3</strong> Hráči mají možnost začít hru vyzbrojeni vlastními střelnými nebo kontaktními zbraněmi. O cokoliv ve hře můžete přijít. Vybírejte proto pečlivě.</p>
+<p><strong>3.4</strong> Ze střelných zbraní jsou povoleny jen larpový blaster v motivu Mechanismu křesadlové pistole (flintlock), a sice Manuální (s pružinovým mechanismem) nebo luky a kuše.</p>
+<p class="les-poznamka">Loupežnický Les není čistokrevná střílečka, ale larp soustředící se kromě střelby hlavně na příběh a atmosféru. Hustodémonskykrutopřísné kvéry vlastní výroby, schopné ustřelit koni nohu, nechte doma.</p>
+<p><strong>3.5</strong> Je zakázáno používání airsoftových zbraní.</p>
+<p class="les-poznamka">Na akci nebudou používány ochranné brýle, tedy je to otázka bezpečnosti, přes kterou nejede vlak.</p>
+<p><strong>3.6</strong> Střelba v nebojových zónách a na parkovišti je přísně zakázána. Před začátkem a po skončení hry je střelba přísně zakázána kdekoliv. Zkušební střelba před začátkem hry je možná jen na místě k tomu zvlášť vyhrazeném Organizátory.</p>
+<p><strong>3.7</strong> Za kontaktní zbraň lze považovat kontaktní larpové zbraně (např. meče, palcáty nebo sekery atd.). Tato zbraň však musí být v souladu s tématem hry a kostýmem Hráče. Všechny kontaktní zbraně musí být dostatečně měkčeny a bez ostrých hran. Údery musí být vždy bržděné, ale s jasným nápřahem.</p>
+<p class="les-poznamka">Při výrobě zbraně přemýšlejte nad nastavením hry. Zbraně typu baseballová pálka s ostnatým drátem, byť uměle zhotovené, nebudou do hry vpuštěny. V prvé řadě ale myslete na bezpečnost. Je pravděpodobné, že budete bojovat i v noci, někoho zasáhnete nedopatřením, nebo jinak než byste chtěli, a podobně.</p>
+<p><strong>3.8</strong> Organizace si vyhrazuje právo vyzkoušet jakoukoliv zbraň na jejím majiteli, kontaktní zbraně budou na majiteli vyzkoušeny vždy. Střelné zbraně budou vyzkoušeny na vzdálenost 3 m.</p>
+<p class="les-poznamka">Viz poznámka k předchozímu ustanovení.</p>
+<p><strong>3.9</strong> Veškeré zbraně podléhají kostýmové zkoušce.</p>
+<p class="les-poznamka">Platí pro střelné i kontaktní zbraně. Dokonale bezpečná zbraň, splňující všechny parametry, ale zbraň stylizovaná jako světelný meč, prostě do hry nemůže.</p>
+<p><strong>3.10</strong> Vlastní munice musí být schválena před začátkem hry, zajišťují ji Organizátoři.</p>
+<p class="les-poznamka">V případě, že je vaše zbraň citlivá na jiný než specifický typ munice, upozorněte na to Organizátory předem nebo ji nevozte.</p>
+<p><strong>3.11</strong> Je zakázána střelba na civilní osoby, civilní auta, zvířata a na Organizátory.</p>
+<p class="les-poznamka">„Ježiš sorry, to bylo omylem!“ je věta, která svědčí o tom, že nevíš, kam střílíš. Pokud nevíš, kam střílíš, nestřílej, jinak pojedeš domů.</p>
+<p><strong>3.12</strong> Veškeré formy nepřiměřeného kontaktního boje beze zbraně jsou zakázány, zejména pak údery, kopy, páky a jakékoliv podobné jednání, které může vést ke zranění jiného Účastníka či k poškození jeho nebo cizího vybavení. Jediná výjimka v 3.14.</p>
+<p><strong>3.13</strong> Hráči mezi sebou mohou mít kontaktní souboj, pokud je to předem domluvené a schválené organizátorem. Oba hráči s tím musí souhlasit a musí to dávat smysl z hlediska příběhu. Organizátor, který je o takové situaci informován, musí být přítomen po celou dobu zápasu.</p>
+<p class="les-poznamka">Pořád platí to, že pokud by s danou situací jedna strana nesouhlasila, není možné ji uskutečnit a hráč, který někoho jen tak napadne, jede okamžitě domů.</p>
+<p><strong>3.14</strong> Chladné zbraně se obecně dělí na nože a tesáky, palice a obušky, meče a šavle, sekery a kladiva, palcáty a řemdihy, kopí a halapartny. Pokud by byla u zbraně nejasnost, typ poškození, které způsobuje bude upřesněn před začátkem hry.</p>
+<p><strong>3.14a</strong> Nože a Tesáky - jedná se o krátké sečné zbraně, způsobující při zásahu základní krvácivé poškození. V případě bodných ran se jedná o poškození bodné.</p>
+<p><strong>3.14b</strong> Palice a Obušky - jedná se o krátké tupé zbraně, které způsobují základní poškození.</p>
+<p><strong>3.14c</strong> Meče a Šavle - Jedná se o dlouhé sečné zbraně, které způsobují vážné krvácivé poškození, nebo poškození bodné. Obecně platí, že pokud je délka čepele nad 50cm, jedná se o meč.</p>
+<p><strong>3.14d</strong> Sekery a Kladiva - Jedná se o zbraně způsobující drtivé poškození s krvácivým efektem v případě seker a možným bodným poškozením v případě kladiv.</p>
+<p><strong>3.14e</strong> Palcáty a Řemdihy - Jedná se o zbraně způsobující drtivé poškození.</p>
+<p><strong>3.14f</strong> Kopí a Halapartny - Jedná se o zbraně způsobující primárně bodné poškození. V případě halapartny je možné aplikovat poškození sečné.</p>
+<p><strong>3.15</strong> Házecí nože a podobné zbraně musí být vždy kompletně měkčené. Tyto zbraně způsobují vždy základní sečné poškození. V případě jiných variant, budou posouzeny na místě.</p>
+<h3 id="pravidla-zraneni">IV. STAVY ZRANĚNÍ A LÉČENÍ</h3>
+<p><strong>4.1</strong> Postava hráče se může nacházet v jednom z těchto stavů: nezraněná, zraněná, v agónii a mrtvá. O tom, ve kterém stavu se postava nachází, rozhoduje počet zásahů, které postava utržila, a místo kam byla zasažena, vybavení, případně jiný mechanismus, který postavu zraňuje. Roleplay vždy předchází smrti, ale neznamená to nezranitelnost.</p>
+<p><strong>4.2</strong> Je-li nezraněná postava zasažená střelnou nebo kontaktní zbraní do jakékoliv části těla, mění se její stav na zraněná, v agonii nebo mrtvá. Hráč, který hraje zraněnou postavu, musí hrát zranění podle místa a typu zásahu. Hráč se může bez ohledu na místo zásahu plnohodnotně pohybovat pouze, je-li aktivně podpírán dalšími dvěma hráči.</p>
+<p class="les-poznamka">Pokud je například Hráč zasažen do nohy, nemůže na ni došlápnout. Je-li zasažen mečem do předloktí, nesmí používat paži a tedy ani dlouhé zbraně. Pokud nevíte, jak zranění zahrát, válení se po zemi, plazení se a nadávání je vždycky možnost.</p>
+<p><strong>4.3</strong> Základní zranění může léčit jakákoliv postava se schopností léčení 1 nebo vyšší, pokud má dostatek zdravotnického vybavení. Jedná se o lehká sečná zranění, tedy pokud přes vás zbraň přejede, ale čepel se o vás nezastaví. Některá nemusí být léčena vůbec, pokud nekrvácí.</p>
+<p><strong>4.4</strong> Tvrdší zásahy způsobují větší zranění a musí podle toho být léčena. Taková zranění, tedy hluboké řezné rány, lámavé tupé, nebo střelné rány, musí být léčena postavou se schopností léčení 2 a potřebným vybavením, tedy obvazy, dlahami a případně dalšími medikamenty.</p>
+<p><strong>4.5</strong> Rozhodnutí o míře zranění a době jeho následného léčení může provést pouze postava se schopností léčení 2.</p>
+<p><strong>4.6</strong> U Vážných zranění je postava ve stavu agónie a pokud není do půl hodiny léčena postavou se schopností léčení 2, tak umírá. Postava se schopností léčení 1 může příchod smrti zpomalit.</p>
+<p><strong>4.7</strong> Postava, která zemřela, padá k zemi. Nemůže se nijak hýbat, mluvit ani čímkoliv jakkoliv manipulovat. Je-li postava do deseti minut resuscitována jinou postavou se schopností léčení 2, mění se její stav na postava v agónii. Pokud není mrtvá postava do deseti minut resuscitována, vytahuje bílý šátek a odchází za nejbližším organizátorem.</p>
+<p class="les-poznamka">Jako mrtví už neděláte vůbec nic. Nepřesvědčujte kamarády, aby vyřídili něco vaší ženě, ani nevolejte o pomoc, jen ležte a čekejte, jestli přijde felčar. Pokud ne, mrtví zůstanete.</p>
+<p><strong>4.8</strong> Ve hře se objevují různé lékařské materiály. Všechny určeny pro použití výhradně postavou se schopností léčení.</p>
+<p class="les-poznamka">Sebrat je, a pak je výhodně prodat, ale samozřejmě můžete.</p>
+<p><strong>4.9</strong> Ve hře se rovněž objevují různé Medikamenty a Lektvary v podobě bylinných lektvarů. Tyto může použít kterýkoliv hráč. Jejich efekt je vždy opatřen kartičkou (glejtem). Není-li u lektvaru kartička, nejedná se o herní medikament, ale pouze o čaj.</p>
+<p class="les-poznamka">Pokud chcete trochu vzrůša, nejdřív to sežerte a až pak si přečtěte, co to dělá!</p>
+<p><strong>4.10</strong> Medikamenty lze kombinovat a může to mít zajímavé efekty. Přístupné až po erudovaném výzkumu. Mixování bude vždy probíhat pod dozorem odborníků. Příslušná postava označitelná za odborníka je postava se schopností Alchymie.</p>
+<p class="les-poznamka">Výzkum v této oblasti provádíte na vlastní nebezpečí. Vzájemné interakce mohou být nečekané. Podrobnosti vám mohou objasnit pouze odborníci (Alchimisté), ale bude to vyžadovat výzkum.</p>
+<p><strong>4.11</strong> Během hry je možné ostatní hráče RP mučit nebo zmrzačit. V takovém případě se ke zraněním přistupuje podobně jako v souboji. Pokud hráče říznu, jedná se o základní poškození, pokud mu useknu ruku, jedná se o vážné poškození a hráč i vážně krvácí.</p>
+<p class="les-poznamka">Opět roleplay předchází množství zásahů, ale ideálně tyto operace provádějte s felčarem při ruce.</p>
+<p><strong>4.12</strong> Jedy se ve hře budou vyskytovat a každý hráč může být otráven. Že jste otrávení poznáte dle fialového barviva, kyselé chuti, nebo vám to bude sděleno příslušným organizátorem. V případě otrávení máte jednu hodinu na vyhledání lékařské pomoci. Léčit otravu může pouze postava se schopností léčení 2 a příslušnými lektvary.</p>
+<p class="les-poznamka">Darovanému pivu, na pěnu nehleď.</p>
+<p><strong>4.13</strong> Ve hře je možné užití umělé krve pro roleplayové účely. V takovém případě je nutné počítat s tím, že umělá krev může umazat vaše oblečení či vybavení.</p>
+<h3 id="pravidla-felcari">V. Felčaři, alchymisté a další</h3>
+<p><strong>5.1</strong> Pokud se hráč hlásí na postavu felčara, měl by mít alespoň základní lékařské znalosti i v reálném světě. Před hrou bude k dispozici návod jak postupovat, ale ve hře se objeví mnoho situací, které není možné přesně předpovědět. Praktická znalost je tedy určitě výhodou.</p>
+<p><strong>5.2</strong> Léčení jako takové je závislé na několika faktorech. Prvním je míra zranění (5.3), druhý je doba od udělení poškození (5.4) a třetí je dostupné vybavení (5.5). V tomto případě opět roleplay předchází přesnému měření času, ale musí to být v rozumné mezi. Hráč musí nahlásit felčarovi (ideálně skrze roleplay) co se mu vlastně stalo.</p>
+<p><strong>5.3</strong> Míra zranění je určena dle počtu zásahů, které hráč dostal. Pokud má dvě sečné rány, jeho zranění není tak akutní, jako kdyby jich bylo osm. Samozřejmě zde je nutné k RP přistoupit opravdu zodpovědně a když dostanete ránu, která by vás rozpůlila, pravděpodobně nemáte jen lehký řez na břiše. Medik následně podle toho určuje nutná opatření k vaší záchraně.</p>
+<p><strong>5.4</strong> Doba od udělení poškození, je v tomto kritická, neboť čím větší ztráta krve, tím pomalejší rekonvalescence. Opět je to nutné nahlásit medikovi (aspoň odhadem).</p>
+<p><strong>5.5</strong> Dostupné vybavení, které může či nemusí mít medik, jsou v první řadě obvazy, dlahy a šití. Další možnosti jsou lektvary a driáky, které ale pouze zbavují hráče bolesti, nebo urychlují jeho regeneraci ( v řádu hodin).</p>
+<p><strong>5.6</strong> Příslušný felčar má vždy konečné slovo, co se týče doby léčení, či zda hráč přežije nebo ne. Pokud vám, jako felčarovi, přinesou těžce zraněného zbojníka, který je v agonii za způsobených zranění, a vy zjistíte, že k dispozici máte pouze pár obvazů, záchrana je téměř nemožná.</p>
+<p><strong>5.7</strong> Lektvary dostupné k léčbě budou, ale informace o nich jsou podmíněny schopností Alchymie. Jednotlivé efekty následně budou uvedeny na kartičce (glejtu) k nim připojených.</p>
+<p><strong>5.8</strong> Alchymie je vysokou vědou a má svá pravidla. Alchymista může naučit hráče jejím základům, ale výsledný produkt musí být schválený příslušným organizátorem. Informace, stejně jako v případě léčení, budou dostupné pouze postavám s příslušnými schopnostmi.</p>
+<p><strong>5.9</strong> Ne všechny produkty alchymie budou určeny k léčení. Každý z nich bude mít svůj jedinečný efekt a výsledek jejich míchání znají pouze příslušní alchymisté.</p>
+<p><strong>5.10</strong> V případě užití jedu vůči jinému hráči je nutné danou situaci ještě před jejím provedením nahlásit organizátorovi. Zpětné infrormace o tom, že jste někomu nalili jed do piva, nebudou brány v potaz.</p>
+<h3 id="pravidla-smrt">VI. SMRT a RESPAWN</h3>
+<p><strong>6.1</strong> Mrtvá postava zůstává na místě, kde zemřela, do konce případného trvajícího konfliktu a nejdříve po deseti minutách (během kterých může být resuscitována nebo okradena) obléká bílý šátek a odchází na místo vyhrazené pro mrtvé postavy (dále jen „Mrtvoliště“) za Hospodou, nebo za příslušným frakčním organizátorem.</p>
+<p class="les-poznamka">Václav Trnka se o vás třeba i postará, když budete pokorní.</p>
+<p><strong>6.2</strong> Mrtvá postava Hráče může být okradena o herní předměty. Okradení mrtvého lze provést pouze do doby, než mrtvý vytáhne bílý šátek a odejde do hospody nebo za frakčním velitelem.</p>
+<p class="les-poznamka">Buďte při prohledávání soudní. Než abyste nahlíželi do všech tělních otvorů, raději mrtvolu požádejte, aby vám herní předměty vydala. Obecně platí, co je nad povinnou vrstvou oblečení, to lze ukrást.</p>
+<p><strong>6.3</strong> Munice je zcizitelný herní předmět a lze o ni okrást kteroukoliv mrtvou postavu.<br>Nehráčské postavy (dále jen „CéPéčka“) mohou disponovat alternativní metodou vydávání herních předmětů a budou hráče v konkrétní situaci informovat. Jedinou výjimkou je předmět označený křesťanským puncem (platí pro hráče i CP) tu předmět s respownem ztrácí.</p>
+<p class="les-poznamka">Nehněvejte se proto, pokud z nepřítele s krásnou zbraní v ruce žádná zbraň nevypadne. Berte to tak, že se při střetu poškodila. Stát se to může.</p>
+<p><strong>6.4</strong> Křesťanský punc označuje předmět, který postava neztrácí v případě své smrti. Může být získán pouze na začátku hry, nebo po respownu, pokud se postava respownuje se schopností křesťanství. Ukrást daný předmět ale možné je, když je postava živá. Křesťanský punc může hráč ztratit, pokud není dobrým křesťanem. Pokud hráč s tímto předmětem zemře, vrací se s ním do hry, ale předmět ztrácí punc.</p>
+<p><strong>6.5</strong> Komunikace mezi mrtvými a hrajícími postavami není povolena. Taktéž mrtvým postavám doporučujeme neprobírat herní záležitosti s mrtvými jiné frakce.</p>
+<p class="les-poznamka">O nějakou tu cool storku se samozřejmě podělte, ale ne, že v mezifrakčním jednání budete pokračovat po respownu!</p>
+<p><strong>6.6</strong> Hráč, jehož postava zemřela, se po příchodu do hospody, nebo k příslušnému organizatorovi, pod svým jménem a přezdívkou zapíše do seznamu, uvede důvod své smrti a čas, kdy se do seznamu zapsal. Od té doby mu běží „respawn“ (tedy čas, než se bude moci vrátit do hry, dále jen „respawn“). Respawn probíhá pouze po komunikaci s příslušným organizátorem.</p>
+<p><strong>6.7</strong> Hráč si ponechá všechny své věci, o které smrtí či okradením nepřišel, do doby, než mu skončí respawn. Poté s některými z nich může pokračovat ve hře.</p>
+<p class="les-poznamka">S některými neznamená se všemi. Příslušný organizátor vás bude informovat, co si smíte vzít zpět a co ne.</p>
+<p><strong>6.8</strong> Postava po skončení respownu opět ožívá – Hráč si, před odchodem od organizátora, vytáhne bílý šátek, dojde na místo určené organizátorem a není-li kolem jiných Hráčů, uloží šátek a okamžitě se zapojuje do hry.</p>
+<p class="les-poznamka">Pokud by na místě, kde má vaše postava ožít, byli jiní Hráči, poodejděte kousek stranou.</p>
+<p><strong>6.9</strong> Ve hře se vyskytují situace, po kterých postava zemře nadobro. Postava se stává trvale mrtvou a není možné, aby se znovu zapojila do hry. Hráč se musí vrátit do hry jako postava jiná, ztrácí veškeré znalosti, vědomosti, kontakty a kvalifikace. Hráč má povinnost upozornit ostatní hráče na fakt, že je jinou postavou (pokud by to nebylo zřejmé), aby nedocházelo k omylům a nedorozuměním. Podmínky Hráčova znovuzapojení do hry určí organizátor.</p>
+<p class="les-poznamka">Tak dlouho se chodí se džbánem pro vodu, až se ucho utrhne. Snažte se moc neumírat, ať se z toho nestane chronické onemocnění. Dále doporučujeme mít připravenou (alespoň na papíře) záložní postavu.</p>
+<p><strong>6.10</strong> Mrtvou postavu je možné transportovat. Transport postavy musí být zajištěn při nejmenším dvěma hráči. V takové situaci může mrtvá postava (pro zrychlení gameplaye) jít po svých. Pokud by danou postavu transportoval pouze jeden hráč musí ji fyzicky odnést, pokud před hrou organizace nerozhodne jinak.</p>
+<h3 id="pravidla-souboje">VII. SOUBOJOVÝ SYSTÉM</h3>
+<p><strong>7.1</strong> Veškeré informace spojené se soubojem budou vysvětleny před začátkem hry.</p>
+<p><strong>7.2</strong> Útokům na hlavu se snažíme vyvarovat a záměrné útočení na hlavu bude trestáno vyhoštěním z areálu a pro daného účastníka ukončením hry.</p>
+<p><strong>7.3</strong> Při nošení a používání zbraní je třeba dbát zvýšené opatrnosti a snažit se předcházet možným neherním zraněním za každou cenu.</p>
+<p class="les-poznamka">Úmyslné rizikové útoky (v přítomnosti civilních osob, na civilní osoby, na zvířata, apod.) znamená jednosměrný lístek domů.</p>
+<p><strong>7.4</strong> Boj kontaktními zbraněmi musí být vždy bržděný a ne plnou silou. Zranění jsou primárně roleplayová, a tak by se mělo přistupovat i k souboji. Dobrý roleplay má vždy přednost před počtem zranění, ale mělo by to jít ruku v ruce.</p>
+<p><strong>7.5</strong> Údery, neboli typy zranění, které ve hře můžete dostat či zasadit, se dělí na Tupý, Bodný, Sečný a Drtivý. Tyto údery se počítají podle typu zbraně, místa zásahu, ale i vybavení, které má hráč na sobě. V obecném měřítku platí, že hráč snese určitý počet ran určitého typu.</p>
+<p><strong>7.6</strong> V případě úderu tupou zbraní nebo neúplného úderu sečnou zbraní se jedná o základní zranění, které dokáže vyléčit postava se schopností léčení 1 nebo vyšší. V případě zranění, které nezpůsobuje krvácení, to může postava takzvaně “rozchodit”. Takových zásahů snese hráč celkově deset, než propadá do agónie nebo umírá. V případě krvácení má hráč cca hodinu, během které musí vyhledat lékařskou pomoc, jinak umírá (to se mění v závislosti na počtu zranění). Tupé zranění může omráčit, ale záleží na roleplay.</p>
+<p class="les-poznamka">Tedy když dostaneš 9 sečných ran nožem, tak vykrvácíš podstatně rychleji.</p>
+<p><strong>7.7</strong> V případě plného úderu drtivou nebo sečnou zbraní se jedná o větší zranění, které může vyléčit pouze osoba se schopností léčení 2. V případě drtivého poškození se jedná o zlomeninu. V případě ran sečných se jedná o hlubokou krvácející ránu. Takových zásahů snese člověk celkově pět, než upadá do agónie nebo smrti. V případě krvácení má hráč cca půl hodiny, během které musí vyhledat lékařskou pomoc, jinak umírá (to se mění v závislosti na počtu zranění).</p>
+<p><strong>7.8</strong> V případě bodných ran se jedná vždy o větší zranění, které krvácí. Takových zásahů snese člověk celkově pět, než upadá do agónie nebo smrti. V případě krvácení má hráč cca půl hodiny, během které musí vyhledat lékařskou pomoc, jinak umírá (to se mění v závislosti na počtu zranění).</p>
+<p><strong>7.9</strong> Střelné zbraně způsobují poškození podle typu, obecně luky nebo kuše způsobují větší zranění, které krvácí, ale pokud se šíp po vás jen sveze, jedná se o základní zranění, které krvácí. Odražená střela se nepočítá.</p>
+<p><strong>7.10</strong> Pistole způsobují větší nebo tzv. smrtelné zranění, podle místa zásahu. Obecně platí, že zásah do hrudníku nebo hlavy způsobí smrt nebo agónii a zásah do končetin pouze větší zranění. Odražená střela se nepočítá.</p>
+<p><strong>7.11</strong> Je zakázána vědomá střelba z bezprostřední blízkosti (méně než jeden metr). Útočící Hráč v tomto případě pouze na protihráče namíří zbraň a místo střelby zřetelně zvolá “BENG! BENG!” Takto zasažená postava Hráče okamžitě umírá v případě zásahu do hlavy. Použití “BENG! BENG!” způsobu střelby samozřejmě spotřebovává munici.</p>
+<p class="les-poznamka">BENG! nešeptáme, ale „zvoláme“, protože suplujeme výstřel. A i mrtvá postava může být resuscitována!</p>
+<p><strong>7.12</strong> Útok kontaktní zbraní na neozbrojenou postavu je povolen pouze v náznacích, případně naznačením podřezání. Tyto útoky je nutné provádět na kontaktní vzdálenost s řádným nápřahem a včasným dobržděním. Vrh kontaktní zbraní je přísně zakázán a nepočítá se jako platný zásah. Jedinou výjimkou jsou vrhací (celo měkčené zbraně, které jsou schválené před hrou), tedy házecí nože, sekery nebo další.</p>
+<p class="les-poznamka">Buďte něžní a opatrní.</p>
+<p><strong>7.13</strong> Zbroje snižují poškození, které hráč utrží podle typu. V obecném měřítku platí, že hráč počítá pouze nejvyšší úroveň ochrany, kterou na daném místě má, a zbroje se nesčítají. Platí pouze na místě, kde aktivně kryjí hráčovo tělo.</p>
+<p class="les-poznamka">Tedy pokud mám na sobě prošívku, kroužkovku a pláty, počítají se pouze pláty. Zbroj už takto bude poskytovat více než velkou ochranu.</p>
+<p><strong>7.14</strong> Kožená nebo prošívaná zbroj snižuje veškeré základní poškození na tupé rány, ale ostatní typy poškození ji ignorují.</p>
+<p><strong>7.15</strong> Kroužková zbroj ignoruje základní poškození a plné sečné rány mění na drtivé. Bodné a střelné poškození ji ignorují.</p>
+<p><strong>7.16</strong> Plátová zbroj ignoruje základní poškození, bodné poškození a střely z luku. Plné sečné a drtivé rány mění na tupé. Šipka z kuše ji prostřelí při přímém zásahu, pokud se po zbroji sveze a neodrazí se. Pistole ji ignorují.</p>
+<h3 id="pravidla-vybaveni">VIII. VYBAVENÍ A PŘEDMĚTY</h3>
+<p><strong>8.1</strong> Veškeré vybavení, které má hráč, kromě základního (povinného) vybavení, je možné ukrást. Stejně tak platí pro CP nebo organizátory. Jedinou výjimkou v tomto pravidlu je křesťanský punc, tento kus vybavení není možné ukrást mrtvé postavě.</p>
+<p class="les-poznamka">V moment, kdy je postava v agonii, pravidla pro okrádání platí stejně jako u mrtvol.</p>
+<p><strong>8.2</strong> Glejty spotřebovaných předmětů (například lektvarů) je Hráč povinen po spotřebování předmětu vrátit organizátorům na místo k tomu určené.</p>
+<p class="les-poznamka">Sběrné místo je obvykle v hospodě nebo u báby kořenářky.</p>
+<p><strong>8.3</strong> Hráčům jsou zakázány kostýmové doplňky v jasně bílé barvě, nebo barvách snadno zaměnitelných s čistě bílým šátkem.</p>
+<p><strong>8.4</strong> Motorová vozidla nejsou ve hře povolena.</p>
+<p><strong>8.5</strong> Ve hře se nenachází předměty, které herně náleží k určité konkrétní lokaci a jsou její nedělitelnou součástí. Se vším je možné interagovat, ale je zakázáno je ničit.</p>
+<p class="les-poznamka">Je to přeci jenom loupežnický les a cílem je ukrást co není přibitý. Dejte ale průchod své nedestruktivní stránce.</p>
+<p><strong>8.6</strong> Ve hře se vyskytují herní peníze. Je přísně zakázáno peníze úmyslně ničit. Existují dva typy mincí: Královské Groše a Dukáty (základní měna s pevným kurzem). Jakákoliv Hráči přinesená měna bude považována za staré nebo zahraniční mince a hodnota záleží na přesvědčovacích schopnostech hráče.</p>
+<p class="les-poznamka">Pozor! Kurzy doplňkových měn se mohou lišit u jednotlivých osob i v čase!</p>
+<p><strong>8.7</strong> Vedle klasické „tvrdé měny“ v podobě Grošů a Dukátů se ve hře můžete setkat také s drahokamy, drahými kovy, šperky, nebo dalšími cennostmi. Takovéto předměty je možné prodat nebo směnit, ale jejich hodnota není nikterak pevně daná.</p>
+<p class="les-poznamka">Takže i když budeš mít obří prsten s diamantem, jeho cena se odvíjí od toho, co za něj budeš schopen vysmlouvat.</p>
+<p><strong>8.8</strong> Obecně smlouvací praktiky platí pro veškeré předměty, které se nacházejí ve hře a které je možné ukrást, zakoupit, najít nebo získat jako odměnu. Dál také platí, že ke šperkům nebo drahým kovům se přistupuje podle barvy, a tedy stříbrná = stříbro, zlatá = zlato.</p>
+<p><strong>8.9</strong> Téměř všechny předměty ve hře lze ukrást, od zbraní, zbrojí oblečení, až po kuchařské nebo lékařské vybavení. Opět je to loupežnický les, a v tom, jak si vyděláš na jídlo, se meze nekladou.</p>
+<p><strong>8.10</strong> Před začátkem hry, je hráč povinen podstoupit své kompletní vybavení ke kontrole a katalogizaci. Hlavním důvodem je, že z hlediska maximální imerze je možné krást téměř vše. Ovšem všichni chceme, aby se nám věci, se kterými jsme přišli do hry, po hře navrátili. Jako organizační tým neneseme odpovědnost za jejich ztrátu, a u menších předmětů je nutné počítat s jejich možným ztracením.</p>
+<p class="les-poznamka">Nebuďme k sobě mrtky, na larp jedeme, abychom si ho užili.</p>
+<p><strong>8.11</strong> Pokud hráč nebude chtít některé věci katalogizovat, bere na vědomí, že se mu dané předměty po hře nemusí vrátit. Při kontrole před začátkem hry je stačí organizátorům pouze ukázat a oznámit, že u těchto předmětů nestojíte o katalogizaci.</p>
+<p><strong>8.12</strong> Po skončení akce proběhne následně předání ve hře nakradených předmětů organizátorům, kteří katalogizované předměty navrátí původním majitelům a zhodnotí na základě toho vaši úspěšnost jakožto loupežníka.</p>
+<p class="les-poznamka">Tedy než se odeberete k odjezdu, musí se všechny katalogizované předměty vrátit.</p>
+<p><strong>8.13</strong> Hráči musí i na jiné než jejich vlastní předměty brát zvýšenou opatrnost a nesmí je ničit.</p>
+<p class="les-poznamka">Koukněte na to z druhé strany, když si přivezete překrásný dvouruční meč, taky nebudete chtít aby vám z něho někdo omlátil jílec a zohýbal záštitu.</p>
+<p><strong>8.14</strong> Jedinou výjimkou při okrádání mrtvol jsou předměty označené křesťanským puncem. Ten bude přidělen před začátkem hry nebo po respownu postavám se schopností Křesťanství. Může být v průběhu hry odebrán pouze inkvizitorem, pokud shledá, že postava není dobrý křesťan. Pokud ho hráč ztratí, nárok na náhradu nemá. Pokud hráč ukradne předmět s křesťanským puncem, daný předmět s okamžitou platností tento punc ztrácí.</p>
+<p><strong>8.15</strong> V případě Lektvarů, budou k nim ve hře připojené kartičky (Glejty), které označují jejich pravost. V případě ztráty glejtu se lektvar, medikament nebo jed mění na pouhý čaj. Glejtem budou tyto předměty opatřeny vždy. Přísný zákaz je sundávat, neboť tím ztrácí svůj efekt.</p>
+<h3 id="pravidla-zakladny">IX. ZÁKLADNY</h3>
+<p><strong>9.1</strong> Základny se dělí na dva druhy: stálé a nestálé. Základnou stálou je sídlo frakce nebo skupiny hráčů, kde je zpravidla možné najít organizátorské postavy nebo CPčka.</p>
+<p><strong>9.2</strong> Stálé základny jsou představeny organizací na začátku hry. Patří mezi ně zejména herní část Hospody na mýtince, tábor Královské stráže a Nočních stínů. V těchto základnách je povoleno bojovat, ale se zvýšeným ohledem na okolí. Obecně se zde upřednostňuje souboj více roleplayový.</p>
+<p class="les-poznamka">Sice jsou souboje všude povolené, ale berte ohled na ostatní a na majetek.</p>
+<p><strong>9.3</strong> Veškeré ostatní základny se považují za nestálé a boj je v nich povolen v plné míře. Hráči obývající základnu musí své věci ukládat tak, aby předešli jejich poškození. Především by se měli vyvarovat rozkládání spacáků mimo vyhrazené místo. Případný útočník nenese odpovědnost za škodu způsobenou špatným uložením věcí.</p>
+<p class="les-poznamka">Přijeli jste si zahrát, tak buďte ve hře!</p>
+<p><strong>9.4</strong> Ve stálých základnách bude vždy místo, kam je možné složit hlavu. Ovšem nejedná se o nebojový nebo neherní prostor. Když spíte, stále jste součástí hry a můžete být okradeni či zabiti.</p>
+<p class="les-poznamka">Tak se radši s někým spojte a držte hlídky.</p>
+<p><strong>9.5</strong> V základnách nestálých je z důvodu bezpečnosti zakázáno rozdělávat oheň a slouží primárně jako místo kde posedět, plánovat, nebo přespat.</p>
+<p><strong>9.6</strong> Veškerá světla, jsou zprostředkována petrolejovými lampami, se kterými je zakázáno manipulovat v rozsvíceném stavu. Pro pohyb na základní louce jsou rozmístěny pochodně, které je ale zakázáno nosit do lesa. V lese smí hráč užívat pouze uzavřené lucerny se svíčkou nebo jiným zdrojem světla, pokud je před začátkem hry schválen.</p>
+<p class="les-poznamka">Prostě bezpečnost je základ a přes to vlak nejede.</p>
+<p><strong>9.7</strong> Jakékoli elektronické zařízení hráč nevidí a neinteraguje s ním. Jedná se o věci v ohledu zdravotní nebo požární bezpečnosti.</p>
+<p class="les-poznamka">Takže když někde odkryješ kabel, děláš jakoby nic a jeho kryt vrátíš zpátky na místo.</p>
+<p><strong>9.8</strong> Všechny stálé základny jsou vybaveny neherní bednou, která bude označena čistě bílou pečetí a páskami. Do těchto truhel je hráčům zakázáno vstupovat, pokud to nevyžaduje například požární bezpečnost. V těchto Bednách jsou uloženy požární a zdravotní předměty, dále pak zásoba materiálů, které slouží k výměně za některé herní předměty (například herní bylinky bude možné takto vyměnit za skutečné sušené květy)</p>
+<p class="les-poznamka">Opět platí, že takovou bednu hráč v podstatě nevidí.</p>
+<p><strong>9.9</strong> Všechny stálé základny mají bednu dedikovanou pro uložení spacáků. Z této bedny je zakázáno krást a hráč si smí vytáhnout pouze vlastní spacák, který po vykonání spánku uklidí zpět. Jakékoliv další předměty určené na spaní jsou plnohodnotným herním předmětem.</p>
+<h3 id="pravidla-komunikace">X. KOMUNIKACE a ČTENÍ</h3>
+<p><strong>10.1</strong> Ve hře je implementována komunikace skrze Listonoše, kteří slouží primárně ke komunikaci mezi organizátory. Jedná se o poloherní postavy. Nesmí být šacováni nebo zadržení na jednom místě po dobu delší, než nutnou k okradení. Tedy pokud chytíte listonoše, vydá vám herní předměty, které má u sebe, a dále ho nebudete zdržovat.</p>
+<p class="les-poznamka">Listonoši jsou ve hře primárně k zajištění plynulé a dynamické hry. V žádném případě není možné listonoše zajmout nebo na něj útočit.</p>
+<p><strong>10.2</strong> Listonoši přenáší dva typy zpráv. Neherní označené bílou páskou nebo pečetí, které hráč “nevidí”. Druhým typem jsou zprávy herní, které mohou odeslat jak organizátoři, tak hráči, pokud mají jak zaplatit. Tyto zprávy jsou vždy psány herním písmem. Dále můžete přes Listonoše poslat i menší předměty, ale může o ně přijít a není jeho úkolem hledat adresáta. Listonoš má právo na zkontrolování hráčské zprávy před přijetím do přepravy.</p>
+<p class="les-poznamka">Pokud neumíš číst, stále s takovou zprávou můžeš obchodovat.</p>
+<p><strong>10.3</strong> Listonoš není povinen vydat vše co má a může kdykoliv utéct. V jakékoliv základně je Listonoš chráněn a nesmí být nijak omezen. Stejně tak mu musí být umožněn bezpečný odchod.</p>
+<p class="les-poznamka">Pokud listonoše pronásledujete a jemu se podaří zaběhnout do kempu, pronásledování končí a vy jste o svou možnost přišli.</p>
+<p><strong>10.4</strong> Listonoš na vyžádání musí hráčům ukázat mapu herního prostoru, ale ta mu nesmí být ukradena. Takové jednání povede k ukončení pobytu v lese.</p>
+<p class="les-poznamka">Listonoš slouží k chodu hry, a hráči mají nárok pouze na věci, které jsou zde zmíněny.</p>
+<p><strong>10.5</strong> Herní písmo je unikátní stylistickou formou písma vytvořenou pro tento larp. Pokud vaše postava umí číst, musí se ho s předstihem naučit. Tabulky pro přepis do latinky nebudou tolerovány. Hráči, kteří umí číst, mohou ve hře učit číst ostatní hráče.</p>
+<p class="les-poznamka">Je to 17. století a v té době zdaleka všichni neuměli číst. Proto možná trochu radikální rozhodnutí, ale v rámci imerze více než smysluplné.</p>
+<p><strong>10.6</strong> Všechny herní materiály obsahující text budou psány v tomto písmu. Pokud narazíte na něco psáno latinkou, jedná se o neherní informace nebo o věc, která ve hře nemá co dělat. Stejně tak to platí pro dopisy.</p>
+<p class="les-poznamka">Když neumíš číst, neumíš ani psát. Na místě bude dost podnikavých učenců, kteří ti s textem za nějaký ten groš rádi pomohou.</p>
+<h3 id="pravidla-roleplay">XI. ROLE PLAY</h3>
+<p><strong>11.1</strong> Veškeré informace spojené s RP budou vysvětleny před začátkem hry.</p>
+<p><strong>11.2</strong> Roleplay by měl probíhat po celou dobu hry a je primárně ovlivněn postavou, za kterou hrajete. Některé postavy jsou více bojácné a naopak. Zároveň také podle svých schopností hrajete věci, které víte či ne.</p>
+<p class="les-poznamka">Každý je nějaký a nikdo neumí všechno. Pokud jste si vybrali postavu, která léčit neumí, ale v reálu jste doktor, vaše osobní znalosti nemají ve hře co dělat.</p>
+<p><strong>11.3</strong> Záchrana vlastního života by měla být vždy na prvním místě. Pro každou postavu, stejně jako v reálném světě, platí, že chce přežít. Tedy i přes to, že ve hře budou souboje, které neodvratně povedou ke smrti, hráč by se jim neměl bez uvážení vystavit. V případě hrozící smrti je lepší se během střetnutí vzdát než zemřít.</p>
+<p class="les-poznamka">Když už jsi pár ran dostal, radši se vzdej a doufej že ti zůstane aspoň holej život, než aby ses musel respownovat a začínat od nuly.</p>
+<p><strong>11.4</strong> Zabíjení ostatních hráčů nebo organizátorů není zakázáno, ale pokud se vám někdo vzdá doporučujeme jeho postavu neusmrcovat. Dále by zabití někoho mělo jít v souladu s tím, že většina postav nejsou chladnokrevní vrazi a vraždy by se měly podepisovat na jejich psychickém zdraví, popřípadě na křesťanské reputaci.</p>
+<p class="les-poznamka">Ano, přišli jsme si zahrát a bojovat, ale chceme si to všichni užít bez respownu 3x za hodinu. Pokud chceš na larp kvůli zabíjení, jeď na jinou akci.</p>
+<p><strong>11.5</strong> Zabíjení musí dávat smysl z hlediska tvé postavy a z hlediska děje. Hlavní mechanikou je kradení a postavy s příběhem šíleného psychopata v registraci nebudou tolerovány.</p>
+<p class="les-poznamka">Opět, jestli ti jde o zabíjení, najdi si larp, který se na to zaměřuje.</p>
+<p><strong>11.6</strong> Pokud jsi zraněný, hraješ to podle svých nejlepších schopností, ale stát na místě, držet se za krk a volat medik je naprosto zbytečné.</p>
+<p class="les-poznamka">Prostě hraj a neboj se být teatrální.</p>
+<h3 id="pravidla-karban">XII. KARBAN</h3>
+<p><strong>12.1</strong> Ve hře se objeví různé minihry, ve kterých je možné ztratit své těžce nakradené groše. Důležitým faktorem je, že pravidla pro tyto hry nejsou nikterak pevně daná a pokud budete hrát například kostky, je lepší se předem domluvit, než se pak hádat, protože to někdo nepochopil.</p>
+<p class="les-poznamka">Prostě je to gamble, tak nebreč, když prohraješ.</p>
+<p><strong>12.2</strong> Během takovéto hry stále funguje herní roleplay a bojová pravidla. V podstatě, když vás někdo přistihne s kartou v rukávu, je to váš problém a nedivte se, když vám pak bude chtít useknout ruku.</p>
+<p class="les-poznamka">Přeci jenom každý hráč chce vyhrát a záleží pak na jeho postavě, jak s podvodem naloží.</p>
+<h3 id="pravidla-dalsi">XIII. DALŠÍ PRAVIDLA</h3>
+<p><strong>13.1</strong> Postava Hráče může být zajata. Zajata může být pouze postava, která je v agónii či se zajímání aktivně nebrání, vždy pouze na kontaktní vzdálenost, a sice nebolestivým svázáním rukou provazem a následným zřetelným prohlášením: „Zajímám tě“. Takto zajatá postava je herně svázaná na rukou a nemůže se bránit. Hernímu zajímání se zbraní v ruce (v rámci RP) se meze nekladou, přísně zakázány jsou však akce, které by mohly vést ke zranění zajímaného Hráče (údery, svazování způsobem, který by mohl po delší dobu omezit přívod krve do končetin apod.).</p>
+<p class="les-poznamka">Zajímající za zajatého Hráče přejímá odpovědnost a zajišťuje jeho neherní bezpečí. Je přísně zakázáno svázaného člověka nechat samotného. Pokud nechce jít musíte ho nést nebo přesvědčit. Jedinou výjimkou je nošení postav ve více hráčích. Pro takový transport musí být přítomni alespoň dva hráči. V takovém případě může hráč jít po svých stejně jako v případě mrtvé postavy.<br><br>Používejte k zajímání jen provaz, žádná pouta, bindery a podobně.</p>
+<p><strong>13.2</strong> Mrtvá postava může být transportována pouze dvěma hráči, pokud hráč nesplňuje skutečně vysokou fyzickou zdatnost, která bude prověřena na začátku hry a připadně se mu udělí výjimka. V takovém případě může mrtvou postavu transportovat i sám. Tato mechanika je zde primárně za účelem lovení odměn, a doručování banditů královské stráži.</p>
+<p class="les-poznamka">V tomto ohledu upozorňujeme, že odměna za živého bude vždy podstatně vyšší a i transport bude pro hráče lepší. Transport samotný vyžaduje dva lidi, pokud daného mrtvého nechcete skutečně nést. Opět ale varujeme, myslete především na své zdraví.</p>
+<p><strong>13.3</strong> Zajatou postavu lze vyslýchat. Výslechy je možné provádět pouze pomocí RP. Vyslýchanému nesmí být způsobeno žádné fyzické, ani duševní poškození nebo nepřiměřený diskomfort. Výslech není časově omezen, ale herní zranění při něm způsobená, mají svůj časový limit. Během výslechu může být hráč RP zraněn, ale nesmí proti němu být použita hrubá síla nebo cokoliv, co by ohrozilo jeho neherní bezpečí.</p>
+<p class="les-poznamka">Pokládat otázky a trochu mučit je naprosto možné, ale takové chování by ve většině případů nemělo končit smrtí. Byť trocha nejistoty tomu dodá šťávu.</p>
+<p><strong>13.4</strong> Pokud by herní situace směřovala k duševnímu či fyzickému poškození jiného Hráče nebo CéPéčka nebo jejich majetku, osoba, které se toto jednání přímo týká, má možnost herní akci zastavit tím, že vykřikne nahlas: „RUDÁ STOP!“. Tímto okamžitě končí jakékoli herní aktivity vůči této osobě.</p>
+<p class="les-poznamka">Někdo vás povalil na zem a divně vám křuplo v žebru, nebo vám stojí na zbrani a hrozí, že ji zničí? Raději zastavte hru. Berte to jako safeword v posteli.</p>
+<p><strong>13.5</strong> Pravidla RUDÁ STOP lze obdobně využít pro zastavení hry v krizovém případě (zranění Hráče, přítomnost civilních osob, apod.). Všichni Hráči v okolí okamžitě ukončí všechny své aktivity.</p>
+<p class="les-poznamka">Ano, přišli jsme si zahrát, ale chceme se domů vrátit v jednom kuse. V případě průseru raději zastavte hru.</p>
+<p><strong>13.6</strong> Hráč, který využije práva RUDÁ STOP musí ihned vysvětlit ostatním Hráčům ve svém okolí, proč tohoto pravidla využil.</p>
+<p class="les-poznamka">Ať všichni víme, kde je problém.</p>
+<p><strong>13.7</strong> Zneužití pravidla „RUDÁ STOP“ se přísně zakazuje.</p>
+<p class="les-poznamka">Když budete křičet RUDÁ STOP i ve chvíli, kdy jste se lekli, protože na vás někdo bafnul zpoza stromu, pak velmi brzy pojedete domů.</p>
+<p><strong>13.8</strong> Maximální množství kamenů, které u sebe hráč může mít je 5 kusů.</p>
+<p><strong>13.9</strong> Bavte se, hrajte si, buďte ohleduplní, nezraňte sebe ani nikoho jiného a nebuďte dementi.</p>
+<p class="les-poznamka">Děkujeme!</p>
+
+            </div>
         </section>
 
         <section class="lore-section larp-panel" data-larp-panel="vybava" role="tabpanel" hidden>
             <h2>Co s sebou</h2>
-            <div class="lore-text" data-larp-obsah="vybava"><p>Seznam potřebných věcí doplníme s pravidly.</p></div>
+            <div class="lore-text" data-larp-obsah="vybava">
+<p>Základní informace o tom s čím přijet.</p>
+<h3 id="vybava-povinne">🎒 Povinné vybavení</h3>
+<p><strong>Boty:</strong></p>
+<ul>
+<li>v ideálním případě historické</li>
+<li>historicky vypadající</li>
+<li>ale pokud se na to člověk necítí jakékoliv pevné boty hnědé nebo černé barvy podle kostýmu.</li>
+</ul>
+<p><strong>Kalhoty:</strong></p>
+<ul>
+<li>barva záleží na vaší postavě, nicméně je důležité upozornit, že je to část oblečení ve které člověk bude velkou část času a tedy bych doporučil příjemný prodyšný materiál</li>
+<li>opět je výhodou, když budou alespoň vypadat historicky</li>
+<li>pokud by se jednalo o sukni, platí stejné informace.</li>
+</ul>
+<p><strong>Halena:</strong></p>
+<ul>
+<li>opět se jedná o část oblečení, která s vámi projde většinu hry</li>
+<li>co se týče barev, držel bych se základních, ale opět dle postavy</li>
+</ul>
+<h3 id="vybava-zbrane">⚔️ Nepovinné vybavení</h3>
+<p><strong>Zbraň:</strong></p>
+<ul>
+<li>záleží na postavě, pokud si vyberete postavu s konkrétní zbraní, je třeba mít danou zbraň</li>
+<li>musí se jednat o larpovou měkčenou zbraň, nebo larpovou střelnou s měkčenými náboji, nebo šípy</li>
+<li>zbraň by měla vizuálně odpovídat tématu. rozdíl mezi baseballovou pálkou a dřevěnou palicí jsou debatovatelné</li>
+</ul>
+<p><strong>Další oblečení a doplňky:</strong></p>
+<ul>
+<li>pokud není uvedeno u postavy, hráč má volnou ruku</li>
+<li>kabát, šátek, klobouk, opasek a vpodstatě cokoliv co sedí</li>
+<li>opět doporučujeme alespoň historicky inspirované prvky</li>
+<li>oblečení by mělo odpovídat postavě, pokud si vyberete standu hlupáka, nemá smysl přijet v plné plátové zbroji</li>
+<li>šperky - opět by mělo odpovídat postavě, nicméně hodí se mít něco lehkého, za co si člověk koupí aspoň večeři</li>
+<li>barvy bych doporučil základní, nicméně bych se nebál jejich použití. přeci jenom nechceme aby všichni byli hnědý.</li>
+<li>klobouk je znakem určitého postavení</li>
+<li>rukavice - jedná se o praktický doplněk, který se při boji určitě hodí</li>
+</ul>
+<h3 id="vybava-jidlo">🍗 Jídlo a pití</h3>
+<ul>
+<li>jídlo bude zařízeno na akci a k jeho získání budou sloužit herní prostředky</li>
+<li>pitná voda bude dostupná na všech důležitých stanovištích.</li>
+<li>nádoba na vodu - ideálně cokoliv co nebude plastová láhev</li>
+<li>příbor - jestli bude dřevěná lžíce nebo stříbrný příbor je na vás, ale jako všechno je možné ho ukrást nebo koupit</li>
+<li>z čeho jíst je opět výrazně na hráči samotném. pro hráče, kteří nebudou mít pevně daný kemp bychom doporučili něco snáze přenosného, než talíř</li>
+<li>jídlo a pití jako takové - do začátku hry je možné si přinést vlastní, nicméně by mělo odpovídat době. zároveň se jedná o ukradnutelné předměty.</li>
+<li>v případě, že by hráč přišel o všechny peníze či vybavení, vždycky bude možnost se najíst, ale čím více si může dovolit, tím lepší jídlo to bude.</li>
+<li>musí projít schválením před začátkem akce</li>
+</ul>
+<h3 id="vybava-penize">💰 Peníze</h3>
+<ul>
+<li>pokud si chce hráč vzít do hry peníze, ta možnost zde je</li>
+<li>měna kterou si hráč přiveze by měla být při nejmenším vizuálně podobná historickým mincím.</li>
+<li>množství by mělo odpovídat postavě, kterou si hráč vybral.</li>
+<li>samozřejmě co se cenností týče hráč si opět může přivézt věci dle potřeby, ale musí to dávat smysl z hlediska jeho postavy.</li>
+<li>musí projít schválením před začátkem akce</li>
+</ul>
+<h3 id="vybava-spanek">⛺ Spánek</h3>
+<ul>
+<li>byť historicky přesnější možnosti oceníme, spacák je možnost</li>
+<li>spacák nebude brán jako herní předmět a během hry bude uložen na předem určeném místě, podle příslušnosti hráče.</li>
+<li>v případě volby více historického spaní, bude se jednat o herní předměty.</li>
+<li>stany, celty, deky a kožešiny budou herními předměty a tedy je možné je ukrást, nebo koupit.</li>
+<li>v případě, že by hráč přišel o své vybavení, na mrazu ho spát nenecháme, ale přijde o nějaké to pohodlí</li>
+</ul>
+<h3 id="vybava-pisarstvi">📜 Písařství</h3>
+<ul>
+<li>hráči mohou mít vybavení ke psaní dopisů a zpráv, ale mělo by to být opět historicky odpovídající</li>
+<li>mělo by se tedy ideálně jednat o brk a inkoust, společně s papírem, nicméně je důležité říct, že papír stále nebyl levnou záležitostí</li>
+</ul>
+<h3 id="vybava-ohen">🔥 Oheň</h3>
+<ul>
+<li>pro zvýšení imerze a hráčského zážitku, ve hře budou povolena pouze křesadla a další dobově věrné možnosti pro rozdělání ohně</li>
+</ul>
+<h3 id="vybava-zalozni">🎭 Záložní kostým</h3>
+<ul>
+<li>v případě smrti postavy je dobré mít alespoň představu o tom za koho přijdete do lesa poté</li>
+<li>nemusí se jednat o komplexní kostým ani o komplexní novou postavu, ale bylo by fajn mít alespoň pár změn oproti první postavě</li>
+<li>bude uloženo v neherním prostoru, dokud ho hráč nebude potřebovat</li>
+<li>stejně tak může být s kostýmem uložena zbraň případně nějaké cennosti.</li>
+</ul>
+
+            </div>
         </section>
 
         <section class="lore-section larp-panel" data-larp-panel="obtiznost" role="tabpanel" hidden>
@@ -133,11 +601,19 @@
             <div class="larp-obtiznost" data-larp-obtiznost-meridlo></div>
             <div class="lore-text" data-larp-obsah="obtiznost"><p>Obtížnost upřesníme, až bude hotový scénář.</p></div>
         </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="kontakty" role="tabpanel" hidden>
+            <h2>Kontakty</h2>
+            <p class="larp-uvod">Máš dotaz k pravidlům, své postavě nebo organizaci? Napiš nám přímo z hráčského profilu.</p>
+            <div class="les-kontakty">
+                <div class="crystal-card"><h3>Václav „Stevie“ Vondra</h3><p>Autor a organizátor VONDRLANDS</p><p>Nejrychleji se ozveš přes zprávy ve svém <a href="larp-profil.html?svet=zlodej">hráčském profilu</a>.</p></div>
+            </div>
+        </section>
     </main>
 
     <!-- PŘIHLÁŠKA (zatím "brzy") -->
     <div class="larp-prihlaska">
-        <button class="btn-portal" disabled data-larp-prihlasit>Přihlásit se na LARP</button>
+        <a class="btn-portal" href="larp-profil.html?svet=zlodej" aria-disabled="true" data-larp-prihlasit>Přihlásit se na LARP</a>
         <p class="larp-prihlaska__info" data-larp-stav>Přihlašování spustíme brzy</p>
     </div>
 
