@@ -23,6 +23,7 @@ export async function spustNastaveni() {
     form.osobniPrevzetiInfo.value = nastaveni.osobniPrevzetiInfo || "";
     form.zasilkovnaApiKlic.value = nastaveni.zasilkovnaApiKlic || "";
     form.prodavajici.value = nastaveni.prodavajici || "";
+    form.hraSleva.value = nastaveni.hraSleva ?? 10;
 
     dopravaBox.innerHTML = nastaveni.doprava.map(radekHtml("doprava", "cena", "Cena v Kč")).join("");
     platbyBox.innerHTML = nastaveni.platby.map(radekHtml("platba", "poplatek", "Příplatek v Kč")).join("");
@@ -84,7 +85,8 @@ async function uloz(e) {
         platby,
         osobniPrevzetiInfo: form.osobniPrevzetiInfo.value.trim(),
         zasilkovnaApiKlic: form.zasilkovnaApiKlic.value.trim(),
-        prodavajici: form.prodavajici.value.trim()
+        prodavajici: form.prodavajici.value.trim(),
+        hraSleva: Math.max(0, Math.min(50, Math.round(Number(form.hraSleva.value) || 0)))
     };
 
     try {

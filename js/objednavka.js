@@ -49,6 +49,7 @@ async function start() {
             <table class="tabulka">
                 <tr><th>Položka</th><th>Kusů</th><th>Cena</th></tr>
                 ${o.polozky.map(p => `<tr><td>${escapeHtml(p.nazev)}</td><td>${p.pocet}</td><td>${formatCena(p.cena * p.pocet)}</td></tr>`).join("")}
+                ${o.sleva ? `<tr><td>Sleva ${o.sleva.procent} % (${escapeHtml(o.sleva.kod)})</td><td></td><td>−${formatCena(o.sleva.castka)}</td></tr>` : ""}
                 <tr><td>${escapeHtml(o.doprava.nazev)}</td><td></td><td>${formatCena(o.doprava.cena)}</td></tr>
                 ${o.platba.poplatek ? `<tr><td>${escapeHtml(o.platba.nazev)}</td><td></td><td>${formatCena(o.platba.poplatek)}</td></tr>` : ""}
                 <tr><td><strong>Celkem</strong></td><td></td><td><strong>${formatCena(o.celkem)}</strong></td></tr>

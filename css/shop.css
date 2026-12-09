@@ -537,3 +537,7 @@ h1, h2, h3 {
     .kosik-polozka__cena { grid-column: 2; }
     .detail__nazev { font-size: 1.8rem; }
 }
+
+/* Slevový kód v košíku */
+.slevovy-kod { margin-top: 18px; }
+.slevovy-kod .pole__napoveda { margin-top: 6px; }

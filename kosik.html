@@ -112,6 +112,14 @@
             <aside class="karta" style="position: sticky; top: 90px;">
                 <h2>Souhrn</h2>
                 <div class="souhrn" data-souhrn></div>
+                <!-- Slevový kód (např. za vyhranou hru) -->
+                <div class="slevovy-kod" data-slevovy-kod hidden>
+                    <div class="pocet-vyber">
+                        <div class="pole" style="flex:1"><input name="kod" placeholder="Slevový kód" autocomplete="off" aria-label="Slevový kód"></div>
+                        <button type="button" class="tlacitko tlacitko--obrys tlacitko--male" data-pouzit-kod>Použít</button>
+                    </div>
+                    <p class="pole__napoveda" data-kod-info></p>
+                </div>
                 <br>
                 <label class="zaskrtavatko">
                     <input type="checkbox" name="souhlas" required>
