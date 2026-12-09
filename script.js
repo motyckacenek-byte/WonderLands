@@ -43,14 +43,24 @@ let currentTranslate = 0;
 let prevTranslate = 0;
 let isDragged = false; // Rozlišuje, zda uživatel jen kliknul, nebo tahal
 
+// RYCHLOST PÁSU v pixelech za sekundu (čím menší číslo, tím pomalejší)
+const RYCHLOST_PASU = 30;
+
+let posledniCas = null;
+
 // Hlavní smyčka pro plynulý pohyb (nahrazuje CSS animaci)
-function renderCarousel() {
+function renderCarousel(cas) {
     // Zjistíme šířku jedné skupiny portálů, abychom věděli, kdy to přeskočit zpět (dokonalá smyčka)
     const groupWidth = slideGroup.offsetWidth;
 
+    // Kolik času uběhlo od minulého snímku. Díky tomu jede pás stejně rychle
+    // na každém monitoru (60 Hz, 120 Hz, 144 Hz...)
+    const uplynulo = posledniCas === null ? 0 : Math.min((cas - posledniCas) / 1000, 0.1);
+    posledniCas = cas;
+
     // Pokud uživatel netahá myší a nemá na tom položený kurzor, pás se točí sám
     if (!isDragging && !isHovered) {
-        currentTranslate -= 1; // Zde můžeš upravit rychlost pásu (čím vyšší číslo, tím rychlejší)
+        currentTranslate -= RYCHLOST_PASU * uplynulo;
     }
 
     // Podmínky pro nekonečnou smyčku (při tažení doleva i doprava)
@@ -64,7 +74,7 @@ function renderCarousel() {
 
     // Aplikování pozice
     track.style.transform = `translateX(${currentTranslate}px)`;
-    
+
     // Neustálé opakování smyčky
     requestAnimationFrame(renderCarousel);
 }
