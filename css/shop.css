@@ -1,0 +1,539 @@
+/* ==========================================
+   VZHLED E-SHOPU, ÚČTU A ADMINISTRACE
+   Společný pro: obchod, produkt, košík, objednávku,
+   přihlášení, účet a administraci.
+   ========================================== */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:root {
+    --pozadi: #050505;
+    --panel: rgba(18, 18, 24, 0.85);
+    --panel-svetlejsi: #1a1a22;
+    --okraj: rgba(255, 255, 255, 0.08);
+    --text: #e5e5e5;
+    --text-tlumeny: #999;
+    --fialova: #a855f7;
+    --tyrkysova: #00ffaa;
+    --cervena: #ef4444;
+    --zelena: #22c55e;
+    --zaobleni: 10px;
+}
+
+body {
+    background: var(--pozadi);
+    color: var(--text);
+    font-family: 'Arial', sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Jemná barevná mlha v pozadí (jako na úvodní stránce) */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 10% 0%, rgba(168, 85, 247, 0.12), transparent 45%),
+        radial-gradient(circle at 90% 100%, rgba(0, 255, 170, 0.08), transparent 45%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+a { color: var(--tyrkysova); }
+
+h1, h2, h3 {
+    font-family: 'Rajdhani', 'Arial', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+/* --- ROZLOŽENÍ STRÁNKY --- */
+.stranka {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+    min-height: 70vh;
+}
+
+.stranka--uzka { max-width: 560px; }
+.stranka--stredni { max-width: 900px; }
+
+.stranka__nadpis {
+    font-size: 2.6rem;
+    letter-spacing: 8px;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.stranka__podnadpis {
+    text-align: center;
+    color: var(--text-tlumeny);
+    margin-bottom: 40px;
+}
+
+.oddelovac {
+    width: 120px;
+    height: 3px;
+    margin: 0 auto 30px;
+    background: linear-gradient(90deg, transparent, var(--fialova), transparent);
+    box-shadow: 0 0 10px var(--fialova);
+}
+
+/* --- PANEL / KARTA --- */
+.karta {
+    background: var(--panel);
+    border: 1px solid var(--okraj);
+    border-radius: var(--zaobleni);
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.karta + .karta { margin-top: 24px; }
+
+.karta h2 { font-size: 1.5rem; margin-bottom: 18px; }
+.karta h3 { font-size: 1.2rem; margin-bottom: 12px; }
+
+/* --- TLAČÍTKA --- */
+.tlacitko {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border: 1px solid var(--fialova);
+    border-radius: 8px;
+    background: var(--fialova);
+    color: #fff;
+    font: bold 0.95rem 'Arial', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.tlacitko:hover { box-shadow: 0 0 18px rgba(168, 85, 247, 0.6); }
+.tlacitko:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+.tlacitko--obrys { background: transparent; color: var(--text); border-color: rgba(255, 255, 255, 0.25); }
+.tlacitko--obrys:hover { border-color: var(--tyrkysova); color: #fff; box-shadow: none; }
+
+.tlacitko--zelene { background: var(--tyrkysova); border-color: var(--tyrkysova); color: #000; }
+.tlacitko--zelene:hover { box-shadow: 0 0 18px rgba(0, 255, 170, 0.5); }
+
+.tlacitko--cervene { background: transparent; border-color: var(--cervena); color: var(--cervena); }
+.tlacitko--cervene:hover { background: var(--cervena); color: #fff; box-shadow: none; }
+
+.tlacitko--male { padding: 7px 14px; font-size: 0.8rem; }
+.tlacitko--cele { width: 100%; }
+
+/* --- FORMULÁŘE --- */
+.formular { display: flex; flex-direction: column; gap: 16px; }
+
+.formular__radek { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.pole { display: flex; flex-direction: column; gap: 6px; }
+
+.pole label {
+    font-size: 0.85rem;
+    color: var(--text-tlumeny);
+    letter-spacing: 0.5px;
+}
+
+.pole input, .pole select, .pole textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    background: #0c0c11;
+    color: var(--text);
+    font: 1rem 'Arial', sans-serif;
+}
+
+.pole textarea { min-height: 110px; resize: vertical; }
+
+.pole input:focus, .pole select:focus, .pole textarea:focus {
+    outline: none;
+    border-color: var(--fialova);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+}
+
+.pole__napoveda { font-size: 0.8rem; color: #777; }
+
+.zaskrtavatko { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.zaskrtavatko input { width: 18px; height: 18px; accent-color: var(--fialova); }
+
+/* Výběr dopravy a platby */
+.volby { display: flex; flex-direction: column; gap: 10px; }
+
+.volba {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.volba:hover { border-color: rgba(168, 85, 247, 0.6); }
+.volba:has(input:checked) { border-color: var(--fialova); background: rgba(168, 85, 247, 0.08); }
+.volba input { accent-color: var(--fialova); width: 18px; height: 18px; }
+.volba__nazev { flex: 1; }
+.volba__cena { font-weight: bold; white-space: nowrap; }
+
+/* --- HLÁŠKY --- */
+.hlaska {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid;
+    font-size: 0.95rem;
+}
+.hlaska[hidden] { display: none; }
+.hlaska--chyba { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.1); color: #fca5a5; }
+.hlaska--ok { border-color: rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.1); color: #86efac; }
+.hlaska--info { border-color: rgba(168, 85, 247, 0.5); background: rgba(168, 85, 247, 0.1); color: #d8b4fe; }
+
+.prazdne {
+    text-align: center;
+    color: var(--text-tlumeny);
+    padding: 60px 20px;
+}
+
+.nacitani { text-align: center; color: var(--text-tlumeny); padding: 40px; }
+
+/* --- STAVOVÝ ŠTÍTEK (stav objednávky) --- */
+.stitek {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: #fff;
+    white-space: nowrap;
+}
+
+/* --- OBCHOD: FILTRY A MŘÍŽKA PRODUKTŮ --- */
+.filtry {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 36px;
+}
+
+.filtry button {
+    padding: 9px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-tlumeny);
+    font: bold 0.85rem 'Arial', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.filtry button.aktivni, .filtry button:hover { border-color: var(--fialova); color: #fff; }
+.filtry button.aktivni { background: rgba(168, 85, 247, 0.2); }
+
+.produkty {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 28px;
+}
+
+.produkt-karta {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--okraj);
+    border-radius: var(--zaobleni);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.produkt-karta:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0, 255, 170, 0.35);
+    box-shadow: 0 15px 35px rgba(0, 255, 170, 0.1);
+}
+
+.produkt-karta__obrazek {
+    aspect-ratio: 4 / 5;
+    background: #111 center / cover no-repeat;
+    position: relative;
+}
+
+.produkt-karta__vyprodano {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fca5a5;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.produkt-karta__telo { padding: 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.produkt-karta__kategorie { font-size: 0.75rem; color: var(--fialova); text-transform: uppercase; letter-spacing: 1px; }
+.produkt-karta__nazev { font-family: 'Rajdhani', 'Arial', sans-serif; font-size: 1.3rem; font-weight: bold; color: #fff; line-height: 1.2; }
+.produkt-karta__cena { margin-top: auto; padding-top: 8px; font-size: 1.15rem; font-weight: bold; color: var(--tyrkysova); }
+
+/* --- DETAIL PRODUKTU --- */
+.detail {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+.galerie__hlavni {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+    background: #0c0c11;
+    border: 1px solid var(--okraj);
+    border-radius: var(--zaobleni);
+}
+
+.galerie__nahledy { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+.galerie__nahledy img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.galerie__nahledy img.aktivni, .galerie__nahledy img:hover { border-color: var(--fialova); opacity: 1; }
+
+.detail__nazev { font-size: 2.4rem; line-height: 1.1; margin: 6px 0 16px; }
+.detail__cena { font-size: 2rem; font-weight: bold; color: var(--tyrkysova); margin-bottom: 8px; }
+.detail__sklad { color: var(--text-tlumeny); margin-bottom: 24px; }
+.detail__popis { color: #ccc; white-space: pre-line; margin: 28px 0; }
+
+.parametry { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.parametry td { padding: 8px 0; border-bottom: 1px solid var(--okraj); }
+.parametry td:first-child { color: var(--text-tlumeny); width: 40%; }
+
+.pocet-vyber { display: flex; gap: 12px; align-items: center; }
+.pocet-vyber input { width: 80px; }
+
+/* --- KOŠÍK --- */
+.kosik-rozlozeni { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; }
+
+.kosik-polozka {
+    display: grid;
+    grid-template-columns: 70px 1fr auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--okraj);
+}
+
+.kosik-polozka__obrazek { width: 70px; height: 70px; border-radius: 6px; background: #111 center / cover; }
+.kosik-polozka__nazev { font-weight: bold; color: #fff; text-decoration: none; }
+.kosik-polozka input { width: 64px; padding: 8px; }
+.kosik-polozka__odebrat { background: none; border: none; color: #777; font-size: 1.3rem; cursor: pointer; }
+.kosik-polozka__odebrat:hover { color: var(--cervena); }
+
+.souhrn { display: flex; flex-direction: column; gap: 10px; }
+.souhrn__radek { display: flex; justify-content: space-between; gap: 12px; }
+.souhrn__radek--celkem {
+    padding-top: 12px;
+    margin-top: 6px;
+    border-top: 1px solid var(--okraj);
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--tyrkysova);
+}
+
+/* --- QR PLATBA --- */
+.qr-platba { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+.qr-platba__kod { background: #fff; padding: 12px; border-radius: 8px; line-height: 0; }
+.qr-platba__kod svg { width: 200px; height: 200px; }
+.qr-platba dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+.qr-platba dt { color: var(--text-tlumeny); }
+.qr-platba dd { font-weight: bold; }
+
+/* --- TABULKY (účet, administrace) --- */
+.tabulka-obal { overflow-x: auto; }
+
+.tabulka { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tabulka th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--text-tlumeny);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--okraj);
+    white-space: nowrap;
+}
+.tabulka td { padding: 12px; border-bottom: 1px solid var(--okraj); vertical-align: middle; }
+.tabulka tr.klikaci { cursor: pointer; }
+.tabulka tr.klikaci:hover td { background: rgba(255, 255, 255, 0.03); }
+.tabulka__nahled { width: 48px; height: 48px; border-radius: 6px; background: #111 center / cover; }
+
+/* --- ZÁLOŽKY (administrace, účet) --- */
+.zalozky {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--okraj);
+    margin-bottom: 28px;
+}
+
+.zalozky button {
+    padding: 12px 20px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--text-tlumeny);
+    font: bold 0.95rem 'Arial', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.zalozky button.aktivni { color: #fff; border-bottom-color: var(--fialova); }
+.zalozky button:hover { color: #fff; }
+
+.panel-zalozky[hidden] { display: none; }
+
+.lista {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.lista .pole { flex-direction: row; align-items: center; }
+.lista select { width: auto; }
+
+/* --- MODÁLNÍ OKNO (úprava zboží, detail objednávky) --- */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    background: rgba(0, 0, 0, 0.75);
+    overflow-y: auto;
+}
+
+.modal[hidden] { display: none; }
+
+.modal__okno {
+    width: 100%;
+    max-width: 760px;
+    background: #0e0e14;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--zaobleni);
+    padding: 28px;
+    position: relative;
+}
+
+.modal__zavrit {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 1.6rem;
+    cursor: pointer;
+}
+
+.modal__tlacitka { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+/* Fotky v administraci */
+.foto-seznam { display: flex; flex-wrap: wrap; gap: 10px; }
+.foto-seznam__polozka { position: relative; width: 100px; height: 100px; }
+.foto-seznam__polozka img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.foto-seznam__polozka button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    cursor: pointer;
+}
+.foto-seznam__polozka:first-child::after {
+    content: 'hlavní';
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--fialova);
+    font-size: 0.7rem;
+}
+
+/* --- VYSKAKOVACÍ ZPRÁVY --- */
+.toast-box { position: fixed; right: 20px; bottom: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+    padding: 14px 20px;
+    border-radius: 8px;
+    background: #16161e;
+    border-left: 4px solid var(--zelena);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    animation: toast-prijezd 0.3s ease-out;
+}
+.toast--chyba { border-left-color: var(--cervena); }
+@keyframes toast-prijezd { from { transform: translateY(20px); opacity: 0; } }
+
+/* --- PŘIHLÁŠENÍ --- */
+.oddelovac-nebo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #666;
+    font-size: 0.85rem;
+    margin: 6px 0;
+}
+.oddelovac-nebo::before, .oddelovac-nebo::after { content: ''; flex: 1; height: 1px; background: var(--okraj); }
+
+.odkaz-tlacitko { background: none; border: none; color: var(--tyrkysova); cursor: pointer; font: inherit; text-decoration: underline; }
+
+/* --- MOBIL --- */
+@media (max-width: 860px) {
+    .detail, .kosik-rozlozeni { grid-template-columns: 1fr; gap: 28px; }
+    .qr-platba { grid-template-columns: 1fr; justify-items: center; }
+}
+
+@media (max-width: 560px) {
+    .stranka { padding: 32px 16px 60px; }
+    .stranka__nadpis { font-size: 1.9rem; letter-spacing: 4px; }
+    .formular__radek { grid-template-columns: 1fr; }
+    .karta { padding: 20px; }
+    .kosik-polozka { grid-template-columns: 56px 1fr auto; }
+    .kosik-polozka__obrazek { width: 56px; height: 56px; }
+    .kosik-polozka__cena { grid-column: 2; }
+    .detail__nazev { font-size: 1.8rem; }
+}

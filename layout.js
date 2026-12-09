@@ -7,7 +7,8 @@
 const MENU = [
     { text: 'Světy', odkaz: 'index.html#svety' },
     { text: 'O projektu', odkaz: 'info.html' },
-    { text: 'Obchod', brzy: true } // až bude e-shop hotový, nahradíme "brzy: true" odkazem
+    { text: 'Obchod', odkaz: 'obchod.html' },
+    { text: 'Administrace', odkaz: 'admin.html', jenAdmin: true } // vidí jen admini
 ];
 
 function vytvorMenu() {
@@ -18,7 +19,8 @@ function vytvorMenu() {
             return `<li><span class="site-nav__brzy" title="Připravujeme">${polozka.text}<small>brzy</small></span></li>`;
         }
         const jeAktivni = polozka.odkaz.split('#')[0] === aktualniStranka && !polozka.odkaz.includes('#');
-        return `<li><a href="${polozka.odkaz}"${jeAktivni ? ' aria-current="page"' : ''}>${polozka.text}</a></li>`;
+        const jenAdmin = polozka.jenAdmin ? ' data-nav-admin hidden' : '';
+        return `<li${jenAdmin}><a href="${polozka.odkaz}"${jeAktivni ? ' aria-current="page"' : ''}>${polozka.text}</a></li>`;
     }).join('');
 
     const nav = document.createElement('nav');
@@ -28,9 +30,8 @@ function vytvorMenu() {
         <a href="index.html" class="site-nav__logo">VONDRLANDS</a>
         <ul class="site-nav__menu">${polozky}</ul>
         <div class="site-nav__akce">
-            <!-- Přihlášení a košík zatím nefungují, zapneme je s e-shopem -->
-            <button class="site-nav__tlacitko" disabled title="Přihlášení připravujeme">👤 <span>Přihlásit</span></button>
-            <button class="site-nav__tlacitko" disabled title="Košík připravujeme">🛒 <span>Košík</span></button>
+            <a href="prihlaseni.html" class="site-nav__tlacitko" data-nav-ucet title="Přihlásit se nebo zaregistrovat">👤 <span>Přihlásit</span></a>
+            <a href="kosik.html" class="site-nav__tlacitko" title="Košík">🛒 <span>Košík</span><b class="site-nav__pocet" data-nav-kosik-pocet hidden>0</b></a>
             <button class="site-nav__hamburger" aria-label="Otevřít menu" aria-expanded="false">☰</button>
         </div>
     `;
@@ -48,7 +49,7 @@ function vytvorMenu() {
 
 function vytvorPaticku() {
     const odkazy = MENU
-        .filter(polozka => !polozka.brzy)
+        .filter(polozka => !polozka.brzy && !polozka.jenAdmin)
         .map(polozka => `<li><a href="${polozka.odkaz}">${polozka.text}</a></li>`)
         .join('');
 
@@ -59,6 +60,7 @@ function vytvorPaticku() {
         <ul class="site-footer__odkazy">${odkazy}</ul>
         <!-- Sem můžeš doplnit kontakt (e-mail, Instagram, Facebook...) -->
         <p>© ${new Date().getFullYear()} VondrLands · LARP světy a ručně dělané rekvizity</p>
+        <p><a href="obchodni-podminky.html">Obchodní podmínky</a> · <a href="ochrana-udaju.html">Ochrana osobních údajů</a></p>
     `;
 
     document.body.append(paticka);
@@ -66,3 +68,6 @@ function vytvorPaticku() {
 
 vytvorMenu();
 vytvorPaticku();
+
+// Přihlášení a košík v menu (načte se zvlášť, aby menu fungovalo i bez internetu)
+import('./js/nav-stav.js').catch(chyba => console.warn('Stav přihlášení se nenačetl:', chyba));

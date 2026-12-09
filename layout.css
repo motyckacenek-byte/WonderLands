@@ -106,6 +106,27 @@ body {
     white-space: nowrap;
 }
 
+.site-nav__tlacitko { text-decoration: none; position: relative; transition: border-color 0.2s, color 0.2s; }
+.site-nav__tlacitko:hover { border-color: var(--barva-tyrkysova); color: #fff; }
+
+/* Číslo u košíku */
+.site-nav__pocet {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--barva-tyrkysova);
+    color: #000;
+    font-size: 0.75rem;
+    line-height: 20px;
+    text-align: center;
+}
+.site-nav__pocet[hidden] { display: none; }
+li[hidden] { display: none !important; }
+
 .site-nav__tlacitko[disabled] {
     opacity: 0.45;
     cursor: not-allowed;
@@ -157,6 +178,9 @@ body {
     color: #aaa;
     text-decoration: none;
 }
+
+.site-footer p { margin-top: 6px; }
+.site-footer p a { color: #777; }
 
 .site-footer__odkazy a:hover {
     color: var(--barva-tyrkysova);

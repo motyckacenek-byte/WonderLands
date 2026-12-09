@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Košík – VondrLands</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shop.css">
+    <link rel="stylesheet" href="layout.css">
+    <script src="layout.js" defer></script>
+    <script type="module" src="js/kosik.js"></script>
+</head>
+<body>
+
+    <main class="stranka">
+        <h1 class="stranka__nadpis">Košík</h1>
+        <div class="oddelovac"></div>
+
+        <div data-prazdny hidden>
+            <p class="prazdne">Košík je prázdný.<br><br><a href="obchod.html" class="tlacitko">Do obchodu</a></p>
+        </div>
+
+        <form class="kosik-rozlozeni" data-objednavka novalidate hidden>
+            <div>
+                <!-- POLOŽKY -->
+                <section class="karta">
+                    <h2>Zboží</h2>
+                    <div data-polozky></div>
+                </section>
+
+                <!-- DOPRAVA -->
+                <section class="karta">
+                    <h2>Doprava</h2>
+                    <div class="volby" data-doprava></div>
+                    <div class="pole" data-zasilkovna-misto hidden style="margin-top:16px">
+                        <label for="zasilkovna-misto">Výdejní místo Zásilkovny</label>
+                        <div class="pocet-vyber">
+                            <input id="zasilkovna-misto" name="zasilkovnaMisto" placeholder="Vyberte výdejní místo" data-zasilkovna-text>
+                            <button type="button" class="tlacitko tlacitko--obrys" data-zasilkovna-vybrat hidden>Vybrat na mapě</button>
+                        </div>
+                        <span class="pole__napoveda" data-zasilkovna-napoveda>Napište adresu nebo název výdejního místa (najdete na <a href="https://www.zasilkovna.cz/vydejni-mista" target="_blank" rel="noopener">zasilkovna.cz</a>).</span>
+                    </div>
+                    <p class="pole__napoveda" data-osobne-info hidden style="margin-top:12px"></p>
+                </section>
+
+                <!-- PLATBA -->
+                <section class="karta">
+                    <h2>Platba</h2>
+                    <div class="volby" data-platba></div>
+                </section>
+
+                <!-- ÚDAJE -->
+                <section class="karta">
+                    <h2>Kontaktní údaje</h2>
+                    <div data-neprihlaseny hidden>
+                        <p class="hlaska hlaska--info">Pro dokončení objednávky se prosím přihlaste nebo si vytvořte účet. Pod stejným účtem se pak můžete hlásit i na LARPy.</p>
+                        <br>
+                        <a class="tlacitko" href="prihlaseni.html?zpet=kosik.html">Přihlásit se</a>
+                        <a class="tlacitko tlacitko--obrys" href="prihlaseni.html?registrace&amp;zpet=kosik.html">Vytvořit účet</a>
+                    </div>
+
+                    <div class="formular" data-udaje hidden>
+                        <div class="formular__radek">
+                            <div class="pole">
+                                <label for="jmeno">Jméno a příjmení *</label>
+                                <input id="jmeno" name="jmeno" autocomplete="name" required>
+                            </div>
+                            <div class="pole">
+                                <label for="telefon">Telefon *</label>
+                                <input id="telefon" name="telefon" type="tel" autocomplete="tel" required>
+                            </div>
+                        </div>
+                        <div class="pole">
+                            <label for="email">E-mail</label>
+                            <input id="email" name="email" type="email" readonly>
+                        </div>
+                        <div data-adresa>
+                            <div class="formular">
+                                <div class="pole">
+                                    <label for="ulice">Ulice a číslo popisné *</label>
+                                    <input id="ulice" name="ulice" autocomplete="street-address">
+                                </div>
+                                <div class="formular__radek">
+                                    <div class="pole">
+                                        <label for="mesto">Město *</label>
+                                        <input id="mesto" name="mesto" autocomplete="address-level2">
+                                    </div>
+                                    <div class="pole">
+                                        <label for="psc">PSČ *</label>
+                                        <input id="psc" name="psc" autocomplete="postal-code" inputmode="numeric">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pole">
+                            <label for="poznamka">Poznámka k objednávce</label>
+                            <textarea id="poznamka" name="poznamka" placeholder="Např. věnování do skicáku…"></textarea>
+                        </div>
+                        <label class="zaskrtavatko">
+                            <input type="checkbox" name="ulozit" checked>
+                            <span>Uložit údaje do mého účtu pro příští nákup</span>
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <!-- SOUHRN -->
+            <aside class="karta" style="position: sticky; top: 90px;">
+                <h2>Souhrn</h2>
+                <div class="souhrn" data-souhrn></div>
+                <br>
+                <label class="zaskrtavatko">
+                    <input type="checkbox" name="souhlas" required>
+                    <span>Souhlasím s <a href="obchodni-podminky.html" target="_blank">obchodními podmínkami</a>.</span>
+                </label>
+                <br>
+                <div class="hlaska hlaska--chyba" data-chyba hidden></div>
+                <br>
+                <button type="submit" class="tlacitko tlacitko--zelene tlacitko--cele" data-odeslat>Objednat s povinností platby</button>
+            </aside>
+        </form>
+    </main>
+
+</body>
+</html>

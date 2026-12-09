@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Můj účet – VondrLands</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shop.css">
+    <link rel="stylesheet" href="layout.css">
+    <script src="layout.js" defer></script>
+    <script type="module" src="js/ucet.js"></script>
+</head>
+<body>
+
+    <main class="stranka stranka--stredni">
+        <h1 class="stranka__nadpis">Můj účet</h1>
+        <div class="oddelovac"></div>
+        <p class="stranka__podnadpis" data-pozdrav></p>
+
+        <div class="hlaska hlaska--info" data-overeni hidden>
+            Váš e-mail zatím není ověřený. Zkontrolujte schránku (i spam).
+            <button class="odkaz-tlacitko" data-poslat-overeni>Poslat ověřovací e-mail znovu</button>
+        </div>
+        <br>
+
+        <div class="zalozky">
+            <button class="aktivni" data-zalozka="objednavky">Objednávky</button>
+            <button data-zalozka="larpy">LARPy</button>
+            <button data-zalozka="udaje">Moje údaje</button>
+        </div>
+
+        <section class="panel-zalozky" data-panel="objednavky">
+            <div class="karta" data-objednavky><p class="nacitani">Načítám…</p></div>
+        </section>
+
+        <section class="panel-zalozky" data-panel="larpy" hidden>
+            <div class="karta">
+                <p class="prazdne">Přihlašování na LARPy připravujeme.<br>Až bude spuštěné, uvidíte tady své přihlášky a postavy.</p>
+            </div>
+        </section>
+
+        <section class="panel-zalozky" data-panel="udaje" hidden>
+            <form class="karta formular" data-udaje novalidate>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="jmeno">Jméno a příjmení</label>
+                        <input id="jmeno" name="jmeno" autocomplete="name">
+                    </div>
+                    <div class="pole">
+                        <label for="telefon">Telefon</label>
+                        <input id="telefon" name="telefon" type="tel" autocomplete="tel">
+                    </div>
+                </div>
+                <div class="pole">
+                    <label for="email">E-mail</label>
+                    <input id="email" name="email" readonly>
+                </div>
+                <div class="pole">
+                    <label for="ulice">Ulice a číslo popisné</label>
+                    <input id="ulice" name="ulice" autocomplete="street-address">
+                </div>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="mesto">Město</label>
+                        <input id="mesto" name="mesto" autocomplete="address-level2">
+                    </div>
+                    <div class="pole">
+                        <label for="psc">PSČ</label>
+                        <input id="psc" name="psc" autocomplete="postal-code">
+                    </div>
+                </div>
+                <div>
+                    <button type="submit" class="tlacitko">Uložit údaje</button>
+                </div>
+            </form>
+        </section>
+
+        <br><br>
+        <p style="text-align:center">
+            <a class="tlacitko" href="admin.html" data-admin-odkaz hidden>Administrace</a>
+            <button class="tlacitko tlacitko--obrys" data-odhlasit>Odhlásit se</button>
+        </p>
+    </main>
+
+</body>
+</html>

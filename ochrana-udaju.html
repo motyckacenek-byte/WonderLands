@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ochrana osobních údajů – VondrLands</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shop.css">
+    <link rel="stylesheet" href="layout.css">
+    <script src="layout.js" defer></script>
+    <script type="module">
+        import { nactiNastaveni, escapeHtml } from "./js/utils.js";
+        const n = await nactiNastaveni();
+        document.querySelectorAll("[data-prodavajici]").forEach(el => {
+            el.innerHTML = n.prodavajici ? escapeHtml(n.prodavajici).replaceAll("\n", "<br>") : "<em>(doplňte v administraci → Nastavení)</em>";
+        });
+    </script>
+    <style>
+        .pravni h2 { font-size: 1.3rem; margin: 28px 0 10px; }
+        .pravni p, .pravni li { color: #ccc; margin-bottom: 10px; }
+        .pravni ul { padding-left: 22px; }
+    </style>
+</head>
+<body>
+
+    <main class="stranka stranka--stredni">
+        <h1 class="stranka__nadpis">Ochrana osobních údajů</h1>
+        <div class="oddelovac"></div>
+
+        <!-- ⚠ VZOR – před spuštěním zkontrolujte a doplňte podle skutečnosti. -->
+        <div class="hlaska hlaska--info">Tento text je zatím vzorem a před spuštěním prodeje bude doplněn.</div>
+
+        <article class="karta pravni">
+            <h2>Kdo údaje zpracovává</h2>
+            <p data-prodavajici></p>
+
+            <h2>Jaké údaje a proč</h2>
+            <ul>
+                <li><strong>Účet</strong> – e-mail a jméno, abyste se mohli přihlásit a vidět své objednávky a přihlášky na LARPy.</li>
+                <li><strong>Objednávka</strong> – jméno, telefon, e-mail, doručovací adresa nebo výdejní místo. Bez nich nemůžeme zboží doručit (plnění smlouvy).</li>
+                <li><strong>Účetnictví</strong> – údaje z objednávek uchováváme po dobu, kterou vyžaduje zákon.</li>
+            </ul>
+
+            <h2>Komu údaje předáváme</h2>
+            <ul>
+                <li>Dopravci (Zásilkovna, Česká pošta) – jen údaje potřebné k doručení.</li>
+                <li>Google Firebase – technické zajištění účtů a databáze (servery v EU).</li>
+            </ul>
+
+            <h2>Vaše práva</h2>
+            <p>Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování a přenositelnost a právo podat stížnost u Úřadu pro ochranu osobních údajů (www.uoou.cz). Pro uplatnění práv nám napište e-mail.</p>
+        </article>
+    </main>
+
+</body>
+</html>

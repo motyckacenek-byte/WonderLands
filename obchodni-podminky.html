@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obchodní podmínky – VondrLands</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shop.css">
+    <link rel="stylesheet" href="layout.css">
+    <script src="layout.js" defer></script>
+    <script type="module">
+        // Údaje o prodávajícím se doplní z administrace (Nastavení → Údaje o prodávajícím)
+        import { nactiNastaveni, escapeHtml } from "./js/utils.js";
+        const n = await nactiNastaveni();
+        document.querySelectorAll("[data-prodavajici]").forEach(el => {
+            el.innerHTML = n.prodavajici ? escapeHtml(n.prodavajici).replaceAll("\n", "<br>") : "<em>(doplňte v administraci → Nastavení)</em>";
+        });
+    </script>
+    <style>
+        .pravni h2 { font-size: 1.3rem; margin: 28px 0 10px; }
+        .pravni p, .pravni li { color: #ccc; margin-bottom: 10px; }
+        .pravni ol, .pravni ul { padding-left: 22px; }
+    </style>
+</head>
+<body>
+
+    <main class="stranka stranka--stredni">
+        <h1 class="stranka__nadpis">Obchodní podmínky</h1>
+        <div class="oddelovac"></div>
+
+        <!--
+            ⚠ VZOR – PŘED SPUŠTĚNÍM E-SHOPU NECHTE ZKONTROLOVAT.
+            Text je obecný základ pro malý e-shop prodávající spotřebitelům v ČR.
+            Doplňte údaje, upravte podle skutečnosti a ideálně nechte projít právníkem.
+        -->
+        <div class="hlaska hlaska--info">Tyto obchodní podmínky jsou zatím vzorem a před spuštěním prodeje budou doplněny.</div>
+
+        <article class="karta pravni">
+            <h2>1. Prodávající</h2>
+            <p data-prodavajici></p>
+
+            <h2>2. Objednávka a uzavření smlouvy</h2>
+            <p>Objednávku odesíláte přes košík na tomto webu pod svým uživatelským účtem. Odesláním objednávky vzniká kupní smlouva. Stav objednávky vidíte ve svém účtu.</p>
+            <p>Ceny jsou uvedeny konečné v Kč. Prodávající <!-- DOPLNIT: je / není --> plátcem DPH.</p>
+
+            <h2>3. Platba</h2>
+            <ul>
+                <li><strong>Bankovní převod</strong> – po odeslání objednávky se zobrazí platební údaje a QR kód. Zboží odešleme po připsání platby na účet.</li>
+                <li><strong>Dobírka</strong> – platíte při převzetí zásilky, k ceně se připočítává příplatek uvedený v košíku.</li>
+            </ul>
+
+            <h2>4. Doprava a dodání</h2>
+            <p>Zboží zasíláme přes Zásilkovnu nebo Českou poštu, případně je možné osobní převzetí. Ceny dopravy jsou uvedeny v košíku. Zboží odesíláme obvykle do <!-- DOPLNIT --> 5 pracovních dnů od zaplacení (u dobírky od objednání).</p>
+            <p>Originální obrazy jsou jedinečné kusy. Pokud by se stalo, že zboží nebude možné dodat, budeme vás kontaktovat a vrátíme případnou platbu.</p>
+
+            <h2>5. Odstoupení od smlouvy</h2>
+            <p>Jako spotřebitel můžete od smlouvy uzavřené přes internet odstoupit bez udání důvodu do 14 dnů od převzetí zboží. Odstoupení nám pošlete e-mailem, zboží vraťte nepoškozené na svůj náklad. Peníze vrátíme do 14 dnů od odstoupení, nejdříve však po vrácení zboží.</p>
+
+            <h2>6. Reklamace</h2>
+            <p>Na zboží se vztahuje zákonná odpovědnost za vady 24 měsíců od převzetí. Reklamaci uplatněte e-mailem s popisem vady a fotografií. Reklamaci vyřídíme nejpozději do 30 dnů.</p>
+
+            <h2>7. Mimosoudní řešení sporů</h2>
+            <p>K mimosoudnímu řešení spotřebitelských sporů je příslušná Česká obchodní inspekce (www.coi.cz).</p>
+
+            <h2>8. Osobní údaje</h2>
+            <p>Zpracování osobních údajů popisuje stránka <a href="ochrana-udaju.html">Ochrana osobních údajů</a>.</p>
+
+            <p class="pole__napoveda"><br>Platné od: <!-- DOPLNIT DATUM --></p>
+        </article>
+    </main>
+
+</body>
+</html>
