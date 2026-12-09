@@ -24,8 +24,8 @@
 body {
     background: var(--pozadi);
     color: var(--text);
-    font-family: 'Arial', sans-serif;
-    line-height: 1.5;
+    font-family: var(--pismo-text);
+    line-height: 1.6;
     min-height: 100vh;
     overflow-x: hidden;
 }
@@ -45,9 +45,9 @@ body::before {
 a { color: var(--tyrkysova); }
 
 h1, h2, h3 {
-    font-family: 'Rajdhani', 'Arial', sans-serif;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    font-family: var(--pismo-nadpis);
+    font-weight: 700;
+    letter-spacing: 1px;
     color: #fff;
 }
 
@@ -63,10 +63,24 @@ h1, h2, h3 {
 .stranka--stredni { max-width: 900px; }
 
 .stranka__nadpis {
-    font-size: 2.6rem;
-    letter-spacing: 8px;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 900;
+    letter-spacing: clamp(4px, 1vw, 12px);
+    text-transform: uppercase;
     text-align: center;
     margin-bottom: 8px;
+}
+
+/* Malý barevný text nad nadpisem */
+.nadtitulek {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--akcent);
+    text-shadow: 0 0 12px color-mix(in srgb, var(--akcent) 60%, transparent);
+    margin-bottom: 10px;
 }
 
 .stranka__podnadpis {
@@ -79,8 +93,8 @@ h1, h2, h3 {
     width: 120px;
     height: 3px;
     margin: 0 auto 30px;
-    background: linear-gradient(90deg, transparent, var(--fialova), transparent);
-    box-shadow: 0 0 10px var(--fialova);
+    background: linear-gradient(90deg, transparent, var(--akcent), transparent);
+    box-shadow: 0 0 10px var(--akcent);
 }
 
 /* --- PANEL / KARTA --- */
@@ -109,7 +123,7 @@ h1, h2, h3 {
     border-radius: 8px;
     background: var(--fialova);
     color: #fff;
-    font: bold 0.95rem 'Arial', sans-serif;
+    font: 800 0.9rem var(--pismo-text);
     letter-spacing: 1px;
     text-transform: uppercase;
     text-decoration: none;
@@ -152,7 +166,7 @@ h1, h2, h3 {
     border-radius: 8px;
     background: #0c0c11;
     color: var(--text);
-    font: 1rem 'Arial', sans-serif;
+    font: 1rem var(--pismo-text);
 }
 
 .pole textarea { min-height: 110px; resize: vertical; }
@@ -235,63 +249,15 @@ h1, h2, h3 {
     border-radius: 999px;
     background: transparent;
     color: var(--text-tlumeny);
-    font: bold 0.85rem 'Arial', sans-serif;
+    font: 700 0.8rem var(--pismo-text);
     letter-spacing: 1px;
     text-transform: uppercase;
     cursor: pointer;
 }
 
-.filtry button.aktivni, .filtry button:hover { border-color: var(--fialova); color: #fff; }
-.filtry button.aktivni { background: rgba(168, 85, 247, 0.2); }
-
-.produkty {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 28px;
-}
-
-.produkt-karta {
-    display: flex;
-    flex-direction: column;
-    background: var(--panel);
-    border: 1px solid var(--okraj);
-    border-radius: var(--zaobleni);
-    overflow: hidden;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
-}
-
-.produkt-karta:hover {
-    transform: translateY(-6px);
-    border-color: rgba(0, 255, 170, 0.35);
-    box-shadow: 0 15px 35px rgba(0, 255, 170, 0.1);
-}
-
-.produkt-karta__obrazek {
-    aspect-ratio: 4 / 5;
-    background: #111 center / cover no-repeat;
-    position: relative;
-}
-
-.produkt-karta__vyprodano {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    padding: 4px 10px;
-    border-radius: 4px;
-    background: rgba(0, 0, 0, 0.8);
-    color: #fca5a5;
-    font-size: 0.75rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.produkt-karta__telo { padding: 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.produkt-karta__kategorie { font-size: 0.75rem; color: var(--fialova); text-transform: uppercase; letter-spacing: 1px; }
-.produkt-karta__nazev { font-family: 'Rajdhani', 'Arial', sans-serif; font-size: 1.3rem; font-weight: bold; color: #fff; line-height: 1.2; }
-.produkt-karta__cena { margin-top: auto; padding-top: 8px; font-size: 1.15rem; font-weight: bold; color: var(--tyrkysova); }
+.filtry button { transition: all 0.3s; }
+.filtry button.aktivni, .filtry button:hover { border-color: var(--akcent); color: #fff; }
+.filtry button.aktivni { background: color-mix(in srgb, var(--akcent) 20%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--akcent) 30%, transparent); }
 
 /* --- DETAIL PRODUKTU --- */
 .detail {
@@ -324,8 +290,8 @@ h1, h2, h3 {
 
 .galerie__nahledy img.aktivni, .galerie__nahledy img:hover { border-color: var(--fialova); opacity: 1; }
 
-.detail__nazev { font-size: 2.4rem; line-height: 1.1; margin: 6px 0 16px; }
-.detail__cena { font-size: 2rem; font-weight: bold; color: var(--tyrkysova); margin-bottom: 8px; }
+.detail__nazev { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; margin: 8px 0 18px; }
+.detail__cena { font-size: 2rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
 .detail__sklad { color: var(--text-tlumeny); margin-bottom: 24px; }
 .detail__popis { color: #ccc; white-space: pre-line; margin: 28px 0; }
 
@@ -407,7 +373,7 @@ h1, h2, h3 {
     border-bottom: 3px solid transparent;
     background: none;
     color: var(--text-tlumeny);
-    font: bold 0.95rem 'Arial', sans-serif;
+    font: 800 0.9rem var(--pismo-text);
     letter-spacing: 1px;
     text-transform: uppercase;
     cursor: pointer;
@@ -537,3 +503,11 @@ h1, h2, h3 {
     .kosik-polozka__cena { grid-column: 2; }
     .detail__nazev { font-size: 1.8rem; }
 }
+
+/* --- HLAVIČKA OBCHODU --- */
+.obchod-hero { text-align: center; padding: 30px 0 40px; }
+.obchod-hero .stranka__podnadpis { max-width: 560px; margin: 0 auto 10px; }
+.obchod-pas { margin: 0 -24px 50px; }
+
+/* Galerie na detailu produktu – rám jako u karty */
+.galerie__hlavni { transition: opacity 0.3s; }

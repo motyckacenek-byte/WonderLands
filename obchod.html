@@ -11,15 +11,23 @@
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/shop.css">
     <link rel="stylesheet" href="layout.css">
+    <link rel="stylesheet" href="css/karty.css">
     <script src="layout.js" defer></script>
     <script type="module" src="js/obchod.js"></script>
 </head>
 <body>
 
     <main class="stranka">
-        <h1 class="stranka__nadpis">Obchod</h1>
-        <div class="oddelovac"></div>
-        <p class="stranka__podnadpis">Originální obrazy, skicáky a knihy s ilustracemi ze světů VondrLands</p>
+        <header class="obchod-hero" data-odhalit>
+            <p class="nadtitulek">Dílna VondrLands</p>
+            <h1 class="stranka__nadpis">Obchod</h1>
+            <div class="oddelovac"></div>
+            <p class="stranka__podnadpis">Originální obrazy, skicáky a knihy s ilustracemi ze světů VondrLands. Každý kus ručně, každý s příběhem.</p>
+        </header>
+
+        <div class="pas obchod-pas" aria-hidden="true">
+            <div class="pas__obsah"><span>ORIGINÁLY</span><span>✦</span><span>RUČNÍ PRÁCE</span><span>✦</span><span>SKICÁKY</span><span>✦</span><span>OBRAZY NA PLÁTNĚ</span><span>✦</span><span>ORIGINÁLY</span><span>✦</span><span>RUČNÍ PRÁCE</span><span>✦</span><span>SKICÁKY</span><span>✦</span><span>OBRAZY NA PLÁTNĚ</span><span>✦</span></div>
+        </div>
 
         <!-- Tlačítka filtrů doplní obchod.js podle kategorií -->
         <div class="filtry" data-filtry></div>

@@ -11,34 +11,66 @@
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=MedievalSharp&family=Metamorphous&family=Rajdhani:wght@700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="layout.css">
+    <link rel="stylesheet" href="css/karty.css">
 </head>
-<body>
+<body class="uvod">
 
-    <h1 class="main-title">VONDRLANDS</h1>
+    <!-- POZADÍ SVĚTŮ: při najetí na portál se prolne obrázek daného světa (js/svety.js) -->
+    <div class="svet-pozadi" aria-hidden="true">
+        <div class="svet-pozadi__obraz" data-svet="fantasy" style="background-image:url('img/fantasyles.webp')"></div>
+        <div class="svet-pozadi__obraz" data-svet="postapo" style="background-image:url('img/postapo.webp')"></div>
+        <div class="svet-pozadi__obraz" data-svet="cyberpunk" style="background-image:url('img/cyber.webp')"></div>
+        <div class="svet-pozadi__obraz" data-svet="frost" style="background-image:url('img/frost.webp')"></div>
+        <div class="svet-pozadi__obraz" data-svet="hospoda" style="background-image:url('img/hospoda.webp')"></div>
+        <div class="svet-pozadi__obraz" data-svet="zlodej" style="background-image:url('img/zlodej.webp')"></div>
+    </div>
+    <canvas class="castice" aria-hidden="true"></canvas>
+    <div class="svetlo-kurzoru" aria-hidden="true"></div>
+
+    <header class="hero">
+        <p class="hero__nadtitulek">LARP světy · ruční rekvizity · umění</p>
+        <h1 class="hero__titul">VONDRLANDS</h1>
+        <p class="hero__svet" data-popis-svet aria-live="polite">Vyber si portál a vstup do jiného světa</p>
+    </header>
 
     <main class="carousel-container" id="svety">
         <div class="carousel-track">
-            
-            <div class="slide-group">
-                <a href="fantasy-akce.html" class="portal medival under-construction"><span>FANTASY</span></a>
-                <a href="postapo-akce.html" class="portal postapo under-construction"><span>POSTAPO</span></a>
-                <a href="cyberpunk-akce.html" class="portal cyber under-construction"><span>CYBERPUNK</span></a>
-                <a href="frost-akce.html" class="portal frost under-construction"><span>FROSTPUNK</span></a>
-                <a href="hospoda-akce.html" class="portal hospoda"><span>KRČMA</span></a>
-                <a href="zlodej-akce.html" class="portal zlodej"><span>LOUPEŽNICKÝ LES</span></a>
-            </div>
 
             <div class="slide-group">
-                <a href="fantasy-akce.html" class="portal medival under-construction"><span>FANTASY</span></a>
-                <a href="postapo-akce.html" class="portal postapo under-construction"><span>POSTAPO</span></a>
-                <a href="cyberpunk-akce.html" class="portal cyber under-construction"><span>CYBERPUNK</span></a>
-                <a href="frost-akce.html" class="portal frost under-construction"><span>FROSTPUNK</span></a>
-                <a href="hospoda-akce.html" class="portal hospoda"><span>KRČMA</span></a>
-                <a href="zlodej-akce.html" class="portal zlodej"><span>LOUPEŽNICKÝ LES</span></a>
+                <a href="fantasy-akce.html" class="portal medival under-construction" data-svet="fantasy"><span>FANTASY</span></a>
+                <a href="postapo-akce.html" class="portal postapo under-construction" data-svet="postapo"><span>POSTAPO</span></a>
+                <a href="cyberpunk-akce.html" class="portal cyber under-construction" data-svet="cyberpunk"><span>CYBERPUNK</span></a>
+                <a href="frost-akce.html" class="portal frost under-construction" data-svet="frost"><span>FROSTPUNK</span></a>
+                <a href="hospoda-akce.html" class="portal hospoda" data-svet="hospoda"><span>KRČMA</span></a>
+                <a href="zlodej-akce.html" class="portal zlodej" data-svet="zlodej"><span>LOUPEŽNICKÝ LES</span></a>
+            </div>
+
+            <!-- Kopie pro nekonečnou smyčku pásu (čtečky obrazovky ji přeskočí) -->
+            <div class="slide-group" aria-hidden="true">
+                <a href="fantasy-akce.html" class="portal medival under-construction" data-svet="fantasy" tabindex="-1" aria-hidden="true"><span>FANTASY</span></a>
+                <a href="postapo-akce.html" class="portal postapo under-construction" data-svet="postapo" tabindex="-1" aria-hidden="true"><span>POSTAPO</span></a>
+                <a href="cyberpunk-akce.html" class="portal cyber under-construction" data-svet="cyberpunk" tabindex="-1" aria-hidden="true"><span>CYBERPUNK</span></a>
+                <a href="frost-akce.html" class="portal frost under-construction" data-svet="frost" tabindex="-1" aria-hidden="true"><span>FROSTPUNK</span></a>
+                <a href="hospoda-akce.html" class="portal hospoda" data-svet="hospoda" tabindex="-1" aria-hidden="true"><span>KRČMA</span></a>
+                <a href="zlodej-akce.html" class="portal zlodej" data-svet="zlodej" tabindex="-1" aria-hidden="true"><span>LOUPEŽNICKÝ LES</span></a>
             </div>
 
         </div>
     </main>
+
+    <div class="pas" aria-hidden="true">
+        <div class="pas__obsah"><span>FANTASY</span><span>✦</span><span>POSTAPO</span><span>✦</span><span>CYBERPUNK</span><span>✦</span><span>FROSTPUNK</span><span>✦</span><span>KRČMA</span><span>✦</span><span>LOUPEŽNICKÝ LES</span><span>✦</span><span>FANTASY</span><span>✦</span><span>POSTAPO</span><span>✦</span><span>CYBERPUNK</span><span>✦</span><span>FROSTPUNK</span><span>✦</span><span>KRČMA</span><span>✦</span><span>LOUPEŽNICKÝ LES</span><span>✦</span></div>
+    </div>
+
+    <!-- UKÁZKA Z OBCHODU: doplní js/uvod.js, když je v obchodě nějaké zboží -->
+    <section class="dilna" data-dilna hidden>
+        <div class="dilna__hlavicka" data-odhalit>
+            <p class="hero__nadtitulek">Z dílny</p>
+            <h2 class="dilna__nadpis">Originály z našich světů</h2>
+        </div>
+        <div class="produkty" data-dilna-produkty></div>
+        <p class="dilna__vice" data-odhalit><a href="obchod.html" class="dilna__tlacitko">Celý obchod <span aria-hidden="true">→</span></a></p>
+    </section>
 
     <section class="info-section">
         
@@ -47,7 +79,7 @@
 
         <div class="section-watermark">VONDRLANDS</div>
 
-        <div class="info-header">
+        <div class="info-header" data-odhalit>
             <h2 class="info-main-title">O PROJEKTU</h2>
             <div class="title-separator"></div>
             <p class="info-subtitle">Vstupte do světa, kde se fantazie stává realitou</p>
@@ -55,7 +87,7 @@
         
         <div class="cards-container">
             
-            <a href="info.html#co-je" class="info-card float-1">
+            <a href="info.html#co-je" class="info-card float-1" data-odhalit style="--zpozdeni: 0.00s">
                 <div class="card-glow-line"></div>
                 <div class="card-bg-watermark">🌍</div>
                 <h3 class="card-title">CO JE VONDRLANDS?</h3>
@@ -67,7 +99,7 @@
                 <div class="card-click-hint">Více informací ➔</div>
             </a>
 
-            <a href="info.html#kdo" class="info-card float-2">
+            <a href="info.html#kdo" class="info-card float-2" data-odhalit style="--zpozdeni: 0.12s">
                 <div class="card-glow-line"></div>
                 <div class="card-bg-watermark">🛠️</div>
                 <h3 class="card-title">KDO ZA TÍM STOJÍ?</h3>
@@ -79,7 +111,7 @@
                 <div class="card-click-hint">Více informací ➔</div>
             </a>
 
-            <a href="info.html#vize" class="info-card float-3">
+            <a href="info.html#vize" class="info-card float-3" data-odhalit style="--zpozdeni: 0.24s">
                 <div class="card-glow-line"></div>
                 <div class="card-bg-watermark">👁️</div>
                 <h3 class="card-title">NAŠE VIZE</h3>
@@ -96,6 +128,8 @@
 
     <script src="layout.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="js/svety.js" defer></script>
+    <script type="module" src="js/uvod.js"></script>
 
 </body>
 </html>
