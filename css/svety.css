@@ -1,0 +1,82 @@
+/* ==========================================
+   STRÁNKA SVĚTŮ (svety.html)
+   Světy pod sebou, obrázek střídavě vlevo a vpravo.
+   Každý svět má vlastní barvu (--barva) a písmo (--pismo) v atributu style.
+   ========================================== */
+
+.s-hlavicka {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 80px 24px 40px;
+    text-align: center;
+}
+
+.s-seznam {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 110px;
+}
+
+.s-svet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    align-items: center;
+}
+
+/* Každý druhý svět má obrázek vpravo */
+.s-svet:nth-child(even) .s-svet__obrazek { order: 2; }
+
+.s-svet__obrazek {
+    display: block;
+    aspect-ratio: 4 / 5;
+    border-radius: 14px;
+    background: #111 center 20% / cover no-repeat;
+    border: 1px solid color-mix(in srgb, var(--barva) 45%, transparent);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 50px color-mix(in srgb, var(--barva) 18%, transparent);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.s-svet__obrazek:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 35px 70px rgba(0, 0, 0, 0.7), 0 0 70px color-mix(in srgb, var(--barva) 30%, transparent);
+}
+
+.s-svet__stav {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid var(--barva);
+    border-radius: 999px;
+    color: var(--barva);
+    font: bold 0.72rem 'Arial', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.s-svet__nazev {
+    font-family: var(--pismo);
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.05;
+    color: #fff;
+    text-shadow: 0 0 30px color-mix(in srgb, var(--barva) 55%, transparent);
+    margin-bottom: 12px;
+}
+
+.s-svet__podtitul { color: var(--barva); font-weight: bold; font-size: 1.15rem; margin-bottom: 16px; }
+.s-svet__popis { color: #bbb; font-size: 1.05rem; max-width: 460px; margin-bottom: 20px; }
+.s-svet__termin { color: #ddd; font-weight: bold; margin-bottom: 20px; }
+.s-svet__termin::before { content: '📅 '; }
+
+.s-svet .u-tlacitko { background: var(--barva); border-color: var(--barva); color: #000; }
+.s-svet .u-tlacitko:hover { box-shadow: 0 0 22px color-mix(in srgb, var(--barva) 60%, transparent); }
+
+@media (max-width: 800px) {
+    .s-seznam { gap: 70px; }
+    .s-svet { grid-template-columns: 1fr; gap: 26px; }
+    .s-svet:nth-child(even) .s-svet__obrazek { order: 0; }
+    .s-svet__obrazek { aspect-ratio: 4 / 3; }
+}

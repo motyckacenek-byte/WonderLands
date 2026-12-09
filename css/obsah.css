@@ -160,3 +160,79 @@
     .hra-karta { grid-template-columns: 1fr; }
     .hra-karta__obal { max-width: 260px; }
 }
+
+/* ==========================================
+   GAME STUDIO – mřížka her (každá hra má vlastní kolonku)
+   ========================================== */
+.about-content--siroke { max-width: 1100px; }
+
+.hry-nadpis {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: 1.6rem;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.hry-mrizka {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.hra {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(15, 15, 20, 0.7);
+    text-decoration: none;
+    transition: transform 0.25s, border-color 0.25s;
+}
+
+.hra:hover { transform: translateY(-6px); border-color: rgba(255, 255, 255, 0.25); }
+
+.hra__obal {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+}
+
+/* Obal getGred: vesmír s hvězdami */
+.hra__obal--getgred {
+    background:
+        radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+        radial-gradient(1px 1px at 70% 15%, #fff, transparent),
+        radial-gradient(1px 1px at 85% 60%, #fff, transparent),
+        radial-gradient(1px 1px at 40% 80%, #fff, transparent),
+        radial-gradient(1px 1px at 10% 70%, #fff, transparent),
+        radial-gradient(circle at 30% 25%, rgba(0, 255, 170, 0.35), transparent 45%),
+        radial-gradient(circle at 75% 80%, rgba(168, 85, 247, 0.45), transparent 50%),
+        #07070d;
+}
+
+/* Obal 1001 úkolů: západ slunce nad kopci */
+.hra__obal--ukoly {
+    background:
+        radial-gradient(circle at 50% 75%, rgba(255, 200, 80, 0.55), transparent 40%),
+        linear-gradient(to top, #12210f 0%, #12210f 22%, transparent 22.5%),
+        linear-gradient(to top, #1d3317 0%, #1d3317 30%, transparent 30.5%),
+        linear-gradient(to bottom, #2a1640 0%, #8a3b2a 55%, #e08a3a 100%);
+}
+
+.hra__nazev-obalu { position: relative; font-size: 2.4rem; font-weight: 700; color: #fff; }
+.hra__podnazev-obalu { position: relative; font: bold 0.75rem 'Arial', sans-serif; letter-spacing: 3px; text-transform: uppercase; }
+
+.hra__text { display: flex; flex-direction: column; gap: 10px; padding: 26px; flex: 1; }
+.hra__text .stitek-stav { align-self: flex-start; }
+.hra__text h3 { font-family: 'Arial Black', 'Arial', sans-serif; font-size: 1.5rem; color: #fff; }
+.hra__zanr { color: #a855f7; font: bold 0.8rem 'Arial', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.hra__text p:not(.hra__zanr) { color: #aaa; font-family: 'Arial', sans-serif; line-height: 1.6; flex: 1; }

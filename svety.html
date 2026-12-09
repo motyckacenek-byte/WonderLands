@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Světy VONDRLANDS – LARP</title>
+    <meta name="description" content="Světy VONDRLANDS: Fantasy, Postapo, Cyberpunk, Frostpunk, Krčma a Loupežnický les. Každý LARP se odehrává ve vlastním světě.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=MedievalSharp&family=Metamorphous&family=Rajdhani:wght@700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="layout.css">
+    <link rel="stylesheet" href="css/uvod.css">
+    <link rel="stylesheet" href="css/svety.css">
+    <script src="layout.js" defer></script>
+    <script type="module" src="js/svety-terminy.js"></script>
+</head>
+<body>
+
+    <header class="s-hlavicka">
+        <p class="u-stitek">LARP</p>
+        <h1 class="u-nadpis">Světy VONDRLANDS</h1>
+        <p class="u-podnadpis">Každý LARP se odehrává ve vlastním světě – s vlastním příběhem, pravidly a atmosférou. Vyber si ten svůj.</p>
+    </header>
+
+    <!--
+        SVĚTY: každý <article> je jeden svět. Liché jsou s obrázkem vlevo, sudé vpravo (řeší to CSS samo).
+        Nový svět přidáte zkopírováním celého <article> a úpravou textů, obrázku, barvy (--barva) a písma (--pismo).
+    -->
+    <main class="s-seznam">
+
+        <article class="s-svet" id="fantasy" style="--barva:#a855f7; --pismo:'Metamorphous', serif">
+            <a href="fantasy-akce.html" class="s-svet__obrazek" style="background-image:url('img/medival.webp')" aria-label="Fantasy"></a>
+            <div class="s-svet__text">
+                <span class="s-svet__stav" data-stav="fantasy">V přípravě</span>
+                <h2 class="s-svet__nazev">Fantasy</h2>
+                <p class="s-svet__podtitul">Temné hvozdy, prastará magie a epické bitvy</p>
+                <p class="s-svet__popis">Stará magie se probouzí a o trůn se přou mocné rody. Klasická fantasy s důrazem na příběh, souboje a atmosféru.</p>
+                <p class="s-svet__termin" data-termin="fantasy" hidden></p>
+                <a href="fantasy-akce.html" class="u-tlacitko">Více o LARPu</a>
+            </div>
+        </article>
+
+        <article class="s-svet" id="postapo" style="--barva:#ffae34; --pismo:'Stardos Stencil', sans-serif">
+            <a href="postapo-akce.html" class="s-svet__obrazek" style="background-image:url('img/postapo.webp')" aria-label="Postapo"></a>
+            <div class="s-svet__text">
+                <span class="s-svet__stav" data-stav="postapo">V přípravě</span>
+                <h2 class="s-svet__nazev">Postapo</h2>
+                <p class="s-svet__podtitul">Pustina, bunkry a boj o přežití</p>
+                <p class="s-svet__popis">Svět se zhroutil a zbyla zamořená zóna. Opevnění z vraků aut, zbraně z dob před válkou a tvrdá pravidla přežití.</p>
+                <p class="s-svet__termin" data-termin="postapo" hidden></p>
+                <a href="postapo-akce.html" class="u-tlacitko">Více o LARPu</a>
+            </div>
+        </article>
+
+        <article class="s-svet" id="cyberpunk" style="--barva:#00ffaa; --pismo:'Chakra Petch', sans-serif">
+            <a href="cyberpunk-akce.html" class="s-svet__obrazek" style="background-image:url('img/cyber.webp')" aria-label="Cyberpunk"></a>
+            <div class="s-svet__text">
+                <span class="s-svet__stav" data-stav="cyberpunk">V přípravě</span>
+                <h2 class="s-svet__nazev">Cyberpunk</h2>
+                <p class="s-svet__podtitul">Neon, implantáty a pravidla ulice</p>
+                <p class="s-svet__popis">Korporace, hackeři a překupníci kybernetických implantátů. Noční město, kde má všechno svou cenu.</p>
+                <p class="s-svet__termin" data-termin="cyberpunk" hidden></p>
+                <a href="cyberpunk-akce.html" class="u-tlacitko">Více o LARPu</a>
+            </div>
+        </article>
+
+        <article class="s-svet" id="frost" style="--barva:#7dd3fc; --pismo:'Rajdhani', sans-serif">
+            <a href="frost-akce.html" class="s-svet__obrazek" style="background-image:url('img/frost.webp')" aria-label="Frostpunk"></a>
+            <div class="s-svet__text">
+                <span class="s-svet__stav" data-stav="frost">V přípravě</span>
+                <h2 class="s-svet__nazev">Frostpunk</h2>
+                <p class="s-svet__podtitul">Mráz, pára a poslední generátor</p>
+                <p class="s-svet__popis">Teplota klesla pod bod mrazu a jedinou nadějí je generátor. Survival plný rozhodnutí, která v chladu nikdo dělat nechce.</p>
+                <p class="s-svet__termin" data-termin="frost" hidden></p>
+                <a href="frost-akce.html" class="u-tlacitko">Více o LARPu</a>
+            </div>
+        </article>
+
+        <article class="s-svet" id="hospoda" style="--barva:#ffcc00; --pismo:'MedievalSharp', serif">
+            <a href="hospoda-akce.html" class="s-svet__obrazek" style="background-image:url('img/hospoda.webp')" aria-label="Krčma"></a>
+            <div class="s-svet__text">
+                <span class="s-svet__stav" data-stav="hospoda">Otevřeno</span>
+                <h2 class="s-svet__nazev">Krčma</h2>
+                <p class="s-svet__podtitul">U Zlomeného Štítu</p>
+                <p class="s-svet__popis">Místo, kde se potkávají všechny cesty. Komunitní večery, debaty, roleplay, deskovky a medovina.</p>
+                <p class="s-svet__termin" data-termin="hospoda" hidden></p>
+                <a href="hospoda-akce.html" class="u-tlacitko">Více o LARPu</a>
+            </div>
+        </article>
+
+        <article class="s-svet" id="zlodej" style="--barva:#c8a16a; --pismo:'MedievalSharp', serif">
+            <a href="zlodej-akce.html" class="s-svet__obrazek" style="background-image:url('img/zlodej.webp')" aria-label="Loupežnický les"></a>
+            <div class="s-svet__text">
+                <span class="s-svet__stav" data-stav="zlodej">Brzy</span>
+                <h2 class="s-svet__nazev">Loupežnický les</h2>
+                <p class="s-svet__podtitul">Kde neplatí zákony krále</p>
+                <p class="s-svet__popis">Hvozd plný zbojníků a lapků. Lehčí LARP se stealth akcemi, zbojnickými stezkami a turnaji ve vrhání nožů.</p>
+                <p class="s-svet__termin" data-termin="zlodej" hidden></p>
+                <a href="zlodej-akce.html" class="u-tlacitko">Více o LARPu</a>
+            </div>
+        </article>
+
+    </main>
+
+</body>
+</html>
