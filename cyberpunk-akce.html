@@ -8,78 +8,14 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
 
     <!-- Společný vzhled všech světů + menu a patička -->
     <link rel="stylesheet" href="akce.css">
     <link rel="stylesheet" href="layout.css">
 
-    <!-- Barvy a efekty jen pro tento svět -->
-    <style>
-        :root { --svet: #00ffaa; }
-
-        body {
-            background-image: radial-gradient(circle at center, rgba(0, 30, 30, 0.8) 0%, rgba(5, 5, 5, 0.95) 100%), url('img/cyber.webp');
-            font-family: 'Chakra Petch', sans-serif;
-        }
-
-        ::-webkit-scrollbar { width: 10px; }
-        ::-webkit-scrollbar-track { background: #000; }
-        ::-webkit-scrollbar-thumb { background: #005555; border: 1px solid #0fa; }
-        ::-webkit-scrollbar-thumb:hover { background: #0fa; }
-
-        .floating-rune {
-            color: rgba(0, 255, 170, 0.5);
-            text-shadow: 0 0 10px #0fa;
-            animation: matrix-fall infinite linear;
-            font-family: monospace; font-weight: bold;
-        }
-        .floating-rune:nth-child(1) { left: 10%; font-size: 1.5rem; animation-duration: 8s; animation-delay: 0s; }
-        .floating-rune:nth-child(2) { left: 85%; font-size: 2rem; animation-duration: 12s; animation-delay: -3s; }
-        .floating-rune:nth-child(3) { left: 45%; font-size: 1.2rem; animation-duration: 7s; animation-delay: -1s; }
-        .floating-rune:nth-child(4) { left: 30%; font-size: 2.5rem; animation-duration: 15s; animation-delay: -6s; color: rgba(255, 0, 150, 0.4); }
-        .floating-rune:nth-child(5) { left: 75%; font-size: 1.8rem; animation-duration: 10s; animation-delay: -4s; }
-        @keyframes matrix-fall {
-            0% { transform: translateY(-10vh); opacity: 0; }
-            10% { opacity: 0.8; }
-            90% { opacity: 0.8; }
-            100% { transform: translateY(110vh); opacity: 0; }
-        }
-
-        .stewie-notice { color: #0fa; font-size: 1rem; animation: neon-flicker 2s infinite alternate; }
-        @keyframes neon-flicker {
-            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { text-shadow: 0 0 5px #0fa, 0 0 10px #0fa; opacity: 1; }
-            20%, 24%, 55% { text-shadow: none; opacity: 0.5; }
-        }
-
-        h1 { color: #ffffff; text-shadow: 0 0 10px #0fa, 0 0 20px #0fa, 0 0 40px #008888; }
-
-        .grimoire-container {
-            background: rgba(0, 10, 10, 0.85); border: 1px solid #0fa;
-            box-shadow: inset 0 0 40px rgba(0,0,0,0.9), 0 0 20px rgba(0, 255, 170, 0.2);
-        }
-
-        .runic-border {
-            top: 20px; bottom: 20px; width: 40px;
-            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-            font-family: monospace; font-size: 1.2rem; color: #005555;
-        }
-        .runic-left { left: 10px; }
-        .runic-right { right: 10px; }
-
-        .lore-section h2 { color: #fff; text-shadow: 0 0 10px #0fa; }
-        .lore-section h2::after { content: 'SYS.LOG // UPLOADING'; font-size: 1rem; color: #0fa; letter-spacing: 10px; }
-        .lore-text p:first-of-type::first-letter { color: #0fa; text-shadow: 0 0 15px #0fa; }
-
-        .crystal-card { background: linear-gradient(135deg, #001a1a 0%, #000 100%); border: 1px solid #005555; }
-        .crystal-card:hover { border-color: #0fa; box-shadow: inset 0 0 15px rgba(0, 255, 170, 0.2); transform: translateX(-5px); }
-        .crystal-card::before { content: '/>'; font-weight: bold; font-size: 1.5rem; color: #0fa; }
-        .crystal-card h3 { color: #fff; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; }
-        .crystal-card p { color: #88a; }
-
-        .btn-portal { background: transparent; color: #fff; border: 2px solid #0fa; box-shadow: 0 0 10px rgba(0, 255, 170, 0.2); }
-        .btn-portal:hover { background: rgba(0, 255, 170, 0.2); box-shadow: 0 0 20px #0fa, inset 0 0 10px #0fa; }
-    </style>
+    <!-- Barva a obrázek tohoto světa (zbytek vzhledu je v akce.css) -->
+    <style>:root { --svet: #00ffaa; --svet-obraz: url('img/cyber.webp'); }</style>
 
     <script src="layout.js" defer></script>
     <script src="js/larp-zalozky.js" defer></script>
@@ -87,25 +23,16 @@
 </head>
 <body data-svet="cyberpunk">
 
-    <div class="magic-runes">
-        <div class="floating-rune">010</div><div class="floating-rune">1</div>
-        <div class="floating-rune">00</div><div class="floating-rune">101</div>
-        <div class="floating-rune">ERR</div>
-    </div>
-
-    <header>
-        <div class="stewie-notice">~ Systém se kompiluje, Stevie ~</div>
-        <h1>Cyberpunk</h1>
-        <p class="larp-podtitul" data-larp-podtitul hidden></p>
+    <header class="svet-hero">
+        <div class="svet-hero__obsah">
+            <p class="svet-hero__nadtitul">Svět VONDRLANDS</p>
+            <h1>Cyberpunk</h1>
+            <div class="svet-hero__cara"></div>
+            <p class="larp-podtitul" data-larp-podtitul hidden></p>
+        </div>
     </header>
 
-    <main class="grimoire-container larp-deska">
-        <div class="runic-border runic-left">
-            <span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>1</span>
-        </div>
-        <div class="runic-border runic-right">
-            <span>1</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span>
-        </div>
+    <main class="larp-deska">
 
         <!-- SOUHRN: termín, místo, obtížnost… (doplní js/larp-stranka.js z administrace) -->
         <div class="larp-fakta" data-larp-fakta></div>

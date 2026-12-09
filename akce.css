@@ -1,289 +1,224 @@
 /* ==========================================
-   SPOLEČNÝ VZHLED PODSTRÁNEK SVĚTŮ (*-akce.html)
-   Tady je rozložení, které mají všechny světy stejné.
-   Barvy, písma a efekty konkrétního světa jsou přímo
-   v <style> dané stránky a přepisují hodnoty odsud.
+   STRÁNKY SVĚTŮ (*-akce.html)
+   Vzhled stejný jako zbytek webu (tmavé pozadí, blokové písmo).
+   Každý svět si v <style> nastaví jen:
+     --svet        barva zvýraznění
+     --svet-obraz  obrázek v hlavičce
    ========================================== */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-    background-color: #050505;
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    color: #d4cfc5;
+    background: #050505;
+    color: #ddd;
+    font-family: 'Arial', sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
 }
 
-/* --- POLETUJÍCÍ SYMBOLY V POZADÍ (runy, jiskry, sníh...) --- */
-.magic-runes {
+/* Jemná mlha v barvě světa (jako na ostatních stránkách) */
+body::before {
+    content: '';
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
+    inset: 0;
     pointer-events: none;
     z-index: 0;
+    background:
+        radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--svet) 12%, transparent), transparent 45%),
+        radial-gradient(circle at 90% 100%, rgba(168, 85, 247, 0.07), transparent 45%);
+}
+
+/* --- HLAVIČKA S OBRÁZKEM SVĚTA --- */
+.svet-hero {
+    position: relative;
+    z-index: 1;
+    width: calc(100% - 40px);
+    max-width: 1160px;
+    height: clamp(260px, 30vw, 420px);
+    margin: 32px auto 0;
+    border-radius: 14px;
     overflow: hidden;
-}
-
-.floating-rune {
-    position: absolute;
-    opacity: 0;
-    user-select: none;
-}
-
-/* --- HLAVIČKA --- */
-header {
-    position: relative;
-    text-align: center;
-    padding: 100px 20px 40px;
-    z-index: 2;
-}
-
-.stewie-notice {
-    position: absolute;
-    top: 60px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 1.2rem;
-    letter-spacing: 5px;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-h1 {
-    font-size: 6rem;
-    letter-spacing: 12px;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-}
-
-/* --- HLAVNÍ DESKA S OBSAHEM --- */
-.grimoire-container {
-    position: relative;
-    max-width: 1200px;
-    margin: 0 auto 50px;
-    padding: 50px 80px;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 50px;
-}
-
-.runic-border {
-    position: absolute;
-    user-select: none;
-}
-
-/* --- LEVÁ STRANA: PŘÍBĚH --- */
-.lore-section h2 {
-    font-size: 2.5rem;
-    margin-bottom: 30px;
-    text-align: center;
-}
-
-.lore-section h2::after {
-    display: block;
-    margin-top: 10px;
-}
-
-.lore-text {
-    font-size: 1.2rem;
-    line-height: 1.9;
-    text-align: justify;
-}
-
-.lore-text p { margin-bottom: 25px; }
-
-/* Velké první písmeno odstavce */
-.lore-text p:first-of-type::first-letter {
-    float: left;
-    font-size: 5rem;
-    line-height: 0.8;
-    padding-right: 15px;
-    padding-top: 5px;
-}
-
-/* --- PRAVÁ STRANA: INFO KARTIČKY --- */
-.info-section {
     display: flex;
-    flex-direction: column;
-    gap: 30px;
-    padding-top: 20px;
-}
-
-.crystal-card {
-    position: relative;
-    padding: 25px 20px 25px 60px;
-    transition: 0.4s;
-}
-
-.crystal-card::before {
-    position: absolute;
-    left: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.crystal-card h3 { margin-bottom: 5px; }
-.crystal-card p { font-size: 0.95rem; }
-
-/* --- TLAČÍTKO ZPĚT --- */
-.portal-btn-container {
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    padding-bottom: 80px;
-    z-index: 2;
-    position: relative;
+    background: linear-gradient(rgba(5, 5, 5, 0.55), rgba(5, 5, 5, 0.85)), var(--svet-obraz) center / cover;
+    border: 1px solid rgba(255, 255, 255, 0.06);
 }
-
-.btn-portal {
-    display: inline-block;
-    padding: 15px 50px;
-    font-size: 1.5rem;
-    text-decoration: none;
-    text-transform: uppercase;
+.svet-hero__obsah { padding: 0 20px; }
+.svet-hero__nadtitul {
+    font: 700 1rem 'Rajdhani', sans-serif;
     letter-spacing: 4px;
-    transition: 0.4s;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 10px;
 }
-
-/* --- MOBIL A TABLET --- */
-@media (max-width: 960px) {
-    h1 { font-size: 3.5rem; letter-spacing: 5px; }
-    .grimoire-container { grid-template-columns: 1fr; padding: 30px 20px; }
-    .runic-border { display: none; }
-    .stewie-notice { font-size: 0.9rem; letter-spacing: 3px; }
-    .btn-portal { font-size: 1.1rem; padding: 12px 28px; }
+.svet-hero h1 {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: clamp(2rem, 5.5vw, 4rem);
+    letter-spacing: clamp(4px, 1vw, 12px);
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1.1;
 }
-
-@media (max-width: 560px) {
-    h1 { font-size: 2.4rem; letter-spacing: 3px; }
-    .lore-text { font-size: 1.05rem; text-align: left; }
-    .stewie-notice { white-space: normal; width: 90%; }
+.svet-hero__cara {
+    width: 120px;
+    height: 3px;
+    margin: 18px auto 16px;
+    background: linear-gradient(90deg, transparent, var(--svet), transparent);
+    box-shadow: 0 0 10px var(--svet);
 }
-
-/* ==========================================
-   STRÁNKA LARPU: souhrn, záložky, přihláška
-   Barvu světa bere z proměnné --svet (nastavená v <style> každé stránky).
-   ========================================== */
-
-.larp-deska { display: block; }
-
-/* Krátký popis pod nadpisem světa */
 .larp-podtitul {
-    margin-top: -6px;
-    font-size: 1.25rem;
-    letter-spacing: 1px;
-    opacity: 0.85;
+    font: 500 1.2rem 'Rajdhani', sans-serif;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #bbb;
 }
 
-/* --- Souhrn (termín, místo, obtížnost…) --- */
+/* --- HLAVNÍ OBSAH --- */
+.larp-deska {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 28px auto 40px;
+    padding: 0 20px;
+}
+
+/* Souhrn (termín, místo, obtížnost…) */
 .larp-fakta {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 14px;
-    margin-bottom: 36px;
+    margin-bottom: 28px;
 }
+.crystal-card {
+    padding: 18px 20px;
+    background: rgba(15, 15, 20, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+}
+.crystal-card h3 {
+    font: 700 0.85rem 'Rajdhani', 'Arial', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 4px;
+}
+.crystal-card p { color: #ccc; line-height: 1.6; }
+.larp-fakta .crystal-card p { font-weight: bold; font-size: 1.05rem; color: #fff; }
 
-.larp-fakta .crystal-card { padding: 16px 18px; }
-.larp-fakta .crystal-card::before { display: none; }
-.larp-fakta .crystal-card h3 { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.8; }
-.larp-fakta .crystal-card p { font-size: 1.05rem; font-weight: bold; color: #fff; }
-
-/* --- Záložky --- */
+/* Záložky */
 .larp-zalozky {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    margin-bottom: 36px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    margin-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-
 .larp-zalozky button {
-    padding: 14px 22px;
+    padding: 14px 18px;
     border: none;
     border-bottom: 3px solid transparent;
     background: none;
-    color: rgba(255, 255, 255, 0.55);
-    font: inherit;
-    font-size: 1.1rem;
-    letter-spacing: 2px;
+    color: #888;
+    font: 0.85rem 'Arial Black', 'Arial', sans-serif;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
     cursor: pointer;
     transition: color 0.2s, border-color 0.2s;
 }
-
 .larp-zalozky button:hover { color: #fff; }
-
-.larp-zalozky button[aria-selected="true"] {
-    color: #fff;
-    border-bottom-color: var(--svet);
-    text-shadow: 0 0 12px var(--svet);
-}
-
+.larp-zalozky button[aria-selected="true"] { color: #fff; border-bottom-color: var(--svet); }
 .larp-panel[hidden] { display: none; }
 
-/* --- Co s sebou: odškrtávací seznam --- */
-.larp-vybava { list-style: none; display: grid; gap: 10px; }
+/* Panel s textem – karta jako na stránce O projektu */
+.lore-section {
+    padding: 40px;
+    background: rgba(15, 15, 20, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+}
+.lore-section h2 {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 22px;
+}
+.lore-text { font-size: 1.05rem; line-height: 1.75; color: #bbb; }
+.lore-text p { margin-bottom: 16px; }
+.lore-text strong { color: #eee; }
 
+/* Co s sebou: odškrtávací seznam */
+.larp-vybava { list-style: none; display: grid; gap: 10px; }
 .larp-vybava label {
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 12px 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
     cursor: pointer;
-    transition: border-color 0.2s, opacity 0.2s;
 }
-
 .larp-vybava label:hover { border-color: var(--svet); }
 .larp-vybava input { width: 20px; height: 20px; accent-color: var(--svet); flex-shrink: 0; }
 .larp-vybava input:checked + span { text-decoration: line-through; opacity: 0.5; }
 .larp-vybava__tip { font-size: 0.9rem; opacity: 0.7; margin-top: 14px; }
 
-/* --- Obtížnost: měřidlo 1–5 --- */
+/* Obtížnost 1–5 */
 .larp-obtiznost { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
 .larp-obtiznost__body { display: flex; gap: 8px; }
+.larp-obtiznost__bod { width: 34px; height: 10px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
+.larp-obtiznost__bod.plny { background: var(--svet); }
+.larp-obtiznost__text { font: 1.1rem 'Arial Black', 'Arial', sans-serif; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
 
-.larp-obtiznost__bod {
-    width: 34px;
-    height: 12px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.12);
+/* Tlačítka: přihláška a zpět */
+.larp-prihlaska, .portal-btn-container { position: relative; z-index: 1; text-align: center; padding: 0 20px 24px; }
+.portal-btn-container { padding-bottom: 70px; }
+.btn-portal {
+    display: inline-block;
+    padding: 14px 34px;
+    border: 1px solid var(--svet);
+    border-radius: 8px;
+    background: var(--svet);
+    color: #050505;
+    font: 1rem 'Arial Black', 'Arial', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: box-shadow 0.2s, opacity 0.2s;
 }
+.btn-portal:hover { box-shadow: 0 0 18px color-mix(in srgb, var(--svet) 60%, transparent); }
+.larp-prihlaska .btn-portal:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.larp-prihlaska__info { margin-top: 12px; font: 600 0.95rem 'Rajdhani', sans-serif; letter-spacing: 2px; text-transform: uppercase; color: #888; }
+.btn-portal--male { background: transparent; color: #ccc; border-color: rgba(255, 255, 255, 0.2); font-size: 0.85rem; padding: 10px 24px; }
+.btn-portal--male:hover { color: #fff; border-color: var(--svet); box-shadow: none; }
 
-.larp-obtiznost__bod.plny { background: var(--svet); box-shadow: 0 0 10px var(--svet); }
-.larp-obtiznost__text { font-size: 1.3rem; font-weight: bold; color: #fff; }
-
-/* --- Přihláška --- */
-.larp-prihlaska {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    padding: 10px 20px 40px;
-}
-
-.larp-prihlaska .btn-portal:disabled { opacity: 0.55; cursor: not-allowed; }
-.larp-prihlaska__info { margin-top: 14px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.75; }
-
-.btn-portal--male { font-size: 1rem; padding: 10px 28px; opacity: 0.8; }
-
-@media (max-width: 560px) {
+@media (max-width: 760px) {
+    .svet-hero { width: calc(100% - 24px); margin-top: 16px; }
+    .larp-deska { padding: 0 12px; }
+    .lore-section { padding: 26px 18px; }
+    .lore-section h2 { font-size: 1.4rem; }
     .larp-zalozky { flex-wrap: nowrap; overflow-x: auto; }
-    .larp-zalozky button { padding: 12px 14px; font-size: 0.9rem; letter-spacing: 1px; white-space: nowrap; }
-    .larp-fakta { grid-template-columns: 1fr 1fr; }
+    .larp-zalozky button { white-space: nowrap; padding: 12px 14px; }
 }
 
 /* ==========================================
    SVĚT S HRÁČSKÝM PROFILEM (zatím Loupežnický les)
    Nadpisy kapitol, frakce, legendy, kontakty, odpočet.
    ========================================== */
-.larp-uvod { text-align: center; opacity: 0.8; margin: -12px 0 28px; font-family: Arial, sans-serif; }
+.larp-uvod { color: #999; margin: -8px 0 24px; }
 
 .lore-text h3 {
-    margin: 42px 0 16px;
-    font-size: 1.7rem;
-    color: var(--svet);
+    margin: 38px 0 14px;
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fff;
     text-align: left;
     scroll-margin-top: 90px;
 }
@@ -318,9 +253,10 @@ h1 {
 
 /* Odpočet do začátku */
 .larp-odpocet {
-    margin: -18px 0 32px;
+    margin: -10px 0 24px;
     text-align: center;
-    font: 1.1rem Arial, sans-serif;
+    font: 600 1.1rem 'Rajdhani', Arial, sans-serif;
+    text-transform: uppercase;
     letter-spacing: 1px;
 }
 .larp-odpocet strong { color: var(--svet); font-size: 1.4rem; }
@@ -333,8 +269,9 @@ h1 {
 .les-frakce__karta {
     display: grid;
     grid-template-columns: 220px 1fr;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
     overflow: hidden;
 }
 .les-frakce__obrazek { width: 100%; height: 100%; min-height: 220px; object-fit: cover; display: block; }
@@ -343,7 +280,7 @@ h1 {
     font-size: 5rem; color: var(--svet); background: rgba(255, 255, 255, 0.04);
 }
 .les-frakce__telo { padding: 22px 26px; font-family: Arial, sans-serif; line-height: 1.6; }
-.les-frakce__telo h3 { font-family: inherit; font-size: 1.6rem; color: var(--svet); margin-bottom: 6px; font-family: 'Arial Black', Arial, sans-serif; }
+.les-frakce__telo h3 { font-size: 1.3rem; color: #fff; margin-bottom: 6px; font-family: 'Arial Black', Arial, sans-serif; text-transform: uppercase; letter-spacing: 1px; }
 .les-frakce__telo > p { margin-bottom: 10px; }
 .les-frakce__citat { font-style: italic; opacity: 0.8; }
 .les-frakce__stav { font-size: 0.9rem; opacity: 0.85; }
