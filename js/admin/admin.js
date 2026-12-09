@@ -12,7 +12,8 @@ import { spustZbozi } from "./zbozi.js";
 import { spustZakazniky } from "./zakaznici.js";
 import { spustLarpy } from "./larpy.js";
 import { spustStatistiky } from "./statistiky.js";
-import { spustUcastniky } from "./ucastnici.js";
+import { spustUcastniky, spocitejNeprecteneZpravy } from "./ucastnici.js";
+import { spustLegendy } from "./legendy.js";
 import { spustNastaveni } from "./nastaveni.js";
 import { spustAdminy } from "./admini.js";
 import { nactiObjednavky } from "./data.js";
@@ -43,6 +44,7 @@ if (!jeAdmin) {
         statistiky: "Statistiky",
         larpy: "LARPy – obsah stránek",
         ucastnici: "LARPy – přihlášení účastníci",
+        legendy: "LARPy – legendy hráčů",
         nastaveni: "Nastavení",
         admini: "Admini"
     };
@@ -57,6 +59,7 @@ if (!jeAdmin) {
         statistiky: () => spustStatistiky(),
         larpy: () => spustLarpy(),
         ucastnici: () => spustUcastniky(),
+        legendy: () => spustLegendy(),
         nastaveni: () => spustNastaveni(),
         admini: () => spustAdminy(user)
     };
@@ -76,6 +79,7 @@ if (!jeAdmin) {
 
     document.querySelectorAll("[data-zalozka]").forEach(t => t.addEventListener("click", () => otevri(t.dataset.zalozka)));
     otevri(spoustece[location.hash.slice(1)] ? location.hash.slice(1) : "prehled");
+    spocitejNeprecteneZpravy();
 
     // Hledání v horní liště → objednávky
     document.querySelector("[data-hledat]").addEventListener("submit", e => {

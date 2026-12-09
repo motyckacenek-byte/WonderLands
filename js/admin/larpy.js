@@ -7,6 +7,12 @@ import { db, collection, getDocs, doc, setDoc, serverTimestamp } from "../fireba
 import { escapeHtml, oznameni, prelozChybu } from "../utils.js";
 import { SVETY, STAVY_LARPU, OBTIZNOSTI } from "../larpy-data.js";
 
+// Svět s vlastními frakcemi (soubor js/svety/<id>.js) – kvůli zamykání frakcí
+async function frakceSveta(id) {
+    if (!SVETY.find(s => s.id === id)?.frakce) return null;
+    try { return (await import(`../svety/${id}.js`)).FRAKCE; } catch { return null; }
+}
+
 const seznam = document.querySelector("[data-seznam-larpu]");
 const modal = document.querySelector("[data-modal-larp]");
 const form = modal.querySelector("[data-form-larp]");
@@ -52,7 +58,7 @@ function vykresli() {
         </div>`;
 }
 
-function otevri(id) {
+async function otevri(id) {
     upravovany = SVETY.find(s => s.id === id);
     const l = data[id] || {};
     form.reset();
@@ -71,6 +77,18 @@ function otevri(id) {
     form.vybava.value = (l.vybava || []).join("\n");
     form.obtiznost.value = String(l.obtiznost || 3);
     form.obtiznostPopis.value = l.obtiznostPopis || "";
+    form.zacatek.value = l.zacatek || "";
+    form.poplatek.value = l.poplatek ?? "";
+    form.slevaNazev.value = l.slevaNazev || "";
+    form.poplatekSleva.value = l.poplatekSleva ?? "";
+
+    // Zámky frakcí jen u světů, které frakce mají
+    const frakce = await frakceSveta(id);
+    const zamky = l.zamky || {};
+    form.querySelector("[data-zamky]").hidden = !frakce;
+    form.querySelector("[data-pevny-obsah]").hidden = !frakce;
+    form.querySelector("[data-zamky-seznam]").innerHTML = frakce ? [...frakce, { id: "vlastni", nazev: "Vlastní postavy" }].map(f => `
+        <label class="zaskrtavatko"><input type="checkbox" data-zamek="${f.id}" ${zamky[f.id] ? "checked" : ""}> ${escapeHtml(f.nazev)}</label>`).join("") : "";
     modal.hidden = false;
     form.nazev.focus();
 }
@@ -90,6 +108,11 @@ async function uloz(e) {
         vybava: form.vybava.value.split("\n").map(r => r.trim()).filter(Boolean),
         obtiznost: Number(form.obtiznost.value),
         obtiznostPopis: form.obtiznostPopis.value.trim(),
+        zacatek: form.zacatek.value,
+        poplatek: form.poplatek.value ? Number(form.poplatek.value) : null,
+        slevaNazev: form.slevaNazev.value.trim(),
+        poplatekSleva: form.poplatekSleva.value ? Number(form.poplatekSleva.value) : null,
+        zamky: Object.fromEntries([...form.querySelectorAll("[data-zamek]")].map(z => [z.dataset.zamek, z.checked])),
         upraveno: serverTimestamp()
     };
     try {

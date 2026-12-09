@@ -273,3 +273,99 @@ h1 {
     .larp-zalozky button { padding: 12px 14px; font-size: 0.9rem; letter-spacing: 1px; white-space: nowrap; }
     .larp-fakta { grid-template-columns: 1fr 1fr; }
 }
+
+/* ==========================================
+   SVĚT S HRÁČSKÝM PROFILEM (zatím Loupežnický les)
+   Nadpisy kapitol, frakce, legendy, kontakty, odpočet.
+   ========================================== */
+.larp-uvod { text-align: center; opacity: 0.8; margin: -12px 0 28px; font-family: Arial, sans-serif; }
+
+.lore-text h3 {
+    margin: 42px 0 16px;
+    font-size: 1.7rem;
+    color: var(--svet);
+    text-align: left;
+    scroll-margin-top: 90px;
+}
+.lore-text h3:first-child { margin-top: 0; }
+.lore-text h4 { margin: 26px 0 10px; font-size: 1.25rem; color: #fff; }
+.lore-text ul { margin: 0 0 22px 22px; }
+.lore-text li { margin-bottom: 6px; }
+.lore-text a { color: var(--svet); }
+.lore-text .les-poznamka {
+    margin: -14px 0 24px;
+    padding: 10px 16px;
+    border-left: 3px solid var(--svet);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 1rem;
+    font-style: italic;
+    opacity: 0.85;
+}
+.larp-predhra { margin-top: 20px; }
+
+/* Rozcestník kapitol */
+.larp-kapitoly { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 34px; }
+.larp-kapitoly button {
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.3);
+    color: #ddd;
+    font: 0.85rem Arial, sans-serif;
+    cursor: pointer;
+}
+.larp-kapitoly button:hover { border-color: var(--svet); color: #fff; }
+
+/* Odpočet do začátku */
+.larp-odpocet {
+    margin: -18px 0 32px;
+    text-align: center;
+    font: 1.1rem Arial, sans-serif;
+    letter-spacing: 1px;
+}
+.larp-odpocet strong { color: var(--svet); font-size: 1.4rem; }
+
+/* Tlačítko na profil, když přihlašování ještě neběží */
+.larp-prihlaska a[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+/* Frakce */
+.les-frakce { display: grid; gap: 22px; }
+.les-frakce__karta {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+.les-frakce__obrazek { width: 100%; height: 100%; min-height: 220px; object-fit: cover; display: block; }
+.les-frakce__otaznik {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem; color: var(--svet); background: rgba(255, 255, 255, 0.04);
+}
+.les-frakce__telo { padding: 22px 26px; font-family: Arial, sans-serif; line-height: 1.6; }
+.les-frakce__telo h3 { font-family: inherit; font-size: 1.6rem; color: var(--svet); margin-bottom: 6px; font-family: 'Arial Black', Arial, sans-serif; }
+.les-frakce__telo > p { margin-bottom: 10px; }
+.les-frakce__citat { font-style: italic; opacity: 0.8; }
+.les-frakce__stav { font-size: 0.9rem; opacity: 0.85; }
+.les-frakce__postavy summary { cursor: pointer; color: var(--svet); font-weight: bold; margin-top: 6px; }
+.les-frakce__postavy ul { list-style: none; margin-top: 12px; display: grid; gap: 10px; }
+.les-frakce__postavy li { display: flex; flex-direction: column; padding-left: 12px; border-left: 2px solid rgba(255, 255, 255, 0.15); }
+.les-frakce__postavy li span:last-child { font-size: 0.9rem; opacity: 0.8; }
+.les-frakce__postavy li.obsazena { opacity: 0.5; }
+.les-stitek {
+    display: inline-block; padding: 1px 8px; border-radius: 3px;
+    font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Legendy a kontakty */
+.les-legendy, .les-kontakty { display: grid; gap: 16px; }
+.les-kontakty { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.les-legenda p { line-height: 1.7; }
+.les-legenda__autor { margin-top: 10px; font-style: italic; opacity: 0.7; }
+.les-kontakty a { color: var(--svet); }
+
+@media (max-width: 700px) {
+    .les-frakce__karta { grid-template-columns: 1fr; }
+    .les-frakce__obrazek { min-height: 0; height: 200px; }
+}

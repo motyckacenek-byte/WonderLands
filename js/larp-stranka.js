@@ -57,6 +57,37 @@ function vyplnObsah(l) {
 
     const stav = STAVY_LARPU[l.stav];
     if (stav) document.querySelector("[data-larp-stav]").textContent = l.stav === "pripravujeme" ? "Přihlašování spustíme brzy" : stav;
+    nastavPrihlasku(l.stav);
+    spustOdpocet(l.zacatek);
+}
+
+// Tlačítko na hráčský profil (jen světy, které ho mají – tam je to odkaz <a>)
+function nastavPrihlasku(stav) {
+    const tlacitko = document.querySelector("a[data-larp-prihlasit]");
+    if (!tlacitko) return;
+    const otevreno = stav === "otevreno" || stav === "plno";
+    tlacitko.setAttribute("aria-disabled", otevreno ? "false" : "true");
+    if (stav === "plno") tlacitko.textContent = "Můj hráčský profil";
+}
+document.querySelector("a[data-larp-prihlasit]")?.addEventListener("click", e => {
+    if (e.currentTarget.getAttribute("aria-disabled") === "true") e.preventDefault();
+});
+
+// Odpočet do začátku akce (datum "zacatek" nastavuje admin v sekci LARPy)
+function spustOdpocet(zacatek) {
+    const misto = document.querySelector("[data-larp-odpocet]");
+    if (!misto || !zacatek) return;
+    const cil = new Date(`${zacatek}T00:00:00`).getTime();
+    const prepocitej = () => {
+        const zbyva = cil - Date.now();
+        if (zbyva <= 0) { misto.hidden = true; return; }
+        const dny = Math.floor(zbyva / 86400000);
+        const hodiny = Math.floor(zbyva / 3600000) % 24;
+        misto.innerHTML = `Do začátku zbývá <strong>${dny}</strong> ${dny === 1 ? "den" : dny < 5 && dny > 1 ? "dny" : "dní"} a <strong>${hodiny}</strong> h`;
+        misto.hidden = false;
+    };
+    prepocitej();
+    setInterval(prepocitej, 60000);
 }
 
 let larp = {};
