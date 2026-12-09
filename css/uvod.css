@@ -104,10 +104,13 @@ body {
 }
 
 .u-hero__pas-stopa img {
-    /* Celý obrázek bez ořezu – výška podle pásu, šířka podle obrázku */
+    /* Všechny obrázky stejně široké – širší se po stranách lehce ořízne */
     display: block;
     height: 100%;
     width: auto;
+    aspect-ratio: 1051 / 2000;
+    object-fit: cover;
+    object-position: center top;
     filter: brightness(0.35) saturate(0.8);
     user-select: none;
 }

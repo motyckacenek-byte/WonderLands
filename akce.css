@@ -28,23 +28,32 @@ body::before {
         radial-gradient(circle at 90% 100%, rgba(168, 85, 247, 0.07), transparent 45%);
 }
 
-/* --- HLAVIČKA S OBRÁZKEM SVĚTA --- */
+/* --- HLAVIČKA S OBRÁZKEM SVĚTA ---
+   Obrázek jde přes celou šířku a do stran i dolů se ztrácí do tmy (jako na úvodu).
+   --svet-pozice (v <style> stránky) posune obrázek tak, aby byl vidět obličej. */
 .svet-hero {
     position: relative;
     z-index: 1;
-    width: calc(100% - 40px);
-    max-width: 1160px;
-    height: clamp(260px, 30vw, 420px);
-    margin: 32px auto 0;
-    border-radius: 14px;
-    overflow: hidden;
+    isolation: isolate;
+    height: clamp(320px, 38vw, 540px);
+    padding-bottom: clamp(30px, 4vw, 56px);
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
     text-align: center;
-    background: linear-gradient(rgba(5, 5, 5, 0.55), rgba(5, 5, 5, 0.85)), var(--svet-obraz) center / cover;
-    border: 1px solid rgba(255, 255, 255, 0.06);
 }
+.svet-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgba(5, 5, 5, 0.35), rgba(5, 5, 5, 0.6)), var(--svet-obraz) var(--svet-pozice, center 20%) / cover;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+.svet-hero h1 { text-shadow: 0 4px 30px rgba(0, 0, 0, 0.9); }
 .svet-hero__obsah { padding: 0 20px; }
 .svet-hero__nadtitul {
     font: 700 1rem 'Rajdhani', sans-serif;
@@ -80,7 +89,7 @@ body::before {
     position: relative;
     z-index: 1;
     max-width: 1200px;
-    margin: 28px auto 40px;
+    margin: 0 auto 40px;
     padding: 0 20px;
 }
 
@@ -198,7 +207,7 @@ body::before {
 .btn-portal--male:hover { color: #fff; border-color: var(--svet); box-shadow: none; }
 
 @media (max-width: 760px) {
-    .svet-hero { width: calc(100% - 24px); margin-top: 16px; }
+    .svet-hero { height: 320px; }
     .larp-deska { padding: 0 12px; }
     .lore-section { padding: 26px 18px; }
     .lore-section h2 { font-size: 1.4rem; }
