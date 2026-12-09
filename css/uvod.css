@@ -59,7 +59,7 @@ body {
 .u-sekce {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 80px 24px;
+    padding: 110px 24px;
 }
 
 /* --- ÚVOD: název a za ním decentně běžící pás obrázků --- */
@@ -70,6 +70,7 @@ body {
     align-items: center;
     justify-content: center;
     height: clamp(340px, 40vw, 600px);
+    margin-top: 32px;          /* mezera pod horním menu */
     padding: 20px;
     text-align: center;
     overflow: hidden;
@@ -132,10 +133,10 @@ body {
 .u-okna {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 40px 24px 0;
+    padding: 90px 24px 40px;   /* mezera mezi obrázky a okénky */
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    gap: 36px;
 }
 
 .u-okno {
@@ -228,7 +229,7 @@ body {
     grid-template-columns: 1fr 1.3fr;
     gap: 50px;
     align-items: start;
-    margin-bottom: 60px;
+    margin-bottom: 80px;
 }
 
 .u-uvod__text p { font-size: 1.1rem; color: #bbb; margin-bottom: 16px; }
@@ -236,7 +237,7 @@ body {
 .u-pilire {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    gap: 28px;
 }
 
 .u-pilir {
@@ -273,12 +274,13 @@ body {
 @media (max-width: 900px) {
     .u-uvod { grid-template-columns: 1fr; gap: 20px; }
     .u-pilire { grid-template-columns: 1fr 1fr; }
-    .u-sekce { padding: 70px 18px; }
+    .u-sekce { padding: 80px 18px; }
 }
 
 @media (max-width: 700px) {
     .u-hero__pas-stopa { gap: 14px; }
-    .u-hero { height: 300px; }
+    .u-hero { height: 300px; margin-top: 16px; }
+    .u-okna { padding: 60px 18px 20px; gap: 24px; }
     @keyframes u-pas-jede { to { transform: translateX(calc(-50% - 7px)); } }
     .u-okna { grid-template-columns: 1fr; }
     .u-okno { min-height: 0; padding: 24px; }
