@@ -76,30 +76,48 @@ body {
     isolation: isolate;
 }
 
-/* Mozaika ze všech světů za nadpisem – šest pruhů vedle sebe, ztmavených */
-.u-hero__mozaika {
+/* Běžící pás obrázků ze světů za nadpisem (jako dřív portály, ale nedá se na ně kliknout) */
+.u-hero__pas {
     position: absolute;
     inset: 0;
     z-index: -1;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 3px;
-    background: #050505;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    pointer-events: none;
 }
 
-.u-hero__mozaika span {
+.u-hero__pas-stopa {
+    display: flex;
+    gap: 40px;
+    width: max-content;
+    height: 82%;
+    padding-left: 40px;
+    animation: u-pas-jede 80s linear infinite;
+}
+
+.u-hero__pas-stopa span {
+    flex: 0 0 300px;
+    height: 100%;
+    transform: skewX(-12deg);
+    border: 2px solid rgba(255, 255, 255, 0.08);
     background: #111 center 20% / cover no-repeat;
-    filter: brightness(0.38) saturate(0.85);
+    filter: brightness(0.45) saturate(0.9);
 }
 
-/* Ztmavení ke spodnímu okraji a do stran, aby text dobře četl */
-.u-hero__mozaika::after {
+/* Posun o polovinu = o jednu sadu obrázků, pak to plynule začne znovu */
+@keyframes u-pas-jede {
+    to { transform: translateX(-50%); }
+}
+
+/* Ztmavení, aby nadpis a tlačítka dobře četly */
+.u-hero__pas::after {
     content: '';
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse at center, rgba(5, 5, 5, 0.55) 0%, rgba(5, 5, 5, 0.15) 60%, rgba(5, 5, 5, 0.6) 100%),
-        linear-gradient(to bottom, rgba(5, 5, 5, 0.2) 50%, #050505 100%);
+        radial-gradient(ellipse at center, rgba(5, 5, 5, 0.75) 0%, rgba(5, 5, 5, 0.25) 65%, rgba(5, 5, 5, 0.5) 100%),
+        linear-gradient(to bottom, #050505 0%, transparent 15%, transparent 75%, #050505 100%);
 }
 
 .u-hero__nadpis {
@@ -109,7 +127,7 @@ body {
     padding-left: clamp(6px, 1.5vw, 20px);
     color: #fff;
     line-height: 1;
-    margin: 6px 0 24px;
+    margin: 6px 0 36px;
 }
 
 .u-hero__text {
@@ -176,7 +194,8 @@ body {
 }
 
 @media (max-width: 700px) {
-    .u-hero__mozaika { grid-template-columns: repeat(3, 1fr); }
+    .u-hero__pas-stopa { gap: 20px; }
+    .u-hero__pas-stopa span { flex-basis: 180px; }
 }
 
 @media (max-width: 520px) {
@@ -185,4 +204,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .u-hero__pas-stopa { animation: none; }
 }
