@@ -8,76 +8,14 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
 
     <!-- Společný vzhled všech světů + menu a patička -->
     <link rel="stylesheet" href="akce.css">
     <link rel="stylesheet" href="layout.css">
 
-    <!-- Barvy a efekty jen pro tento svět -->
-    <style>
-        :root { --svet: #e6c280; }
-
-        body {
-            background-color: #020502;
-            background-image: radial-gradient(circle at center, rgba(10, 30, 10, 0.7) 0%, rgba(2, 5, 2, 0.95) 100%), url('img/zlodej.webp');
-            font-family: 'MedievalSharp', cursive;
-        }
-
-        ::-webkit-scrollbar { width: 10px; }
-        ::-webkit-scrollbar-track { background: #020502; }
-        ::-webkit-scrollbar-thumb { background: #3b5323; border: 1px solid #8b5a2b; }
-        ::-webkit-scrollbar-thumb:hover { background: #556b2f; }
-
-        /* Padající listí */
-        .floating-rune { color: #556b2f; text-shadow: 0 0 5px #000; animation: float-leaf infinite ease-in-out; }
-        .floating-rune:nth-child(1) { left: 15%; font-size: 2rem; animation-duration: 15s; animation-delay: 0s; }
-        .floating-rune:nth-child(2) { left: 85%; font-size: 1.5rem; animation-duration: 12s; animation-delay: -3s; }
-        .floating-rune:nth-child(3) { left: 50%; font-size: 1rem; animation-duration: 20s; animation-delay: -5s; }
-        .floating-rune:nth-child(4) { left: 25%; font-size: 2.5rem; animation-duration: 18s; animation-delay: -8s; color: #8b5a2b; }
-        .floating-rune:nth-child(5) { left: 70%; font-size: 1.2rem; animation-duration: 14s; animation-delay: -2s; }
-        @keyframes float-leaf {
-            0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
-            20% { opacity: 0.8; }
-            80% { opacity: 0.6; }
-            100% { transform: translateY(110vh) translateX(-50px) rotate(180deg); opacity: 0; }
-        }
-
-        .stewie-notice { color: #8b5a2b; text-shadow: 0 0 10px #000; }
-
-        h1 { font-size: 5rem; color: #e6c280; text-shadow: 3px 3px 6px rgba(0,0,0,0.9), 0 0 20px #556b2f; letter-spacing: 5px; }
-
-        .grimoire-container {
-            background: rgba(15, 20, 10, 0.9); border: 2px solid #556b2f;
-            box-shadow: inset 0 0 60px rgba(0,0,0,0.9), 0 0 30px rgba(40, 60, 20, 0.8);
-        }
-        /* "Kožené" prošívané okraje */
-        .grimoire-container::after {
-            content: ''; position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px;
-            border: 1px dashed #8b5a2b; pointer-events: none; opacity: 0.5;
-        }
-
-        .lore-section h2 { color: #e6c280; font-size: 2.8rem; text-shadow: 2px 2px 5px #000; }
-        .lore-section h2::after { content: '--- DENÍK ZBĚHA ---'; font-size: 1.2rem; color: #8b5a2b; letter-spacing: 5px; }
-        .lore-text { font-size: 1.3rem; line-height: 1.8; color: #d4cfc5; font-family: 'Arial', sans-serif; }
-        .lore-text p:first-of-type::first-letter { font-family: 'MedievalSharp', cursive; color: #8b5a2b; text-shadow: 2px 2px 5px #000; }
-
-        .crystal-card { background: linear-gradient(135deg, #1a2010 0%, #0a1005 100%); border: 1px solid #3b5323; }
-        .crystal-card:hover { border-color: #8b5a2b; box-shadow: inset 0 0 20px rgba(139, 90, 43, 0.3); transform: scale(1.02); }
-        .crystal-card::before { content: '🏹'; font-size: 1.8rem; }
-        .crystal-card h3 { color: #e6c280; font-size: 1.4rem; }
-        .crystal-card p { color: #aaa; font-family: 'Arial', sans-serif; }
-
-        .btn-portal { background: #1a2010; color: #e6c280; border: 2px solid #556b2f; box-shadow: 2px 2px 10px #000; }
-        .btn-portal:hover { background: #2a3515; border-color: #8b5a2b; box-shadow: 0 0 20px #3b5323; }
-
-        @media (max-width: 960px) {
-            h1 { font-size: 3.2rem; }
-        }
-        @media (max-width: 560px) {
-            h1 { font-size: 2.2rem; }
-        }
-    </style>
+    <!-- Barva a obrázek tohoto světa (zbytek vzhledu je v akce.css) -->
+    <style>:root { --svet: #e6c280; --svet-obraz: url('img/zlodej.webp'); }</style>
 
     <script src="layout.js" defer></script>
     <script src="js/larp-zalozky.js" defer></script>
@@ -86,19 +24,16 @@
 </head>
 <body data-svet="zlodej">
 
-    <div class="magic-runes">
-        <div class="floating-rune">🍂</div><div class="floating-rune">🍃</div>
-        <div class="floating-rune">🍂</div><div class="floating-rune">🍃</div>
-        <div class="floating-rune">🍂</div>
-    </div>
-
-    <header>
-        <div class="stewie-notice">~ Les má oči, Stevie ~</div>
-        <h1>Loupežnický les</h1>
-        <p class="larp-podtitul" data-larp-podtitul hidden></p>
+    <header class="svet-hero">
+        <div class="svet-hero__obsah">
+            <p class="svet-hero__nadtitul">Svět VONDRLANDS</p>
+            <h1>Loupežnický les</h1>
+            <div class="svet-hero__cara"></div>
+            <p class="larp-podtitul" data-larp-podtitul hidden></p>
+        </div>
     </header>
 
-    <main class="grimoire-container larp-deska">
+    <main class="larp-deska">
 
         <!-- SOUHRN: termín, místo, obtížnost… (doplní js/larp-stranka.js z administrace) -->
         <div class="larp-fakta" data-larp-fakta></div>
