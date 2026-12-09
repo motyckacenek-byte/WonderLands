@@ -7,6 +7,7 @@
 const MENU = [
     { text: 'Světy', odkaz: 'index.html#svety' },
     { text: 'O projektu', odkaz: 'info.html' },
+    { text: 'Hry', odkaz: 'studio.html' },
     { text: 'Obchod', odkaz: 'obchod.html' },
     { text: 'Administrace', odkaz: 'admin.html', jenAdmin: true } // vidí jen admini
 ];
@@ -59,7 +60,8 @@ function vytvorPaticku() {
         <div class="site-footer__logo">VONDRLANDS</div>
         <ul class="site-footer__odkazy">${odkazy}</ul>
         <!-- Sem můžeš doplnit kontakt (e-mail, Instagram, Facebook...) -->
-        <p>© ${new Date().getFullYear()} VondrLands · LARP světy a ručně dělané rekvizity</p>
+        <p>© ${new Date().getFullYear()} VondrLands · LARP světy, hry a ručně dělané rekvizity</p>
+        <p>Autor projektu: Václav „Stevie“ Vondra · <a href="studio.html">VONDRLANDS Studio</a></p>
         <p><a href="obchodni-podminky.html">Obchodní podmínky</a> · <a href="ochrana-udaju.html">Ochrana osobních údajů</a></p>
     `;
 

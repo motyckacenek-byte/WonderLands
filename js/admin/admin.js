@@ -11,6 +11,8 @@ import { spustObjednavky, hledatObjednavky } from "./objednavky.js";
 import { spustZbozi } from "./zbozi.js";
 import { spustZakazniky } from "./zakaznici.js";
 import { spustLarpy } from "./larpy.js";
+import { spustStatistiky } from "./statistiky.js";
+import { spustUcastniky } from "./ucastnici.js";
 import { spustNastaveni } from "./nastaveni.js";
 import { spustAdminy } from "./admini.js";
 import { nactiObjednavky } from "./data.js";
@@ -38,7 +40,9 @@ if (!jeAdmin) {
         objednavky: "Objednávky",
         zbozi: "Zboží",
         zakaznici: "Zákazníci",
-        larpy: "LARPy",
+        statistiky: "Statistiky",
+        larpy: "LARPy – obsah stránek",
+        ucastnici: "LARPy – přihlášení účastníci",
         nastaveni: "Nastavení",
         admini: "Admini"
     };
@@ -50,7 +54,9 @@ if (!jeAdmin) {
         objednavky: () => spustObjednavky(),
         zbozi: () => spustZbozi(),
         zakaznici: () => spustZakazniky(dotaz => { otevri("objednavky"); hledatObjednavky(dotaz); }),
+        statistiky: () => spustStatistiky(),
         larpy: () => spustLarpy(),
+        ucastnici: () => spustUcastniky(),
         nastaveni: () => spustNastaveni(),
         admini: () => spustAdminy(user)
     };

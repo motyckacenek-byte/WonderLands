@@ -35,7 +35,9 @@
         <button data-zalozka="objednavky"><span class="admin-menu__ikona">▤</span>Objednávky<b class="admin-menu__pocet" data-pocet-novych hidden></b></button>
         <button data-zalozka="zbozi"><span class="admin-menu__ikona">◈</span>Zboží</button>
         <button data-zalozka="zakaznici"><span class="admin-menu__ikona">☺</span>Zákazníci</button>
+        <button data-zalozka="statistiky"><span class="admin-menu__ikona">▥</span>Statistiky</button>
         <button data-zalozka="larpy"><span class="admin-menu__ikona">⚔</span>LARPy</button>
+        <button data-zalozka="ucastnici" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Přihlášení účastníci</button>
         <div class="admin-menu__oddelovac"></div>
         <button data-zalozka="nastaveni"><span class="admin-menu__ikona">⚙</span>Nastavení</button>
         <button data-zalozka="admini"><span class="admin-menu__ikona">♛</span>Admini</button>
@@ -102,10 +104,65 @@
                 <div class="karta" data-seznam-zakazniku><p class="nacitani">Načítám…</p></div>
             </section>
 
+            <!-- ============ STATISTIKY ============ -->
+            <section class="panel-zalozky" data-panel="statistiky" hidden>
+                <div class="lista">
+                    <div class="pole">
+                        <label for="stat-obdobi">Období:&nbsp;</label>
+                        <select id="stat-obdobi" data-stat-obdobi>
+                            <option value="12">Posledních 12 měsíců</option>
+                            <option value="6">Posledních 6 měsíců</option>
+                            <option value="3">Poslední 3 měsíce</option>
+                            <option value="vse">Od začátku</option>
+                        </select>
+                    </div>
+                    <span class="pole__napoveda">Zrušené objednávky se nepočítají.</span>
+                </div>
+                <div class="dlazdice" data-stat-dlazdice></div>
+                <div class="karta">
+                    <h2 class="karta__nadpis">Prodeje po měsících</h2>
+                    <div data-stat-mesice><p class="nacitani">Načítám…</p></div>
+                </div>
+                <div class="stat-dva">
+                    <div class="karta">
+                        <h2 class="karta__nadpis">Nejprodávanější zboží</h2>
+                        <div data-stat-zbozi></div>
+                    </div>
+                    <div class="karta">
+                        <h2 class="karta__nadpis">Kategorie, doprava a platba</h2>
+                        <div data-stat-rozdeleni></div>
+                    </div>
+                </div>
+            </section>
+
             <!-- ============ LARPY ============ -->
             <section class="panel-zalozky" data-panel="larpy" hidden>
                 <p class="pole__napoveda" style="margin-bottom:20px">Tady upravíte, co se zobrazí na stránce každého světa: informace, pravidla, co s sebou, obtížnost, termín a místo.</p>
                 <div class="karta" data-seznam-larpu><p class="nacitani">Načítám…</p></div>
+            </section>
+
+            <!-- ============ PŘIHLÁŠENÍ ÚČASTNÍCI ============ -->
+            <section class="panel-zalozky" data-panel="ucastnici" hidden>
+                <div class="lista">
+                    <div class="pole">
+                        <label for="ucastnici-larp">LARP:&nbsp;</label>
+                        <select id="ucastnici-larp" data-ucastnici-larp></select>
+                    </div>
+                    <div class="pole">
+                        <label for="ucastnici-stav">Stav:&nbsp;</label>
+                        <select id="ucastnici-stav" data-ucastnici-stav>
+                            <option value="aktivni">Platné (bez zrušených)</option>
+                            <option value="vse">Všechny</option>
+                            <option value="nova">Nové</option>
+                            <option value="potvrzena">Potvrzené</option>
+                            <option value="zaplacena">Zaplacené</option>
+                            <option value="zrusena">Zrušené</option>
+                        </select>
+                    </div>
+                    <button class="tlacitko tlacitko--obrys tlacitko--male" data-ucastnici-csv>⇩ Stáhnout seznam (Excel)</button>
+                </div>
+                <div class="dlazdice" data-ucastnici-souhrn></div>
+                <div class="karta" data-seznam-ucastniku><p class="nacitani">Načítám…</p></div>
             </section>
 
             <!-- ============ NASTAVENÍ ============ -->
