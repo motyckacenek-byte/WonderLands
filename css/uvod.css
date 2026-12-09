@@ -72,10 +72,34 @@ body {
     justify-content: center;
     text-align: center;
     padding: 60px 20px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* Mozaika ze všech světů za nadpisem – šest pruhů vedle sebe, ztmavených */
+.u-hero__mozaika {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    background: #050505;
+}
+
+.u-hero__mozaika span {
+    background: #111 center 20% / cover no-repeat;
+    filter: brightness(0.38) saturate(0.85);
+}
+
+/* Ztmavení ke spodnímu okraji a do stran, aby text dobře četl */
+.u-hero__mozaika::after {
+    content: '';
+    position: absolute;
+    inset: 0;
     background:
-        linear-gradient(to bottom, rgba(5, 5, 5, 0.55), #050505 95%),
-        radial-gradient(ellipse at center, rgba(5, 5, 5, 0.2), rgba(5, 5, 5, 0.9) 75%),
-        url('../img/fantasyles.webp') center / cover no-repeat;
+        radial-gradient(ellipse at center, rgba(5, 5, 5, 0.55) 0%, rgba(5, 5, 5, 0.15) 60%, rgba(5, 5, 5, 0.6) 100%),
+        linear-gradient(to bottom, rgba(5, 5, 5, 0.2) 50%, #050505 100%);
 }
 
 .u-hero__nadpis {
@@ -133,103 +157,6 @@ body {
 .u-pilir p { color: #999; font-size: 0.95rem; flex: 1; }
 .u-pilir__odkaz { color: #0fa; font-weight: bold; font-size: 0.9rem; }
 
-/* --- SVĚTY --- */
-.u-svety { text-align: center; }
-
-.u-svety__zalozky {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: 36px 0 30px;
-}
-
-.u-svety__zalozky button {
-    padding: 10px 18px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 999px;
-    background: transparent;
-    color: #aaa;
-    font: bold 0.85rem 'Arial', sans-serif;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.u-svety__zalozky button:hover { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
-.u-svety__zalozky button[aria-selected="true"] { color: #fff; border-color: var(--barva-sveta); background: color-mix(in srgb, var(--barva-sveta) 20%, transparent); }
-
-.u-svet {
-    --barva-sveta: #a855f7;
-    display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    border: 1px solid color-mix(in srgb, var(--barva-sveta) 40%, transparent);
-    border-radius: 12px;
-    overflow: hidden;
-    background: #0b0b10;
-    text-align: left;
-    transition: border-color 0.4s;
-}
-
-.u-svet__obrazek {
-    min-height: 460px;
-    background: #111 center 20% / cover no-repeat;
-    transition: opacity 0.35s;
-}
-
-.u-svet__obsah {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 50px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--barva-sveta) 10%, #0b0b10), #0b0b10 60%);
-    transition: opacity 0.35s;
-}
-
-.u-svet.meni-se .u-svet__obrazek,
-.u-svet.meni-se .u-svet__obsah { opacity: 0; }
-
-.u-svet__stav {
-    align-self: flex-start;
-    padding: 4px 12px;
-    border: 1px solid var(--barva-sveta);
-    border-radius: 999px;
-    color: var(--barva-sveta);
-    font: bold 0.72rem 'Arial', sans-serif;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-}
-
-.u-svet__nazev {
-    font-size: clamp(2.2rem, 4vw, 3.4rem);
-    line-height: 1.1;
-    color: #fff;
-    text-shadow: 0 0 25px color-mix(in srgb, var(--barva-sveta) 60%, transparent);
-    margin-bottom: 10px;
-}
-
-.u-svet__podtitul { color: var(--barva-sveta); font-weight: bold; font-size: 1.1rem; margin-bottom: 18px; }
-.u-svet__popis { color: #bbb; font-size: 1.05rem; margin-bottom: 32px; }
-
-.u-svet__tlacitka { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.u-svet .u-tlacitko { background: var(--barva-sveta); border-color: var(--barva-sveta); color: #000; }
-.u-svet__sipky { display: flex; gap: 8px; }
-
-.u-sipka {
-    width: 46px;
-    height: 46px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    background: transparent;
-    color: #fff;
-    font-size: 1.1rem;
-    cursor: pointer;
-}
-
-.u-sipka:hover { border-color: var(--barva-sveta); }
-
 /* --- AUTOR --- */
 .u-autor {
     max-width: 720px;
@@ -245,19 +172,17 @@ body {
 @media (max-width: 900px) {
     .u-uvod { grid-template-columns: 1fr; gap: 20px; }
     .u-pilire { grid-template-columns: 1fr 1fr; }
-    .u-svet { grid-template-columns: 1fr; }
-    .u-svet__obrazek { min-height: 280px; }
-    .u-svet__obsah { padding: 30px 24px; }
     .u-sekce { padding: 70px 18px; }
+}
+
+@media (max-width: 700px) {
+    .u-hero__mozaika { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 520px) {
     .u-pilire { grid-template-columns: 1fr; }
-    .u-svety__zalozky { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 6px; }
-    .u-svety__zalozky button { white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .u-svet__obrazek, .u-svet__obsah { transition: none; }
 }

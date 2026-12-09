@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VONDRLANDS Studio – hry</title>
-    <meta name="description" content="VONDRLANDS Studio – herní odnož projektu VONDRLANDS. Připravujeme getGred, sci-fi vesmírnou zastavárnu.">
+    <title>VONDRLANDS Game Studio – hry</title>
+    <meta name="description" content="VONDRLANDS Game Studio – herní odnož projektu VONDRLANDS. Vyvíjíme getGred, sci-fi vesmírnou zastavárnu, a 1001 úkolů, skákačku o rytíři a jeho panošovi.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=MedievalSharp&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="layout.css">
     <link rel="stylesheet" href="css/obsah.css">
@@ -22,34 +22,54 @@
         <div class="ambient-glow glow-cyan"></div>
 
         <div class="info-header">
-            <h1 class="info-main-title">VONDRLANDS STUDIO</h1>
+            <h1 class="info-main-title">VONDRLANDS GAME STUDIO</h1>
             <div class="title-separator"></div>
             <p class="info-subtitle">Herní vývoj pod křídly VONDRLANDS</p>
         </div>
 
-        <div class="about-content">
+        <div class="about-content about-content--siroke">
 
             <article class="info-card about-block">
                 <div class="card-glow-line"></div>
                 <h2>O studiu</h2>
-                <p>VONDRLANDS Studio je herní odnož projektu VONDRLANDS. Stejně jako u LARPů nám jde o atmosféru, příběh a detail – jen tentokrát se hraje na obrazovce.</p>
+                <p>VONDRLANDS Game Studio je herní odnož projektu VONDRLANDS. Stejně jako u LARPů nám jde o atmosféru, příběh a detail – jen tentokrát se hraje na obrazovce.</p>
                 <p>Za studiem stojí Václav „Stevie“ Vondra, autor celého projektu VONDRLANDS.</p>
             </article>
 
-            <!-- HRY: další hru přidáte zkopírováním celého bloku <a class="info-card about-block hra-karta">…</a> -->
-            <a href="getgred.html" class="info-card about-block hra-karta">
-                <div class="card-glow-line"></div>
-                <div class="hra-karta__obal" aria-hidden="true">
-                    <span class="hra-karta__nazev">getGred</span>
-                    <span class="hra-karta__podnazev">Vesmírná zastavárna</span>
-                </div>
-                <div>
-                    <span class="stitek-stav">Ve vývoji</span>
-                    <h2 style="margin-top:14px; text-transform:none">getGred</h2>
-                    <p>Sci-fi zastavárna na okraji vesmíru. Prověřuj zákazníky a jejich zboží, rozhoduj, co přijmeš do zástavy a za kolik – a přežij další směnu. Každá hra je jiná.</p>
-                    <div class="card-click-hint">Více o hře ➔</div>
-                </div>
-            </a>
+            <h2 class="hry-nadpis">Naše hry</h2>
+
+            <!-- HRY: každá hra má vlastní kolonku. Další hru přidáte zkopírováním celého bloku <a class="hra">…</a> -->
+            <div class="hry-mrizka">
+
+                <a href="getgred.html" class="hra">
+                    <div class="hra__obal hra__obal--getgred" aria-hidden="true">
+                        <span class="hra__nazev-obalu" style="font-family:'Chakra Petch', sans-serif; text-shadow:0 0 18px #0fa">getGred</span>
+                        <span class="hra__podnazev-obalu" style="color:#0fa">Vesmírná zastavárna</span>
+                    </div>
+                    <div class="hra__text">
+                        <span class="stitek-stav">Ve vývoji</span>
+                        <h3>getGred</h3>
+                        <p class="hra__zanr">Sci-fi · roguelike · simulace zastavárny</p>
+                        <p>Zastavárna na okraji vesmíru. Prověřuj zákazníky a jejich zboží, rozhoduj, co přijmeš do zástavy a za kolik – a přežij další směnu.</p>
+                        <span class="card-click-hint">Více o hře ➔</span>
+                    </div>
+                </a>
+
+                <a href="1001-ukolu.html" class="hra">
+                    <div class="hra__obal hra__obal--ukoly" aria-hidden="true">
+                        <span class="hra__nazev-obalu" style="font-family:'MedievalSharp', serif; color:#ffd66b; text-shadow:0 0 18px #c58b00">1001 úkolů</span>
+                        <span class="hra__podnazev-obalu" style="color:#ffd66b">Rytíř a jeho panoš</span>
+                    </div>
+                    <div class="hra__text">
+                        <span class="stitek-stav">Ve vývoji</span>
+                        <h3>1001 úkolů</h3>
+                        <p class="hra__zanr">Skákačka · dobrodružství</p>
+                        <p>Rytíř a jeho věrný panoš se vydávají do světa, kde na ně čeká tisíc a jeden úkol. Skákej, bojuj a pomáhej – ať je i panoš jednou rytířem.</p>
+                        <span class="card-click-hint">Více o hře ➔</span>
+                    </div>
+                </a>
+
+            </div>
 
             <a href="index.html" class="about-back">← Zpět na úvod</a>
         </div>
