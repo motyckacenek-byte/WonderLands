@@ -117,6 +117,34 @@ service cloud.firestore {
       allow update, delete: if jeAdmin();
     }
 
+    // ---------- SLEVOVÉ KÓDY ZA TAJNOU HRU ----------
+    // Dokument = ID uživatele, takže každý účet může mít jen jeden kód.
+    match /slevy/{uid} {
+      allow read: if jeAdmin() || (prihlasen() && request.auth.uid == uid);
+      allow create: if prihlasen()
+        && request.auth.uid == uid
+        && request.resource.data.pouzito == false
+        && request.resource.data.kod is string
+        && request.resource.data.kod.size() == 10
+        && request.resource.data.procent == slevaZaHru();
+      // Zákazník smí kód jen spotřebovat, a to ve stejném okamžiku, kdy zakládá svou objednávku
+      allow update: if jeAdmin() || (prihlasen()
+        && request.auth.uid == uid
+        && resource.data.pouzito == false
+        && request.resource.data.pouzito == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pouzito', 'objednavka'])
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.objednavka)).data.uzivatelId == request.auth.uid);
+      allow delete: if jeAdmin();
+    }
+
+    // Výše slevy z nastavení obchodu (když není nastavená, platí 10 %)
+    function slevaZaHru() {
+      return exists(/databases/$(database)/documents/settings/shop)
+          && 'hraSleva' in get(/databases/$(database)/documents/settings/shop).data
+        ? get(/databases/$(database)/documents/settings/shop).data.hraSleva
+        : 10;
+    }
+
     // ---------- NASTAVENÍ OBCHODU ----------
     match /settings/{nazev} {
       allow read: if true;

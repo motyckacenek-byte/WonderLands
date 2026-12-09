@@ -1,0 +1,156 @@
+/* ==========================================
+   TAJNÁ HRA VĚŽ VONDRLANDS (okno přes celou obrazovku)
+   ========================================== */
+
+/* Slovo GAME v nadpisu vypadá jako obyčejný text – je to tajemství */
+.tajne-tlacitko {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-shadow: inherit;
+    cursor: inherit;
+}
+.tajne-tlacitko:focus-visible { outline: 1px dashed rgba(255, 255, 255, 0.3); outline-offset: 4px; }
+
+body.vez-otevrena { overflow: hidden; }
+
+.vez {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.92);
+    touch-action: none;
+    user-select: none;
+}
+.vez[hidden] { display: none; }
+
+.vez__plocha {
+    position: relative;
+    height: min(86vh, 720px);
+    aspect-ratio: 480 / 720;
+    max-width: 100%;
+}
+
+.vez__platno {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.25);
+    image-rendering: pixelated;
+}
+
+/* Úvod, konec hry, výhra */
+.vez__obrazovka {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 30px;
+    border-radius: 10px;
+    background: rgba(5, 5, 10, 0.85);
+    color: #ddd;
+    font-family: 'Arial', sans-serif;
+    text-align: center;
+    line-height: 1.5;
+}
+.vez__obrazovka[hidden] { display: none; }
+
+.vez__obrazovka h2 {
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-size: 1.8rem;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.vez__tajne { color: #a855f7; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; font-size: 0.8rem; }
+.vez__velke { font-family: 'Arial Black', 'Arial', sans-serif; font-size: 2.6rem; color: #ffcc00; }
+.vez__odmena { padding: 10px 14px; border: 1px solid #ffcc00; border-radius: 8px; color: #ffe08a; }
+.vez__ovladani { color: #999; font-size: 0.9rem; }
+
+.vez__ovladani kbd {
+    padding: 2px 7px;
+    border: 1px solid #555;
+    border-bottom-width: 3px;
+    border-radius: 4px;
+    font-family: inherit;
+    color: #fff;
+}
+
+.vez__kod {
+    padding: 12px 22px;
+    border: 2px dashed #ffcc00;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 1.8rem;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #ffcc00;
+    user-select: all;
+}
+
+.vez__tlacitko {
+    display: inline-block;
+    padding: 14px 34px;
+    border: none;
+    border-radius: 8px;
+    background: #a855f7;
+    color: #fff;
+    font: bold 1rem 'Arial', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+.vez__tlacitko:hover { box-shadow: 0 0 20px rgba(168, 85, 247, 0.6); }
+
+.vez__zavrit {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 1.8rem;
+    cursor: pointer;
+    z-index: 2;
+}
+.vez__zavrit:hover { color: #fff; }
+
+/* Dotyková tlačítka – jen na telefonech a tabletech */
+.vez__dotyk { display: none; gap: 12px; width: min(480px, 100%); }
+
+.vez__dotyk button {
+    flex: 1;
+    height: 64px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font: bold 1.3rem 'Arial', sans-serif;
+    touch-action: none;
+}
+.vez__dotyk button:active { background: rgba(168, 85, 247, 0.4); }
+.vez__dotyk .vez__skok { flex: 1.6; background: rgba(168, 85, 247, 0.25); font-size: 1rem; letter-spacing: 2px; }
+
+@media (hover: none) and (pointer: coarse) {
+    .vez__dotyk { display: flex; }
+    .vez__plocha { height: min(70vh, 720px); }
+    .vez__ovladani { display: none; }
+}

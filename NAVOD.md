@@ -68,3 +68,13 @@ nepustí moduly JavaScriptu ze souboru). Možnosti:
   vrátit kusy zpět na sklad.
 - **E-maily o objednávce** zatím neodcházejí – zákazník vidí vše na webu ve svém účtu
   a vy nové objednávky v administraci. Automatické e-maily vyžadují tarif Blaze.
+
+## Tajná hra Věž VONDRLANDS
+
+- Spustí se kliknutím na slovo **GAME** v nadpisu stránky Game Studio (`studio.html`).
+- Kdo vyskáče všech 2000 pater, dostane slevový kód (jeden na účet, platí jednou).
+  Výši slevy nastavíte v administraci → **Nastavení → Tajná hra** (0 = bez odměny).
+- Obtížnost (počet pater, rychlost posunu, síla skoku…) se mění v souboru `js/vez/hra.js`
+  v objektu `NASTAVENI` na začátku souboru.
+- Hra běží v prohlížeči, takže zkušený programátor by ji teoreticky mohl obejít.
+  Proto je sleva jednorázová, vázaná na účet a v objednávce je vidět, že byl kód použit.

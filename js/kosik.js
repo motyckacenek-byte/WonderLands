@@ -19,6 +19,7 @@ const chybaBox = document.querySelector("[data-chyba]");
 
 let nastaveni;
 let uzivatel = null;
+let sleva = null; // { kod, procent } – použitý slevový kód
 
 // ---------- POLOŽKY V KOŠÍKU ----------
 function vykresliPolozky() {
@@ -130,7 +131,8 @@ function spocitej() {
     const zbozi = polozky.reduce((s, p) => s + p.cena * p.pocet, 0);
     const doprava = vybranaDoprava()?.cena || 0;
     const platba = vybranaPlatba()?.poplatek || 0;
-    return { zbozi, doprava, platba, celkem: zbozi + doprava + platba };
+    const slevaKc = sleva ? Math.round(zbozi * sleva.procent / 100) : 0;
+    return { zbozi, doprava, platba, slevaKc, celkem: zbozi - slevaKc + doprava + platba };
 }
 
 function vykresliSouhrn() {
@@ -138,6 +140,7 @@ function vykresliSouhrn() {
     const c = spocitej();
     souhrnBox.innerHTML = `
         <div class="souhrn__radek"><span>Zboží</span><span>${formatCena(c.zbozi)}</span></div>
+        ${c.slevaKc ? `<div class="souhrn__radek" style="color:#86efac"><span>Sleva ${sleva.procent} % (${escapeHtml(sleva.kod)})</span><span>−${formatCena(c.slevaKc)}</span></div>` : ""}
         <div class="souhrn__radek"><span>Doprava</span><span>${c.doprava ? formatCena(c.doprava) : "zdarma"}</span></div>
         ${c.platba ? `<div class="souhrn__radek"><span>Poplatek za platbu</span><span>${formatCena(c.platba)}</span></div>` : ""}
         <div class="souhrn__radek souhrn__radek--celkem"><span>Celkem</span><span>${formatCena(c.celkem)}</span></div>`;
@@ -152,6 +155,7 @@ async function vyplnUdaje() {
     document.querySelector("[data-odeslat]").disabled = !user;
     if (!user) return;
 
+    document.querySelector("[data-slevovy-kod]").hidden = false;
     form.email.value = user.email;
     form.jmeno.value = user.displayName || "";
     try {
@@ -167,6 +171,33 @@ async function vyplnUdaje() {
         console.warn("Profil se nenačetl:", chyba);
     }
 }
+
+// ---------- SLEVOVÝ KÓD ----------
+// Kód patří k účtu (dokument slevy/{ID uživatele}) a dá se použít jednou.
+document.querySelector("[data-pouzit-kod]").addEventListener("click", async () => {
+    const info = document.querySelector("[data-kod-info]");
+    const zadany = form.kod.value.trim().toUpperCase();
+    sleva = null;
+    if (!zadany) { info.textContent = ""; return vykresliSouhrn(); }
+    try {
+        const snap = await getDoc(doc(db, "slevy", uzivatel.uid));
+        const d = snap.exists() ? snap.data() : null;
+        if (!d || d.kod !== zadany) info.textContent = "Tento kód neplatí (nebo patří k jinému účtu).";
+        else if (d.pouzito) info.textContent = "Tento kód už byl použitý.";
+        else {
+            sleva = { kod: d.kod, procent: d.procent };
+            info.textContent = `✓ Sleva ${d.procent} % na zboží je uplatněná.`;
+        }
+    } catch (chyba) {
+        info.textContent = prelozChybu(chyba);
+    }
+    vykresliSouhrn();
+});
+
+// Enter v poli s kódem kód použije (a neodešle objednávku)
+form.kod.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); document.querySelector("[data-pouzit-kod]").click(); }
+});
 
 // ---------- ODESLÁNÍ OBJEDNÁVKY ----------
 function ukazChybu(text) {
@@ -221,6 +252,11 @@ async function vytvorObjednavku() {
     // Transakce = vše se provede najednou, nebo vůbec (aby se neprodal jeden obraz dvakrát)
     await runTransaction(db, async t => {
         const pocitadlo = await t.get(odkazPocitadla);
+        const odkazSlevy = doc(db, "slevy", uzivatel.uid);
+        const slevaSnap = sleva ? await t.get(odkazSlevy) : null;
+        if (sleva && (!slevaSnap.exists() || slevaSnap.data().pouzito || slevaSnap.data().kod !== sleva.kod)) {
+            throw chybaProZakaznika("Slevový kód už není platný. Odeberte ho prosím a zkuste to znovu.");
+        }
         const produkty = await Promise.all(polozkyKosiku.map(p => t.get(doc(db, "products", p.id))));
 
         const polozky = polozkyKosiku.map((p, i) => {
@@ -235,6 +271,7 @@ async function vytvorObjednavku() {
         });
 
         const zbozi = polozky.reduce((s, p) => s + p.cena * p.pocet, 0);
+        const slevaKc = sleva ? Math.round(zbozi * slevaSnap.data().procent / 100) : 0;
         const poradi = (pocitadlo.exists() ? pocitadlo.data().hodnota : 0) + 1;
 
         t.set(odkazObjednavky, {
@@ -258,7 +295,8 @@ async function vytvorObjednavku() {
             },
             platba: { id: platba.id, nazev: platba.nazev, poplatek: platba.poplatek },
             mezisoucet: zbozi,
-            celkem: zbozi + doprava.cena + platba.poplatek,
+            ...(sleva ? { sleva: { kod: sleva.kod, procent: slevaSnap.data().procent, castka: slevaKc } } : {}),
+            celkem: zbozi - slevaKc + doprava.cena + platba.poplatek,
             poznamka: form.poznamka.value.trim(),
             stav: "nova",
             vytvoreno: serverTimestamp()
@@ -268,6 +306,9 @@ async function vytvorObjednavku() {
         polozky.forEach((p, i) => {
             t.update(produkty[i].ref, { sklad: produkty[i].data().sklad - p.pocet, posledniObjednavka: odkazObjednavky.id });
         });
+
+        // Slevový kód je tímto spotřebovaný
+        if (sleva) t.update(odkazSlevy, { pouzito: true, objednavka: odkazObjednavky.id });
 
         if (pocitadlo.exists()) t.update(odkazPocitadla, { hodnota: poradi });
         else t.set(odkazPocitadla, { hodnota: poradi });

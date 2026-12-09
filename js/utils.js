@@ -38,7 +38,8 @@ export const VYCHOZI_NASTAVENI = {
     prijemce: "VondrLands",
     zasilkovnaApiKlic: "",
     osobniPrevzetiInfo: "Místo a čas převzetí domluvíme e-mailem.",
-    prodavajici: ""
+    prodavajici: "",
+    hraSleva: 10         // sleva v % za vyskákání tajné Věže (0 = bez odměny)
 };
 
 let nastaveniCache = null;

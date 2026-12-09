@@ -172,6 +172,7 @@ export async function otevriDetail(id) {
                 <td>${formatCena(p.cena)}</td>
                 <td>${formatCena(p.cena * p.pocet)}</td>
             </tr>`).join("")}
+            ${o.sleva ? `<tr><td style="color:#86efac">Sleva ${o.sleva.procent} % – kód ${escapeHtml(o.sleva.kod)}</td><td></td><td></td><td>−${formatCena(o.sleva.castka)}</td></tr>` : ""}
             <tr><td>${escapeHtml(o.doprava.nazev)}</td><td></td><td></td><td>${formatCena(o.doprava.cena)}</td></tr>
             ${o.platba.poplatek ? `<tr><td>${escapeHtml(o.platba.nazev)}</td><td></td><td></td><td>${formatCena(o.platba.poplatek)}</td></tr>` : ""}
             <tr><td><strong>Celkem</strong></td><td></td><td></td><td><strong>${formatCena(o.celkem)}</strong></td></tr>
