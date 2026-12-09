@@ -7,7 +7,6 @@
 const MENU = [
     { text: 'Světy', odkaz: 'index.html#svety' },
     { text: 'O projektu', odkaz: 'info.html' },
-    { text: 'Hry', odkaz: 'studio.html' },
     { text: 'Obchod', odkaz: 'obchod.html' },
     { text: 'Administrace', odkaz: 'admin.html', jenAdmin: true } // vidí jen admini
 ];
