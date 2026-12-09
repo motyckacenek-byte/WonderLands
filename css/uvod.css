@@ -69,7 +69,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 440px;
+    min-height: clamp(300px, 34vw, 560px);
     padding: 40px 20px;
     text-align: center;
     overflow: hidden;
@@ -100,12 +100,13 @@ body {
     display: flex;
     gap: 24px;
     width: max-content;
-    animation: u-pas-jede 70s linear infinite;
+    animation: u-pas-jede 120s linear infinite; /* čím vyšší číslo, tím pomaleji */
 }
 
 .u-hero__pas-stopa span {
-    flex: 0 0 240px;
-    height: 320px;
+    /* Tři obrázky na šířku obrazovky */
+    flex: 0 0 calc(33.333vw - 16px);
+    height: clamp(240px, 30vw, 500px);
     border-radius: 10px;
     background: #111 center 20% / cover no-repeat;
     filter: brightness(0.35) saturate(0.8);
@@ -278,7 +279,7 @@ body {
 
 @media (max-width: 700px) {
     .u-hero__pas-stopa { gap: 14px; }
-    .u-hero__pas-stopa span { flex-basis: 150px; height: 200px; }
+    .u-hero__pas-stopa span { flex-basis: calc(33.333vw - 9px); height: 220px; }
     .u-hero { min-height: 280px; }
     @keyframes u-pas-jede { to { transform: translateX(calc(-50% - 7px)); } }
     .u-okna { grid-template-columns: 1fr; }
