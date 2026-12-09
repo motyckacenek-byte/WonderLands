@@ -45,7 +45,7 @@ body::before {
 a { color: var(--tyrkysova); }
 
 h1, h2, h3 {
-    font-family: 'Rajdhani', 'Arial', sans-serif;
+    font-family: 'Arial Black', 'Arial', sans-serif;
     letter-spacing: 2px;
     text-transform: uppercase;
     color: #fff;
@@ -290,7 +290,7 @@ h1, h2, h3 {
 
 .produkt-karta__telo { padding: 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .produkt-karta__kategorie { font-size: 0.75rem; color: var(--fialova); text-transform: uppercase; letter-spacing: 1px; }
-.produkt-karta__nazev { font-family: 'Rajdhani', 'Arial', sans-serif; font-size: 1.3rem; font-weight: bold; color: #fff; line-height: 1.2; }
+.produkt-karta__nazev { font-family: 'Arial Black', 'Arial', sans-serif; font-size: 1.1rem; font-weight: bold; color: #fff; line-height: 1.2; }
 .produkt-karta__cena { margin-top: auto; padding-top: 8px; font-size: 1.15rem; font-weight: bold; color: var(--tyrkysova); }
 
 /* --- DETAIL PRODUKTU --- */
