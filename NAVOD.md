@@ -1,0 +1,69 @@
+# Návod k e-shopu VondrLands
+
+## Co kde je
+
+| Stránka | K čemu je |
+|---|---|
+| `obchod.html` | Seznam zboží s filtrem podle kategorií |
+| `produkt.html` | Detail zboží s fotkami |
+| `kosik.html` | Košík, výběr dopravy a platby, odeslání objednávky |
+| `objednavka.html` | Poděkování po objednávce a QR kód pro platbu |
+| `prihlaseni.html` | Přihlášení a registrace (e-mail nebo Google) |
+| `ucet.html` | Účet zákazníka: objednávky, údaje, později LARPy |
+| `admin.html` | Administrace: objednávky, zboží, nastavení, admini |
+| `obchodni-podminky.html`, `ochrana-udaju.html` | Vzory právních textů – **před spuštěním doplnit a nechat zkontrolovat** |
+
+Kód je ve složce `js/`, administrace ve složce `js/admin/`, vzhled obchodu v `css/shop.css`.
+
+## Jednorázové nastavení
+
+### 1. E-mail hlavního admina
+E-mail musí být na **dvou místech**:
+- `js/firebase-config.js` – řádek `HLAVNI_ADMIN_EMAIL`
+- `firestore.rules` – ve funkci `jeHlavniAdmin()`
+
+### 2. Bezpečnostní pravidla databáze
+1. Otevřete soubor `firestore.rules` a zkopírujte celý obsah.
+2. Ve Firebase konzoli: **Firestore → karta Pravidla**.
+3. Smažte, co tam je, vložte zkopírovaný text a klikněte na **Publikovat**.
+
+Bez tohoto kroku obchod nebude fungovat (databáze v produkčním režimu všechno zakazuje).
+
+### 3. Povolená adresa webu
+Firebase dovolí přihlášení jen z adres, které znáte. `localhost` je povolený automaticky.
+Až bude web na internetu: **Autentizace → Nastavení → Autorizované domény → Přidat doménu**
+(např. `motyckacenek-byte.github.io` nebo vaše vlastní doména).
+
+### 4. První přihlášení admina
+1. Zaregistrujte se na webu e-mailem hlavního admina (nebo přes Google se stejným e-mailem).
+2. Při registraci e-mailem vám přijde ověřovací e-mail – klikněte na odkaz v něm.
+3. Odhlaste se a přihlaste znovu. V menu se objeví **Administrace**.
+
+### 5. Nastavení obchodu
+V administraci na kartě **Nastavení** vyplňte číslo účtu (kvůli QR platbě), ceny dopravy
+a údaje o prodávajícím. Pak na kartě **Zboží** přidejte první zboží.
+
+## Jak web spustit a vyzkoušet
+
+Stránky obchodu **nefungují po dvojkliku na soubor** (prohlížeč z bezpečnostních důvodů
+nepustí moduly JavaScriptu ze souboru). Možnosti:
+
+- **Ve VS Code:** nainstalujte rozšíření **Live Server**, klikněte pravým na `index.html`
+  → **Open with Live Server**.
+- **Na internetu zdarma přes GitHub Pages:** na GitHubu v repozitáři **Settings → Pages →
+  Source: Deploy from a branch → Branch: main, složka / (root) → Save**. Za minutu je web na
+  `https://motyckacenek-byte.github.io/WonderLands/`. Nezapomeňte adresu povolit (krok 3).
+
+## Jak to funguje uvnitř
+
+- **Účty** – Firebase Authentication. Jeden účet pro nákupy i (později) přihlášky na LARPy.
+- **Databáze** – Cloud Firestore, kolekce:
+  - `products` – zboží, `productImages` – fotky zboží
+  - `orders` – objednávky, `counters` – počítadlo čísel objednávek (číslo = variabilní symbol)
+  - `users` – údaje zákazníků, `admins` – kdo je admin
+  - `settings/shop` – nastavení obchodu
+- **Fotky** se zmenšují v prohlížeči a ukládají do databáze, takže stačí bezplatný tarif Spark.
+- **Sklad** se při objednávce sníží automaticky. Když objednávku zrušíte, administrace nabídne
+  vrátit kusy zpět na sklad.
+- **E-maily o objednávce** zatím neodcházejí – zákazník vidí vše na webu ve svém účtu
+  a vy nové objednávky v administraci. Automatické e-maily vyžadují tarif Blaze.

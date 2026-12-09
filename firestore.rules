@@ -1,0 +1,113 @@
+rules_version = '2';
+
+// ==========================================
+// BEZPEČNOSTNÍ PRAVIDLA DATABÁZE VONDRLANDS
+// Tento text se vkládá do Firebase konzole: Firestore → karta "Pravidla" → Publikovat.
+// Pravidla rozhodují, kdo smí co číst a měnit. Bez nich by kdokoli mohl
+// přepsat ceny nebo číst cizí objednávky.
+// ==========================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- POMOCNÉ FUNKCE ----------
+    function prihlasen() {
+      return request.auth != null;
+    }
+
+    function jeAdmin() {
+      return prihlasen() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Hlavní admin se může sám zapsat mezi adminy (jen s ověřeným e-mailem).
+    // E-mail musí být stejný jako v souboru js/firebase-config.js
+    function jeHlavniAdmin() {
+      return prihlasen()
+        && request.auth.token.email == 'SEM-DOPLNIT@email.cz'
+        && request.auth.token.email_verified == true;
+    }
+
+    // ---------- ADMINI ----------
+    match /admins/{uid} {
+      allow read: if jeAdmin() || (prihlasen() && request.auth.uid == uid);
+      allow create: if jeAdmin() || (jeHlavniAdmin() && request.auth.uid == uid);
+      allow delete: if jeAdmin() && request.auth.uid != uid; // sám sebe odebrat nejde
+      allow update: if false;
+    }
+
+    // ---------- UŽIVATELÉ (profil, adresa) ----------
+    match /users/{uid} {
+      allow read: if (prihlasen() && request.auth.uid == uid) || jeAdmin();
+      allow create, update: if prihlasen()
+        && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if false;
+    }
+
+    // ---------- ZBOŽÍ ----------
+    match /products/{id} {
+      // Zveřejněné zboží vidí všichni, skryté jen admin
+      allow read: if resource.data.aktivni == true || jeAdmin();
+      allow create, delete: if jeAdmin();
+      allow update: if jeAdmin() || snizeniSkladuObjednavkou();
+    }
+
+    // Zákazník smí při objednávce jen snížit počet kusů skladem,
+    // a to jen ve stejném okamžiku, kdy zakládá svou objednávku.
+    function snizeniSkladuObjednavkou() {
+      let objednavka = getAfter(/databases/$(database)/documents/orders/$(request.resource.data.posledniObjednavka));
+      return prihlasen()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sklad', 'posledniObjednavka'])
+        && request.resource.data.sklad is int
+        && request.resource.data.sklad >= 0
+        && request.resource.data.sklad < resource.data.sklad
+        && objednavka.data.uzivatelId == request.auth.uid
+        && objednavka.data.vytvoreno == request.time;
+    }
+
+    // ---------- FOTKY ZBOŽÍ ----------
+    match /productImages/{id} {
+      allow read: if true;
+      allow write: if jeAdmin();
+    }
+
+    // ---------- OBJEDNÁVKY ----------
+    match /orders/{id} {
+      allow read: if jeAdmin() || (prihlasen() && resource.data.uzivatelId == request.auth.uid);
+
+      allow create: if prihlasen()
+        && request.resource.data.uzivatelId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.stav == 'nova'
+        && request.resource.data.vytvoreno == request.time
+        && request.resource.data.polozky is list
+        && request.resource.data.polozky.size() > 0
+        && request.resource.data.celkem is number
+        && request.resource.data.celkem > 0
+        && request.resource.data.cislo == getAfter(/databases/$(database)/documents/counters/orders).data.hodnota + 1000
+        && !('sledovani' in request.resource.data)
+        && !('interniPoznamka' in request.resource.data);
+
+      // Stav objednávky mění jen admin
+      allow update, delete: if jeAdmin();
+    }
+
+    // ---------- POČÍTADLO ČÍSEL OBJEDNÁVEK ----------
+    match /counters/orders {
+      allow read: if prihlasen();
+      allow create: if prihlasen() && request.resource.data.hodnota == 1;
+      allow update: if prihlasen() && request.resource.data.hodnota == resource.data.hodnota + 1;
+    }
+
+    // ---------- NASTAVENÍ OBCHODU ----------
+    match /settings/{nazev} {
+      allow read: if true;
+      allow write: if jeAdmin();
+    }
+
+    // Všechno ostatní je zakázané
+    match /{cokoli=**} {
+      allow read, write: if false;
+    }
+  }
+}

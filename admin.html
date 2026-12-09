@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrace – VondrLands</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shop.css">
+    <link rel="stylesheet" href="layout.css">
+    <script src="layout.js" defer></script>
+    <script type="module" src="js/admin/admin.js"></script>
+</head>
+<body>
+
+    <main class="stranka">
+        <h1 class="stranka__nadpis">Administrace</h1>
+        <div class="oddelovac"></div>
+
+        <p class="nacitani" data-kontrola>Ověřuji přístup…</p>
+
+        <div class="karta" data-zakazano hidden>
+            <p class="prazdne">Do administrace mají přístup jen admini.<br><br><a class="tlacitko" href="index.html">Na úvod</a></p>
+        </div>
+
+        <div data-admin hidden>
+            <div class="zalozky">
+                <button class="aktivni" data-zalozka="objednavky">Objednávky</button>
+                <button data-zalozka="zbozi">Zboží</button>
+                <button data-zalozka="nastaveni">Nastavení</button>
+                <button data-zalozka="admini">Admini</button>
+            </div>
+
+            <!-- ============ OBJEDNÁVKY ============ -->
+            <section class="panel-zalozky" data-panel="objednavky">
+                <div class="lista">
+                    <div class="pole">
+                        <label for="filtr-stav">Zobrazit:&nbsp;</label>
+                        <select id="filtr-stav" data-filtr-stav>
+                            <option value="aktivni">Nevyřízené</option>
+                            <option value="vse">Všechny</option>
+                        </select>
+                    </div>
+                    <button class="tlacitko tlacitko--obrys tlacitko--male" data-obnovit-objednavky>↻ Obnovit</button>
+                </div>
+                <div class="karta" data-seznam-objednavek><p class="nacitani">Načítám…</p></div>
+            </section>
+
+            <!-- ============ ZBOŽÍ ============ -->
+            <section class="panel-zalozky" data-panel="zbozi" hidden>
+                <div class="lista">
+                    <span class="pole__napoveda">Skryté zboží zákazníci nevidí. Prodané originály nechte skryté, ať zůstanou v historii objednávek.</span>
+                    <button class="tlacitko" data-pridat-zbozi>+ Přidat zboží</button>
+                </div>
+                <div class="karta" data-seznam-zbozi><p class="nacitani">Načítám…</p></div>
+            </section>
+
+            <!-- ============ NASTAVENÍ ============ -->
+            <section class="panel-zalozky" data-panel="nastaveni" hidden>
+                <form class="formular" data-form-nastaveni novalidate>
+                    <div class="karta">
+                        <h2>Platba převodem</h2>
+                        <div class="formular">
+                            <div class="formular__radek">
+                                <div class="pole">
+                                    <label for="cislo-uctu">Číslo účtu</label>
+                                    <input id="cislo-uctu" name="cisloUctu" placeholder="např. 19-2000145399/0800">
+                                    <span class="pole__napoveda" data-iban-info></span>
+                                </div>
+                                <div class="pole">
+                                    <label for="prijemce">Jméno příjemce (zobrazí se v bance)</label>
+                                    <input id="prijemce" name="prijemce">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="karta">
+                        <h2>Doprava</h2>
+                        <div class="formular" data-nastaveni-doprava></div>
+                        <br>
+                        <div class="pole">
+                            <label for="osobne-info">Informace k osobnímu převzetí</label>
+                            <input id="osobne-info" name="osobniPrevzetiInfo">
+                        </div>
+                        <br>
+                        <div class="pole">
+                            <label for="zasilkovna-klic">API klíč Zásilkovny (nepovinné)</label>
+                            <input id="zasilkovna-klic" name="zasilkovnaApiKlic" placeholder="např. a1b2c3d4e5f6g7h8">
+                            <span class="pole__napoveda">S klíčem si zákazník vybere výdejní místo na mapě. Klíč najdete v klientské sekci Zásilkovny (client.packeta.com). Bez klíče zákazník místo napíše ručně.</span>
+                        </div>
+                    </div>
+
+                    <div class="karta">
+                        <h2>Platby</h2>
+                        <div class="formular" data-nastaveni-platby></div>
+                    </div>
+
+                    <div class="karta">
+                        <h2>Údaje o prodávajícím</h2>
+                        <div class="pole">
+                            <label for="prodavajici">Jméno / firma, IČO, adresa, e-mail, telefon</label>
+                            <textarea id="prodavajici" name="prodavajici" placeholder="Jan Novák&#10;IČO: 12345678&#10;Ulice 1, 110 00 Praha&#10;info@vondrlands.cz"></textarea>
+                            <span class="pole__napoveda">Zobrazí se v obchodních podmínkách. Prodávající musí být na e-shopu uveden ze zákona.</span>
+                        </div>
+                    </div>
+
+                    <div><button type="submit" class="tlacitko">Uložit nastavení</button></div>
+                </form>
+            </section>
+
+            <!-- ============ ADMINI ============ -->
+            <section class="panel-zalozky" data-panel="admini" hidden>
+                <div class="karta">
+                    <h2>Přidat admina</h2>
+                    <form class="lista" data-form-admin novalidate>
+                        <div class="pole" style="flex:1">
+                            <input name="email" type="email" placeholder="E-mail registrovaného uživatele" style="flex:1">
+                        </div>
+                        <button type="submit" class="tlacitko">Přidat</button>
+                    </form>
+                    <p class="pole__napoveda">Člověk se musí nejdřív sám zaregistrovat na webu. Pak ho tady podle e-mailu přidáte. Admin vidí všechny objednávky a může měnit zboží, nastavení i adminy.</p>
+                </div>
+                <div class="karta" data-seznam-adminu><p class="nacitani">Načítám…</p></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- OKNO: DETAIL OBJEDNÁVKY -->
+    <div class="modal" data-modal-objednavka hidden>
+        <div class="modal__okno">
+            <button class="modal__zavrit" data-zavrit aria-label="Zavřít">✕</button>
+            <div data-obsah></div>
+        </div>
+    </div>
+
+    <!-- OKNO: ÚPRAVA ZBOŽÍ -->
+    <div class="modal" data-modal-zbozi hidden>
+        <div class="modal__okno">
+            <button class="modal__zavrit" data-zavrit aria-label="Zavřít">✕</button>
+            <h2 data-nadpis>Nové zboží</h2>
+            <br>
+            <form class="formular" data-form-zbozi novalidate>
+                <div class="pole">
+                    <label for="z-nazev">Název *</label>
+                    <input id="z-nazev" name="nazev" required>
+                </div>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="z-kategorie">Kategorie</label>
+                        <select id="z-kategorie" name="kategorie"></select>
+                    </div>
+                    <div class="pole">
+                        <label for="z-poradi">Pořadí v obchodě</label>
+                        <input id="z-poradi" name="poradi" type="number" placeholder="nepovinné, menší číslo = výš">
+                    </div>
+                </div>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="z-cena">Cena v Kč *</label>
+                        <input id="z-cena" name="cena" type="number" min="0" step="1" required>
+                    </div>
+                    <div class="pole">
+                        <label for="z-sklad">Kusů skladem *</label>
+                        <input id="z-sklad" name="sklad" type="number" min="0" step="1" value="1" required>
+                        <span class="pole__napoveda">U originálního obrazu nechte 1.</span>
+                    </div>
+                </div>
+                <div class="pole">
+                    <label for="z-popis">Popis</label>
+                    <textarea id="z-popis" name="popis" rows="6"></textarea>
+                </div>
+
+                <div class="pole">
+                    <label>Parametry (rozměry, technika, počet stran…)</label>
+                    <div class="formular" data-parametry></div>
+                    <div><button type="button" class="tlacitko tlacitko--obrys tlacitko--male" data-pridat-parametr>+ Parametr</button></div>
+                </div>
+
+                <div class="pole">
+                    <label>Fotky (první je hlavní – kliknutím na fotku ji uděláte hlavní)</label>
+                    <div class="foto-seznam" data-fotky></div>
+                    <input type="file" accept="image/*" multiple data-nahrat-fotky>
+                    <span class="pole__napoveda">Fotky se automaticky zmenší, nemusíte je upravovat.</span>
+                </div>
+
+                <label class="zaskrtavatko">
+                    <input type="checkbox" name="aktivni" checked>
+                    <span>Zveřejnit v obchodě</span>
+                </label>
+
+                <div class="hlaska hlaska--chyba" data-chyba hidden></div>
+
+                <div class="modal__tlacitka">
+                    <button type="button" class="tlacitko tlacitko--cervene" data-smazat hidden>Smazat</button>
+                    <button type="button" class="tlacitko tlacitko--obrys" data-zavrit>Zrušit</button>
+                    <button type="submit" class="tlacitko">Uložit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
