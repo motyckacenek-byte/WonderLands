@@ -8,41 +8,75 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/shop.css">
-    <link rel="stylesheet" href="layout.css">
-    <script src="layout.js" defer></script>
+    <link rel="stylesheet" href="css/admin.css">
     <script type="module" src="js/admin/admin.js"></script>
 </head>
-<body>
+<body class="admin">
 
-    <main class="stranka">
-        <h1 class="stranka__nadpis">Administrace</h1>
-        <div class="oddelovac"></div>
+    <!-- HORNÍ LIŠTA -->
+    <header class="admin-lista">
+        <button class="admin-lista__menu" data-prepnout-menu aria-label="Menu">☰</button>
+        <a href="admin.html" class="admin-lista__logo">VONDRLANDS <small>admin</small></a>
+        <form class="admin-lista__hledat" data-hledat role="search">
+            <input type="search" name="dotaz" placeholder="Hledat objednávky (číslo, jméno, e-mail)…" aria-label="Hledat objednávky">
+            <button type="submit" aria-label="Hledat">⌕</button>
+        </form>
+        <div class="admin-lista__vpravo">
+            <a href="index.html" class="admin-lista__odkaz" target="_blank">↗ <span>Zobrazit web</span></a>
+            <span class="admin-lista__uzivatel" data-uzivatel></span>
+            <button class="admin-lista__odkaz" data-odhlasit>Odhlásit</button>
+        </div>
+    </header>
 
+    <!-- MENU VLEVO -->
+    <nav class="admin-menu" data-admin-menu aria-label="Administrace">
+        <button data-zalozka="prehled"><span class="admin-menu__ikona">⌂</span>Základní přehled</button>
+        <button data-zalozka="objednavky"><span class="admin-menu__ikona">▤</span>Objednávky<b class="admin-menu__pocet" data-pocet-novych hidden></b></button>
+        <button data-zalozka="zbozi"><span class="admin-menu__ikona">◈</span>Zboží</button>
+        <button data-zalozka="zakaznici"><span class="admin-menu__ikona">☺</span>Zákazníci</button>
+        <button data-zalozka="larpy"><span class="admin-menu__ikona">⚔</span>LARPy</button>
+        <div class="admin-menu__oddelovac"></div>
+        <button data-zalozka="nastaveni"><span class="admin-menu__ikona">⚙</span>Nastavení</button>
+        <button data-zalozka="admini"><span class="admin-menu__ikona">♛</span>Admini</button>
+    </nav>
+
+    <main class="admin-obsah">
         <p class="nacitani" data-kontrola>Ověřuji přístup…</p>
 
         <div class="karta" data-zakazano hidden>
-            <p class="prazdne">Do administrace mají přístup jen admini.<br><br><a class="tlacitko" href="index.html">Na úvod</a></p>
+            <p class="prazdne">Do administrace mají přístup jen admini.<br><br><a class="tlacitko" href="prihlaseni.html?zpet=admin.html">Přihlásit se</a></p>
         </div>
 
         <div data-admin hidden>
-            <div class="zalozky">
-                <button class="aktivni" data-zalozka="objednavky">Objednávky</button>
-                <button data-zalozka="zbozi">Zboží</button>
-                <button data-zalozka="nastaveni">Nastavení</button>
-                <button data-zalozka="admini">Admini</button>
-            </div>
+            <h1 class="admin-nadpis" data-nadpis-sekce></h1>
+
+            <!-- ============ ZÁKLADNÍ PŘEHLED ============ -->
+            <section class="panel-zalozky" data-panel="prehled" hidden>
+                <div class="dlazdice" data-dlazdice></div>
+                <div class="karta">
+                    <h2 class="karta__nadpis">Nedávné nákupy</h2>
+                    <div data-nedavne><p class="nacitani">Načítám…</p></div>
+                </div>
+            </section>
 
             <!-- ============ OBJEDNÁVKY ============ -->
-            <section class="panel-zalozky" data-panel="objednavky">
+            <section class="panel-zalozky" data-panel="objednavky" hidden>
                 <div class="lista">
                     <div class="pole">
                         <label for="filtr-stav">Zobrazit:&nbsp;</label>
                         <select id="filtr-stav" data-filtr-stav>
                             <option value="aktivni">Nevyřízené</option>
                             <option value="vse">Všechny</option>
+                            <option value="nova">Jen nové</option>
+                            <option value="zaplacena">Jen zaplacené</option>
+                            <option value="odeslana">Jen odeslané</option>
+                            <option value="vyrizena">Jen vyřízené</option>
+                            <option value="zrusena">Jen zrušené</option>
                         </select>
+                    </div>
+                    <div class="pole" style="flex:1; max-width:360px">
+                        <input type="search" placeholder="Hledat v objednávkách…" data-hledat-objednavky aria-label="Hledat v objednávkách">
                     </div>
                     <button class="tlacitko tlacitko--obrys tlacitko--male" data-obnovit-objednavky>↻ Obnovit</button>
                 </div>
@@ -56,6 +90,22 @@
                     <button class="tlacitko" data-pridat-zbozi>+ Přidat zboží</button>
                 </div>
                 <div class="karta" data-seznam-zbozi><p class="nacitani">Načítám…</p></div>
+            </section>
+
+            <!-- ============ ZÁKAZNÍCI ============ -->
+            <section class="panel-zalozky" data-panel="zakaznici" hidden>
+                <div class="lista">
+                    <div class="pole" style="flex:1; max-width:360px">
+                        <input type="search" placeholder="Hledat zákazníka…" data-hledat-zakaznika aria-label="Hledat zákazníka">
+                    </div>
+                </div>
+                <div class="karta" data-seznam-zakazniku><p class="nacitani">Načítám…</p></div>
+            </section>
+
+            <!-- ============ LARPY ============ -->
+            <section class="panel-zalozky" data-panel="larpy" hidden>
+                <p class="pole__napoveda" style="margin-bottom:20px">Tady upravíte, co se zobrazí na stránce každého světa: informace, pravidla, co s sebou, obtížnost, termín a místo.</p>
+                <div class="karta" data-seznam-larpu><p class="nacitani">Načítám…</p></div>
             </section>
 
             <!-- ============ NASTAVENÍ ============ -->
@@ -196,6 +246,94 @@
 
                 <div class="modal__tlacitka">
                     <button type="button" class="tlacitko tlacitko--cervene" data-smazat hidden>Smazat</button>
+                    <button type="button" class="tlacitko tlacitko--obrys" data-zavrit>Zrušit</button>
+                    <button type="submit" class="tlacitko">Uložit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- OKNO: ÚPRAVA LARPU -->
+    <div class="modal" data-modal-larp hidden>
+        <div class="modal__okno">
+            <button class="modal__zavrit" data-zavrit aria-label="Zavřít">✕</button>
+            <h2 data-nadpis>Upravit LARP</h2>
+            <br>
+            <form class="formular" data-form-larp novalidate>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="l-nazev">Název akce</label>
+                        <input id="l-nazev" name="nazev" placeholder="např. Prastaré Letopisy">
+                    </div>
+                    <div class="pole">
+                        <label for="l-stav">Stav</label>
+                        <select id="l-stav" name="stav">
+                            <option value="pripravujeme">Připravujeme</option>
+                            <option value="brzy">Přihlašování brzy</option>
+                            <option value="otevreno">Přihlašování otevřeno</option>
+                            <option value="plno">Kapacita naplněna</option>
+                            <option value="probehlo">Proběhlo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pole">
+                    <label for="l-podtitul">Krátký popis (pod nadpisem)</label>
+                    <input id="l-podtitul" name="podtitul" placeholder="např. Temné hvozdy, prastará magie a epické bitvy">
+                </div>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="l-termin">Termín</label>
+                        <input id="l-termin" name="termin" placeholder="např. 15.–17. 5. 2027">
+                    </div>
+                    <div class="pole">
+                        <label for="l-misto">Místo</label>
+                        <input id="l-misto" name="misto" placeholder="např. Brdy, tábořiště U Lípy">
+                    </div>
+                </div>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="l-cena">Cena (poplatek)</label>
+                        <input id="l-cena" name="cena" placeholder="např. 1 200 Kč">
+                    </div>
+                    <div class="pole">
+                        <label for="l-kapacita">Kapacita</label>
+                        <input id="l-kapacita" name="kapacita" placeholder="např. 40 hráčů">
+                    </div>
+                </div>
+
+                <div class="pole">
+                    <label for="l-informace">Informace (záložka „Informace“)</label>
+                    <textarea id="l-informace" name="informace" rows="7" placeholder="Příběh, o čem akce je, pro koho je…"></textarea>
+                    <span class="pole__napoveda">Prázdný řádek = nový odstavec.</span>
+                </div>
+                <div class="pole">
+                    <label for="l-pravidla">Pravidla (záložka „Pravidla“)</label>
+                    <textarea id="l-pravidla" name="pravidla" rows="7"></textarea>
+                </div>
+                <div class="pole">
+                    <label for="l-vybava">Co s sebou (záložka „Co s sebou“)</label>
+                    <textarea id="l-vybava" name="vybava" rows="6" placeholder="Každá věc na nový řádek, např.&#10;Spacák a karimatka&#10;Kostým odpovídající světu&#10;Čelovka"></textarea>
+                    <span class="pole__napoveda">Každá věc na samostatný řádek – na webu z nich bude odškrtávací seznam.</span>
+                </div>
+                <div class="formular__radek" style="grid-template-columns: 1fr 3fr">
+                    <div class="pole">
+                        <label for="l-obtiznost">Obtížnost (1–5)</label>
+                        <select id="l-obtiznost" name="obtiznost">
+                            <option value="1">1 – pohodová</option>
+                            <option value="2">2 – lehká</option>
+                            <option value="3">3 – střední</option>
+                            <option value="4">4 – náročná</option>
+                            <option value="5">5 – extrémní</option>
+                        </select>
+                    </div>
+                    <div class="pole">
+                        <label for="l-obtiznost-popis">Popis obtížnosti (záložka „Obtížnost“)</label>
+                        <textarea id="l-obtiznost-popis" name="obtiznostPopis" rows="4" placeholder="Fyzická náročnost, spaní venku, věk od…"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal__tlacitka">
+                    <a class="tlacitko tlacitko--obrys" data-nahled target="_blank">Zobrazit stránku ↗</a>
                     <button type="button" class="tlacitko tlacitko--obrys" data-zavrit>Zrušit</button>
                     <button type="submit" class="tlacitko">Uložit</button>
                 </div>

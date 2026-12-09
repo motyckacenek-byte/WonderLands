@@ -16,6 +16,8 @@
 
     <!-- Barvy a efekty jen pro tento svět -->
     <style>
+        :root { --svet: #a855f7; }
+
         body {
             background-image: radial-gradient(circle at center, rgba(30, 10, 50, 0.6) 0%, rgba(5, 5, 5, 0.95) 100%), url('img/fantasyles.webp');
             font-family: 'Cinzel', serif;
@@ -183,8 +185,10 @@
     </style>
 
     <script src="layout.js" defer></script>
+    <script src="js/larp-zalozky.js" defer></script>
+    <script type="module" src="js/larp-stranka.js"></script>
 </head>
-<body>
+<body data-svet="fantasy">
 
     <div class="magic-runes">
         <div class="floating-rune">ᚠ</div>
@@ -199,9 +203,10 @@
     <header>
         <div class="stewie-notice">~ Na tom se pracuje, Stevie ~</div>
         <h1>Fantasy</h1>
+        <p class="larp-podtitul" data-larp-podtitul hidden></p>
     </header>
 
-    <main class="grimoire-container">
+    <main class="grimoire-container larp-deska">
         
         <div class="runic-border runic-left">
             <span>ᚠ</span><span>ᚨ</span><span>ᚱ</span><span>ᚲ</span><span>ᚷ</span><span>ᚹ</span><span>ᚺ</span><span>ᚾ</span><span>ᛁ</span><span>ᛃ</span>
@@ -210,26 +215,51 @@
         <div class="runic-border runic-right">
             <span>ᛇ</span><span>ᛈ</span><span>ᛉ</span><span>ᛊ</span><span>ᛏ</span><span>ᛒ</span><span>ᛖ</span><span>ᛗ</span><span>ᛚ</span><span>ᛟ</span>
         </div>
-        
-        <section class="lore-section">
-            <h2>Prastaré Letopisy</h2>
-            <div class="lore-text">
+
+        <!-- SOUHRN: termín, místo, obtížnost… (doplní js/larp-stranka.js z administrace) -->
+        <div class="larp-fakta" data-larp-fakta></div>
+
+        <!-- ZÁLOŽKY -->
+        <nav class="larp-zalozky" role="tablist" aria-label="Informace o LARPu">
+            <button role="tab" data-larp-zalozka="informace" aria-selected="true">Informace</button>
+            <button role="tab" data-larp-zalozka="pravidla" aria-selected="false">Pravidla</button>
+            <button role="tab" data-larp-zalozka="vybava" aria-selected="false">Co s sebou</button>
+            <button role="tab" data-larp-zalozka="obtiznost" aria-selected="false">Obtížnost</button>
+        </nav>
+
+        <section class="lore-section larp-panel" data-larp-panel="informace" role="tabpanel">
+            <h2 data-larp-nazev>Prastaré Letopisy</h2>
+            <div class="lore-text" data-larp-obsah="informace">
                 <p>Na tomto světě se momentálně intenzivně pracuje. Temné hvozdy se teprve formují, stará magie se probouzí k životu a pravidla se teprve vytesávají do kamene.</p>
                 <p>Budeme vás informovat hned, jakmile se brány plně otevřou a všechny detaily tohoto světa budou odhaleny. Děkujeme za trpělivost!</p>
             </div>
         </section>
 
-        <aside class="info-section">
-            <div class="crystal-card">
-                <h3>Stav Projektu</h3>
-                <p>Ve vývoji (Připravujeme pravidla a lore)</p>
-            </div>
-        </aside>
+        <section class="lore-section larp-panel" data-larp-panel="pravidla" role="tabpanel" hidden>
+            <h2>Pravidla</h2>
+            <div class="lore-text" data-larp-obsah="pravidla"><p>Pravidla právě sepisujeme. Brzy je tu najdete.</p></div>
+        </section>
 
+        <section class="lore-section larp-panel" data-larp-panel="vybava" role="tabpanel" hidden>
+            <h2>Co s sebou</h2>
+            <div class="lore-text" data-larp-obsah="vybava"><p>Seznam potřebných věcí doplníme s pravidly.</p></div>
+        </section>
+
+        <section class="lore-section larp-panel" data-larp-panel="obtiznost" role="tabpanel" hidden>
+            <h2>Obtížnost</h2>
+            <div class="larp-obtiznost" data-larp-obtiznost-meridlo></div>
+            <div class="lore-text" data-larp-obsah="obtiznost"><p>Obtížnost upřesníme, až bude hotový scénář.</p></div>
+        </section>
     </main>
 
+    <!-- PŘIHLÁŠKA (zatím "brzy") -->
+    <div class="larp-prihlaska">
+        <button class="btn-portal" disabled data-larp-prihlasit>Přihlásit se na LARP</button>
+        <p class="larp-prihlaska__info" data-larp-stav>Přihlašování spustíme brzy</p>
+    </div>
+
     <div class="portal-btn-container">
-        <a href="index.html" class="btn-portal">Návrat k Portálům</a>
+        <a href="index.html" class="btn-portal btn-portal--male">Návrat k Portálům</a>
     </div>
 
 </body>

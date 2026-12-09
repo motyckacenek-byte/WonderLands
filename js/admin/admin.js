@@ -1,29 +1,56 @@
 // ==========================================
 // ADMINISTRACE – hlavní soubor (admin.html)
-// Ověří, že je přihlášený admin, a zapne jednotlivé záložky.
-// Každá záložka má vlastní soubor ve složce js/admin/.
+// Ověří, že je přihlášený admin, a ovládá menu vlevo a lištu nahoře.
+// Každá sekce má vlastní soubor ve složce js/admin/.
 // ==========================================
 
+import { auth, signOut } from "../firebase.js";
 import { vyzadujPrihlaseni } from "../prihlaseny.js";
-import { spustObjednavky } from "./objednavky.js";
+import { spustPrehled } from "./prehled.js";
+import { spustObjednavky, hledatObjednavky } from "./objednavky.js";
 import { spustZbozi } from "./zbozi.js";
+import { spustZakazniky } from "./zakaznici.js";
+import { spustLarpy } from "./larpy.js";
 import { spustNastaveni } from "./nastaveni.js";
 import { spustAdminy } from "./admini.js";
+import { nactiObjednavky } from "./data.js";
 
 const { user, jeAdmin } = await vyzadujPrihlaseni();
 
 document.querySelector("[data-kontrola]").hidden = true;
+document.querySelector("[data-uzivatel]").textContent = user.email;
+document.querySelector("[data-odhlasit]").addEventListener("click", async () => {
+    await signOut(auth);
+    location.href = "index.html";
+});
+
+// Menu na mobilu (tlačítko ☰)
+document.querySelector("[data-prepnout-menu]").addEventListener("click", () => document.body.classList.toggle("menu-otevrene"));
 
 if (!jeAdmin) {
     document.querySelector("[data-zakazano]").hidden = false;
+    document.querySelector("[data-admin-menu]").hidden = true;
 } else {
     document.querySelector("[data-admin]").hidden = false;
 
-    // Záložky se načtou až při prvním otevření
+    const NAZVY = {
+        prehled: "Základní přehled",
+        objednavky: "Objednávky",
+        zbozi: "Zboží",
+        zakaznici: "Zákazníci",
+        larpy: "LARPy",
+        nastaveni: "Nastavení",
+        admini: "Admini"
+    };
+
+    // Sekce se načte až při prvním otevření
     const spusteno = new Set();
     const spoustece = {
+        prehled: () => spustPrehled(otevri),
         objednavky: () => spustObjednavky(),
         zbozi: () => spustZbozi(),
+        zakaznici: () => spustZakazniky(dotaz => { otevri("objednavky"); hledatObjednavky(dotaz); }),
+        larpy: () => spustLarpy(),
         nastaveni: () => spustNastaveni(),
         admini: () => spustAdminy(user)
     };
@@ -31,6 +58,9 @@ if (!jeAdmin) {
     function otevri(nazev) {
         document.querySelectorAll("[data-zalozka]").forEach(t => t.classList.toggle("aktivni", t.dataset.zalozka === nazev));
         document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== nazev);
+        document.querySelector("[data-nadpis-sekce]").textContent = NAZVY[nazev];
+        document.title = `${NAZVY[nazev]} – Administrace VondrLands`;
+        document.body.classList.remove("menu-otevrene");
         if (!spusteno.has(nazev)) {
             spusteno.add(nazev);
             spoustece[nazev]();
@@ -39,7 +69,27 @@ if (!jeAdmin) {
     }
 
     document.querySelectorAll("[data-zalozka]").forEach(t => t.addEventListener("click", () => otevri(t.dataset.zalozka)));
-    otevri(spoustece[location.hash.slice(1)] ? location.hash.slice(1) : "objednavky");
+    otevri(spoustece[location.hash.slice(1)] ? location.hash.slice(1) : "prehled");
+
+    // Hledání v horní liště → objednávky
+    document.querySelector("[data-hledat]").addEventListener("submit", e => {
+        e.preventDefault();
+        const dotaz = e.target.dotaz.value.trim();
+        otevri("objednavky");
+        hledatObjednavky(dotaz);
+    });
+
+    // Počet nových objednávek v menu
+    async function ukazPocetNovych() {
+        try {
+            const nove = (await nactiObjednavky()).filter(o => o.stav === "nova").length;
+            const odznak = document.querySelector("[data-pocet-novych]");
+            odznak.textContent = nove;
+            odznak.hidden = nove === 0;
+        } catch { /* nevadí */ }
+    }
+    window.addEventListener("objednavky-zmena", ukazPocetNovych);
+    ukazPocetNovych();
 }
 
 // Zavírání oken (křížek, tlačítko Zrušit, klávesa Esc, klik vedle okna)

@@ -3,14 +3,13 @@
 // Seznam objednávek, detail a změna stavu (nová → zaplacená → odeslaná → vyřízená).
 // ==========================================
 
-import {
-    db, collection, query, orderBy, limit, getDocs, doc, getDoc, updateDoc,
-    writeBatch, increment, serverTimestamp
-} from "../firebase.js";
+import { db, doc, getDoc, writeBatch, increment, serverTimestamp } from "../firebase.js";
 import { STAVY, formatCena, formatDatum, escapeHtml, oznameni, prelozChybu } from "../utils.js";
+import { nactiObjednavky, objednavkyZmeneny, normalizuj } from "./data.js";
 
 const seznam = document.querySelector("[data-seznam-objednavek]");
 const filtr = document.querySelector("[data-filtr-stav]");
+const hledani = document.querySelector("[data-hledat-objednavky]");
 const modal = document.querySelector("[data-modal-objednavka]");
 const obsahModalu = modal.querySelector("[data-obsah]");
 
@@ -18,7 +17,8 @@ let objednavky = [];
 
 export function spustObjednavky() {
     filtr.addEventListener("change", vykresli);
-    document.querySelector("[data-obnovit-objednavky]").addEventListener("click", nacti);
+    hledani.addEventListener("input", vykresli);
+    document.querySelector("[data-obnovit-objednavky]").addEventListener("click", () => nacti(true));
     seznam.addEventListener("click", e => {
         const radek = e.target.closest("[data-id]");
         if (radek) otevriDetail(radek.dataset.id);
@@ -26,11 +26,17 @@ export function spustObjednavky() {
     nacti();
 }
 
-async function nacti() {
+// Hledání z horní lišty: vyplní hledání a ukáže všechny objednávky
+export function hledatObjednavky(dotaz) {
+    hledani.value = dotaz;
+    filtr.value = "vse";
+    vykresli();
+}
+
+async function nacti(znovu = false) {
     seznam.innerHTML = `<p class="nacitani">Načítám…</p>`;
     try {
-        const snap = await getDocs(query(collection(db, "orders"), orderBy("vytvoreno", "desc"), limit(300)));
-        objednavky = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        objednavky = await nactiObjednavky(znovu);
         vykresli();
     } catch (chyba) {
         console.error(chyba);
@@ -39,35 +45,29 @@ async function nacti() {
 }
 
 function vykresli() {
-    const jenNevyrizene = filtr.value === "aktivni";
-    const zobrazit = objednavky.filter(o => !jenNevyrizene || !["vyrizena", "zrusena"].includes(o.stav));
+    const volba = filtr.value;
+    const dotaz = normalizuj(hledani.value.trim());
+    const zobrazit = objednavky
+        .filter(o => volba === "vse" ? true
+            : volba === "aktivni" ? !["vyrizena", "zrusena"].includes(o.stav)
+            : o.stav === volba)
+        .filter(o => !dotaz || normalizuj(`${o.cislo} ${o.zakaznik?.jmeno} ${o.email} ${o.zakaznik?.telefon}`).includes(dotaz));
 
     if (zobrazit.length === 0) {
-        seznam.innerHTML = `<p class="prazdne">${jenNevyrizene ? "Žádné nevyřízené objednávky 🎉" : "Zatím žádné objednávky."}</p>`;
+        seznam.innerHTML = `<p class="prazdne">${dotaz ? "Nic nenalezeno." : volba === "aktivni" ? "Žádné nevyřízené objednávky 🎉" : "Žádné objednávky."}</p>`;
         return;
     }
 
     seznam.innerHTML = `
         <div class="tabulka-obal">
         <table class="tabulka">
-            <tr><th>Číslo</th><th>Datum</th><th>Zákazník</th><th>Doprava</th><th>Platba</th><th>Celkem</th><th>Stav</th></tr>
-            ${zobrazit.map(o => {
-                const stav = STAVY[o.stav] || STAVY.nova;
-                return `<tr class="klikaci" data-id="${o.id}">
-                    <td><strong>${o.cislo}</strong></td>
-                    <td>${formatDatum(o.vytvoreno)}</td>
-                    <td>${escapeHtml(o.zakaznik?.jmeno)}</td>
-                    <td>${escapeHtml(o.doprava?.nazev)}</td>
-                    <td>${escapeHtml(o.platba?.nazev)}</td>
-                    <td>${formatCena(o.celkem)}</td>
-                    <td><span class="stitek" style="background:${stav.barva}">${stav.text}</span></td>
-                </tr>`;
-            }).join("")}
+            ${radkyTabulky(zobrazit)}
         </table>
         </div>`;
 }
 
-async function otevriDetail(id) {
+export async function otevriDetail(id) {
+    if (!objednavky.length) objednavky = await nactiObjednavky();
     const o = objednavky.find(x => x.id === id);
     if (!o) return;
 
@@ -167,10 +167,27 @@ async function ulozZmeny(e, o) {
         await batch.commit();
         Object.assign(o, zmeny, { upraveno: null });
         vykresli();
+        objednavkyZmeneny();
         modal.hidden = true;
         oznameni(`Objednávka č. ${o.cislo} uložena.`);
     } catch (chyba) {
         console.error(chyba);
         oznameni(prelozChybu(chyba), "chyba");
     }
+}
+
+// Řádky tabulky objednávek – používá je i Základní přehled
+export function radkyTabulky(seznamObjednavek) {
+    return `<tr><th>Číslo a datum</th><th>Jméno a příjmení</th><th>Doprava</th><th>Platba</th><th>Stav</th><th class="cislo">Cena</th></tr>
+        ${seznamObjednavek.map(o => {
+            const stav = STAVY[o.stav] || STAVY.nova;
+            return `<tr class="klikaci" data-id="${o.id}">
+                <td><strong>${o.cislo}</strong><small>${formatDatum(o.vytvoreno)}</small></td>
+                <td>${escapeHtml(o.zakaznik?.jmeno)}<small>${escapeHtml(o.email)}</small></td>
+                <td>${escapeHtml(o.doprava?.nazev)}</td>
+                <td>${escapeHtml(o.platba?.nazev)}</td>
+                <td><span class="stitek" style="background:${stav.barva}">${stav.text}</span></td>
+                <td class="cislo">${formatCena(o.celkem)}</td>
+            </tr>`;
+        }).join("")}`;
 }

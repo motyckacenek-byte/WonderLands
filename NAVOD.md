@@ -62,6 +62,7 @@ nepustí moduly JavaScriptu ze souboru). Možnosti:
   - `orders` – objednávky, `counters` – počítadlo čísel objednávek (číslo = variabilní symbol)
   - `users` – údaje zákazníků, `admins` – kdo je admin
   - `settings/shop` – nastavení obchodu
+  - `larpy` – obsah stránek jednotlivých světů (upravuje se v administraci → LARPy)
 - **Fotky** se zmenšují v prohlížeči a ukládají do databáze, takže stačí bezplatný tarif Spark.
 - **Sklad** se při objednávce sníží automaticky. Když objednávku zrušíte, administrace nabídne
   vrátit kusy zpět na sklad.
