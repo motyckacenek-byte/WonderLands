@@ -5,9 +5,11 @@
 import { db, doc, getDoc } from "./firebase.js";
 
 // Kategorie zboží – klíč se ukládá do databáze, text se ukazuje lidem
+// Pořadí tady = pořadí filtrů v obchodě. Novou kategorii přidáte novým řádkem.
 export const KATEGORIE = {
-    skicak: "Skicáky a knihy s obrázky",
-    obraz: "Obrazy na plátně"
+    obraz: "Obrazy na plátně",
+    skicak: "Skicáky",
+    kniha: "Knihy s ilustracemi"
 };
 
 // Stavy objednávky – pořadí je i pořadí, jak objednávka postupuje

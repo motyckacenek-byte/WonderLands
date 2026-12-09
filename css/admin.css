@@ -452,3 +452,17 @@ body.admin::before { opacity: 0.5; }
     .zbozi-paticka { margin: 0 -16px; padding: 14px 16px; }
     .zbozi-hlavicka { padding: 16px; }
 }
+
+/* Tlačítko koše v tabulce zboží */
+.tlacitko-smazat {
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.95rem;
+    opacity: 0.6;
+    transition: opacity 0.2s, border-color 0.2s, background 0.2s;
+}
+.tlacitko-smazat:hover { opacity: 1; border-color: var(--cervena); background: rgba(239, 68, 68, 0.15); }

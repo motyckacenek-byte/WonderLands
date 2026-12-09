@@ -25,7 +25,8 @@ const chybaBox = form.querySelector("[data-chyba]");
 // Předvyplněné parametry podle kategorie (dají se smazat nebo přepsat)
 const VYCHOZI_PARAMETRY = {
     obraz: ["Rozměry", "Technika", "Rok vzniku"],
-    skicak: ["Formát", "Počet stran", "Vazba"]
+    skicak: ["Formát", "Počet stran", "Papír"],
+    kniha: ["Formát", "Počet stran", "Vazba", "Jazyk"]
 };
 
 let produkty = [];
@@ -44,6 +45,8 @@ export function spustZbozi() {
     [hledani, filtrKategorie, filtrViditelnost].forEach(el => el.addEventListener("input", vykresli));
     seznam.addEventListener("click", e => {
         if (e.target.closest("[data-zverejnit]")) return;
+        const smazat = e.target.closest("[data-smazat-radek]");
+        if (smazat) return smazProdukt(produkty.find(p => p.id === smazat.dataset.smazatRadek));
         const radek = e.target.closest("[data-upravit]");
         if (radek) otevri(produkty.find(p => p.id === radek.dataset.upravit));
     });
@@ -166,7 +169,7 @@ function vykresli() {
         <p class="pole__napoveda" style="margin-bottom:10px">Zobrazeno ${zobrazit.length} z ${produkty.length}. Kliknutím na řádek zboží upravíte.</p>
         <div class="tabulka-obal">
         <table class="tabulka">
-            <tr><th></th><th>Název</th><th>Kategorie</th><th class="cislo">Cena</th><th class="cislo">Skladem</th><th>Zveřejněno</th></tr>
+            <tr><th></th><th>Název</th><th>Kategorie</th><th class="cislo">Cena</th><th class="cislo">Skladem</th><th>Zveřejněno</th><th></th></tr>
             ${zobrazit.map(p => `<tr class="klikaci" data-upravit="${p.id}">
                 <td><div class="tabulka__nahled" style="background-image:url('${p.nahled || ""}')"></div></td>
                 <td><strong>${escapeHtml(p.nazev)}</strong>${p.kod ? `<small class="kod">${escapeHtml(p.kod)}</small>` : ""}</td>
@@ -174,6 +177,7 @@ function vykresli() {
                 <td class="cislo">${formatCena(p.cena)}</td>
                 <td class="cislo">${p.sklad > 0 ? `${p.sklad} ks` : `<span style="color:#fca5a5">vyprodáno</span>`}</td>
                 <td><label class="prepinac" title="Zveřejnit / skrýt"><input type="checkbox" data-zverejnit="${p.id}" ${p.aktivni ? "checked" : ""}><span class="prepinac__kolejnice"></span></label></td>
+                <td><button class="tlacitko-smazat" data-smazat-radek="${p.id}" title="Smazat zboží" aria-label="Smazat ${escapeHtml(p.nazev)}">🗑</button></td>
             </tr>`).join("")}
         </table>
         </div>`;
@@ -368,17 +372,22 @@ function duplikuj() {
     oznameni("Údaje zkopírovány – přidejte fotky a uložte.");
 }
 
-async function smaz() {
-    if (!upravovany) return;
-    if (!confirm(`Opravdu smazat „${upravovany.nazev}“? Pokud už se prodal, je lepší ho jen skrýt (vypnout „Zveřejněno“).`)) return;
+function smaz() {
+    if (upravovany) smazProdukt(upravovany);
+}
+
+// Smazání zboží i s fotkami (z tabulky i z okna úpravy)
+async function smazProdukt(produkt) {
+    if (!produkt) return;
+    if (!confirm(`Opravdu smazat „${produkt.nazev}“?\n\nSmaže se i s fotkami a nejde to vrátit. Pokud už se prodal, je lepší ho jen skrýt (vypnout „Zveřejněno“) – v objednávkách zůstane i tak.`)) return;
     try {
-        await deleteDoc(doc(db, "products", upravovany.id));
-        await Promise.all((upravovany.obrazky || []).map(id => smazFotku(id).catch(() => {})));
+        await deleteDoc(doc(db, "products", produkt.id));
+        await Promise.all((produkt.obrazky || []).map(id => smazFotku(id).catch(() => {})));
         modal.hidden = true;
-        oznameni("Zboží smazáno.");
+        oznameni(`„${produkt.nazev}“ smazáno.`);
         nacti();
     } catch (chyba) {
-        ukazChybu(prelozChybu(chyba));
+        oznameni(prelozChybu(chyba), "chyba");
     }
 }
 
