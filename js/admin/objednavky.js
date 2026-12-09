@@ -152,7 +152,11 @@ export async function otevriDetail(id) {
                 <label>Interní poznámka (zákazník ji nevidí)</label>
                 <input name="interniPoznamka" value="${escapeHtml(o.interniPoznamka || "")}">
             </div>
-            <div><button type="submit" class="tlacitko">Uložit změny</button></div>
+            <div class="zbozi-paticka__tlacitka">
+                <button type="submit" class="tlacitko">Uložit změny</button>
+                <span style="flex:1"></span>
+                <button type="button" class="tlacitko tlacitko--cervene tlacitko--male" data-smazat-objednavku>Smazat objednávku</button>
+            </div>
         </form>
 
         <br>
@@ -194,6 +198,7 @@ export async function otevriDetail(id) {
     `;
 
     obsahModalu.querySelector("[data-zmena-stavu]").addEventListener("submit", e => ulozZmeny(e, o));
+    obsahModalu.querySelector("[data-smazat-objednavku]").addEventListener("click", () => smazObjednavku(o));
     modal.hidden = false;
 }
 
@@ -247,4 +252,24 @@ export function radkyTabulky(seznamObjednavek, vybrane = null) {
                 <td class="cislo">${formatCena(o.celkem)}</td>
             </tr>`;
         }).join("")}`;
+}
+
+// Smazání objednávky (např. zkušební nebo duplicitní). Nejde vrátit.
+async function smazObjednavku(o) {
+    if (!confirm(`Opravdu smazat objednávku č. ${o.cislo}?\n\nZmizí i ze statistik a nejde to vrátit. Běžné objednávky je lepší jen zrušit (stav „Zrušená“).`)) return;
+    const vratitSklad = o.stav !== "zrusena" && confirm("Vrátit objednané kusy zpět na sklad?");
+    try {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "orders", o.id));
+        if (vratitSklad) o.polozky.forEach(p => batch.update(doc(db, "products", p.produktId), { sklad: increment(p.pocet) }));
+        await batch.commit();
+        objednavky.splice(objednavky.indexOf(o), 1);
+        vybrane.delete(o.id);
+        modal.hidden = true;
+        vykresli();
+        objednavkyZmeneny();
+        oznameni(`Objednávka č. ${o.cislo} smazána.`);
+    } catch (chyba) {
+        oznameni(prelozChybu(chyba), "chyba");
+    }
 }

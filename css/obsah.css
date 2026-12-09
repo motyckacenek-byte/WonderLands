@@ -236,3 +236,20 @@
 .hra__text h3 { font-family: 'Arial Black', 'Arial', sans-serif; font-size: 1.5rem; color: #fff; }
 .hra__zanr { color: #a855f7; font: bold 0.8rem 'Arial', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
 .hra__text p:not(.hra__zanr) { color: #aaa; font-family: 'Arial', sans-serif; line-height: 1.6; flex: 1; }
+
+/* Obal s fotkou (O projektu) – ztmavená fotka s nápisem */
+.hra__obal--foto {
+    background-size: cover;
+    background-position: center 25%;
+}
+.hra__obal--foto::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(5, 5, 5, 0.85), rgba(5, 5, 5, 0.25));
+}
+.hra__obal--foto .hra__nazev-obalu { font-family: 'Arial Black', 'Arial', sans-serif; letter-spacing: 4px; text-transform: uppercase; }
+
+/* Čtyři karty na stránce O projektu – dvě vedle sebe */
+.hry-mrizka--dve { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 700px) { .hry-mrizka--dve { grid-template-columns: 1fr; } }
