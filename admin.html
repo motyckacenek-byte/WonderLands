@@ -39,6 +39,7 @@
         <button data-zalozka="larpy"><span class="admin-menu__ikona">⚔</span>LARPy</button>
         <button data-zalozka="ucastnici" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Přihlášení účastníci<b class="admin-menu__pocet" data-pocet-zprav hidden></b></button>
         <button data-zalozka="legendy" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Legendy hráčů</button>
+        <button data-zalozka="zajemci"><span class="admin-menu__ikona">✉</span>Zájemci<b class="admin-menu__pocet" data-pocet-zajemcu hidden></b></button>
         <div class="admin-menu__oddelovac"></div>
         <button data-zalozka="nastaveni"><span class="admin-menu__ikona">⚙</span>Nastavení</button>
         <button data-zalozka="admini"><span class="admin-menu__ikona">♛</span>Admini</button>
@@ -196,6 +197,22 @@
             <section class="panel-zalozky" data-panel="legendy" hidden>
                 <p class="pole__napoveda" style="margin-bottom:20px">Legendy, které poslali hráči z hráčského profilu. Schválené se zobrazí na stránce světa v záložce Legendy.</p>
                 <div class="karta" data-seznam-legend><p class="nacitani">Načítám…</p></div>
+            </section>
+
+            <!-- ============ ZÁJEMCI (tým, dobrovolníci) ============ -->
+            <section class="panel-zalozky" data-panel="zajemci" hidden>
+                <div class="lista">
+                    <div class="pole">
+                    <label for="zajemci-typ">Typ:&nbsp;</label>
+                    <select id="zajemci-typ" data-zajemci-typ>
+                        <option value="vse">Všichni</option>
+                        <option value="tym">Do týmu Game Studia</option>
+                        <option value="dobrovolnik">Dobrovolníci na LARPy</option>
+                    </select>
+                    </div>
+                    <label class="zaskrtavatko"><input type="checkbox" data-zajemci-vyrizene> Ukázat i vyřízené</label>
+                </div>
+                <div class="karta" data-seznam-zajemcu><p class="nacitani">Načítám…</p></div>
             </section>
 
             <!-- ============ NASTAVENÍ ============ -->

@@ -253,3 +253,45 @@
 /* Čtyři karty na stránce O projektu – dvě vedle sebe */
 .hry-mrizka--dve { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 700px) { .hry-mrizka--dve { grid-template-columns: 1fr; } }
+
+/* --- Formulář „Přidej se do týmu“ (studio) a podobné --- */
+.formular-tym { display: grid; gap: 16px; margin-top: 24px; }
+.formular-tym__radek { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.formular-tym label {
+    display: grid;
+    gap: 6px;
+    font: 700 0.95rem 'Rajdhani', 'Arial', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #999;
+}
+.formular-tym input, .formular-tym select, .formular-tym textarea {
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #eee;
+    font: 1rem 'Arial', sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.formular-tym input:focus, .formular-tym select:focus, .formular-tym textarea:focus { outline: none; border-color: #a855f7; }
+.formular-tym__past { position: absolute; left: -9999px; }
+.formular-tym__tlacitko {
+    justify-self: start;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 8px;
+    background: #a855f7;
+    color: #fff;
+    font: 1rem 'Arial Black', 'Arial', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.formular-tym__tlacitko:hover { background: #9333ea; }
+.formular-tym__tlacitko:disabled { opacity: 0.5; cursor: wait; }
+.about-block .formular-tym__hlaska { margin: 0; font-size: 1rem; }
+.formular-tym__hlaska--ok { color: #0fa !important; }
+.formular-tym__hlaska--chyba { color: #ff6b6b !important; }
+@media (max-width: 600px) { .formular-tym__radek { grid-template-columns: 1fr; } }

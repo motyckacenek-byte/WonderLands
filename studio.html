@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VONDRLANDS Game Studio – hry</title>
-    <meta name="description" content="VONDRLANDS Game Studio – herní odnož projektu VONDRLANDS. Vyvíjíme getGred, sci-fi vesmírnou zastavárnu, a 1001 úkolů, skákačku o rytíři a jeho panošovi.">
+    <meta name="description" content="VONDRLANDS Game Studio – herní odnož projektu VONDRLANDS. Vyvíjíme getGred, sci-fi vesmírnou zastavárnu, a 111 úkolů, skákačku o rytíři a jeho panošovi.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +16,7 @@
     <script src="layout.js" defer></script>
     <!-- Tajemství: klik na slovo GAME v nadpisu spustí hru -->
     <script type="module" src="js/vez/spusteni.js"></script>
+    <script type="module" src="js/zajemci.js"></script>
 </head>
 <body>
 
@@ -57,21 +58,48 @@
                     </div>
                 </a>
 
-                <a href="1001-ukolu.html" class="hra">
+                <a href="111-ukolu.html" class="hra">
                     <div class="hra__obal hra__obal--ukoly" aria-hidden="true">
-                        <span class="hra__nazev-obalu" style="font-family:'MedievalSharp', serif; color:#ffd66b; text-shadow:0 0 18px #c58b00">1001 úkolů</span>
+                        <span class="hra__nazev-obalu" style="font-family:'MedievalSharp', serif; color:#ffd66b; text-shadow:0 0 18px #c58b00">111 úkolů</span>
                         <span class="hra__podnazev-obalu" style="color:#ffd66b">Rytíř a jeho panoš</span>
                     </div>
                     <div class="hra__text">
                         <span class="stitek-stav">Ve vývoji</span>
-                        <h3>1001 úkolů</h3>
+                        <h3>111 úkolů</h3>
                         <p class="hra__zanr">Skákačka · dobrodružství</p>
-                        <p>Rytíř a jeho věrný panoš se vydávají do světa, kde na ně čeká tisíc a jeden úkol. Skákej, bojuj a pomáhej – ať je i panoš jednou rytířem.</p>
+                        <p>Rytíř a jeho věrný panoš se vydávají do světa, kde na ně čeká sto jedenáct úkolů. Skákej, bojuj a pomáhej – ať je i panoš jednou rytířem.</p>
                         <span class="card-click-hint">Více o hře ➔</span>
                     </div>
                 </a>
 
             </div>
+
+            <!-- PŘIDEJ SE DO TÝMU: odeslané formuláře najdete v administraci v sekci Zájemci -->
+            <article class="info-card about-block" id="tym">
+                <h2>Přidej se do týmu</h2>
+                <p>Hledáme lidi, kteří chtějí tvořit hry s námi: programátory, grafiky, hudebníky, spisovatele i testery. Nemusíš být profík, stačí chuť. Napiš nám a ozveme se.</p>
+                <form class="formular-tym" data-formular-tym novalidate>
+                    <div class="formular-tym__radek">
+                        <label>Jméno nebo přezdívka<input name="jmeno" maxlength="80" required autocomplete="name"></label>
+                        <label>E-mail<input name="email" type="email" maxlength="120" required autocomplete="email"></label>
+                    </div>
+                    <label>Čím bys mohl/a přispět
+                        <select name="role">
+                            <option>Programování</option>
+                            <option>Grafika a animace</option>
+                            <option>Hudba a zvuky</option>
+                            <option>Příběh a texty</option>
+                            <option>Testování her</option>
+                            <option>Něco jiného</option>
+                        </select>
+                    </label>
+                    <label>Pár slov o sobě (co umíš, co tě baví, odkaz na ukázky)<textarea name="zprava" rows="4" maxlength="2000" required></textarea></label>
+                    <!-- Past na roboty: člověk tohle pole nevidí ani nevyplní -->
+                    <label class="formular-tym__past" aria-hidden="true">Nevyplňovat<input name="web" tabindex="-1" autocomplete="off"></label>
+                    <p class="formular-tym__hlaska" data-hlaska hidden></p>
+                    <button type="submit" class="formular-tym__tlacitko">Odeslat</button>
+                </form>
+            </article>
 
             <a href="index.html" class="about-back">← Zpět na úvod</a>
         </div>
