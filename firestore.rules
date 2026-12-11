@@ -283,6 +283,23 @@ service cloud.firestore {
       allow delete: if jeAdmin() || (prihlasen() && resource.data.uid == request.auth.uid);
     }
 
+    // ---------- ANALYTIKA (zapisuje js/analytika.js jen se souhlasem návštěvníka) ----------
+    // Denní souhrn: kdokoli smí jen přičítat do povolených skupin, číst jen admin
+    match /analytika/{den} {
+      allow read, delete: if jeAdmin();
+      allow create, update: if den.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['navstevy', 'navstevnici', 'stranky', 'kliky', 'udalosti', 'zdroje', 'produkty', 'zarizeni'])
+        && request.resource.data.get('navstevy', 0) >= (resource == null ? 0 : resource.data.get('navstevy', 0));
+    }
+
+    // Aktivita přihlášeného uživatele (kam chodí, na co kliká) – píše jen on sám, čte admin
+    match /aktivita/{uid} {
+      allow read, delete: if jeAdmin();
+      allow create, update: if prihlasen() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['stranky', 'kliky', 'udalosti', 'produkty', 'navstevy', 'email', 'posledni'])
+        && request.resource.data.posledni == request.time;
+    }
+
     // ---------- ZÁJEMCI: DO TÝMU (bez přihlášení) A DOBROVOLNÍCI ----------
     match /zajemci/{id} {
       allow read, update, delete: if jeAdmin();

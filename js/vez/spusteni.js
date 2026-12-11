@@ -6,7 +6,7 @@
 
 import { vytvorHru, NASTAVENI } from "./hra.js";
 import { vyzvednoutOdmenu, cekaNaVyzvednuti } from "./odmena.js";
-import { nactiNastaveni, escapeHtml } from "../utils.js";
+import { nactiNastaveni, escapeHtml, udalost } from "../utils.js";
 
 const spoustec = document.querySelector("[data-tajna-hra]");
 
@@ -34,6 +34,7 @@ const rekord = () => { try { return Number(localStorage.getItem(KLIC_REKORD)) ||
 
 const hra = vytvorHru(okno.querySelector("[data-vez-platno]"), {
     konec: patro => {
+        udalost("tajna-hra-konec");
         if (patro > rekord()) try { localStorage.setItem(KLIC_REKORD, patro); } catch {}
         ukazObrazovku(`
             <h2>Konec hry</h2>
@@ -41,7 +42,7 @@ const hra = vytvorHru(okno.querySelector("[data-vez-platno]"), {
             <p>Tvůj rekord: ${rekord()} / ${NASTAVENI.pater}</p>
             <button class="vez__tlacitko" data-vez-start>Hrát znovu</button>`);
     },
-    vyhra: () => ukazVyhru()
+    vyhra: () => { udalost("tajna-hra-vyhra"); ukazVyhru(); }
 });
 
 function ukazObrazovku(html) {
@@ -94,6 +95,7 @@ async function ukazVyhru() {
 
 // --- Otevření a zavření ---
 function otevri() {
+    udalost("tajna-hra-nalezena");
     okno.hidden = false;
     document.body.classList.add("vez-otevrena");
     if (cekaNaVyzvednuti()) ukazVyhru(); else ukazUvod();
@@ -110,6 +112,7 @@ okno.querySelector("[data-vez-zavrit]").addEventListener("click", zavri);
 okno.addEventListener("click", e => {
     if (e.target.closest("[data-vez-start]")) {
         obrazovka.hidden = true;
+        udalost("tajna-hra-spusteni");
         hra.start();
     }
 });
@@ -133,6 +136,7 @@ function klavesa(e, stisknuto) {
     hra.ovladani[akce] = stisknuto;
     if (stisknuto && akce === "skok" && hra.stav !== "hraje" && !obrazovka.hidden && obrazovka.querySelector("[data-vez-start]")) {
         obrazovka.hidden = true;
+        udalost("tajna-hra-spusteni");
         hra.start();
     }
 }

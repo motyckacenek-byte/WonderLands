@@ -499,3 +499,43 @@ body.admin::before { opacity: 0.5; }
 .legenda-admin:last-child { border-bottom: none; }
 .legenda-admin p { white-space: pre-line; color: #ccc; margin: 6px 0 10px; }
 @media (max-width: 700px) { .ucastnik__mrizka { grid-template-columns: 1fr; } }
+
+/* ==========================================
+   ANALYTIKA
+   ========================================== */
+.analytika-lista { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.analytika-pod { display: flex; flex-wrap: wrap; gap: 6px; }
+.analytika-pod button {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    background: transparent;
+    color: #aaa;
+    font: bold 0.85rem Arial, sans-serif;
+    cursor: pointer;
+}
+.analytika-pod button:hover { color: #fff; }
+.analytika-pod button.aktivni { background: rgba(168, 85, 247, 0.18); border-color: #a855f7; color: #fff; }
+.analytika-mrizka { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.analytika-mrizka .karta { margin: 0; }
+.analytika-mrizka--cela { grid-column: 1 / -1; }
+.karta h3.analytika-nadpis { font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-bottom: 14px; }
+
+.graf { width: 100%; height: auto; display: block; }
+.graf__mrizka { stroke: rgba(255, 255, 255, 0.07); }
+.graf__osa { fill: #888; font: 11px Arial, sans-serif; }
+.graf__kriz { stroke: rgba(255, 255, 255, 0.25); opacity: 0; }
+.graf__bod { opacity: 0; }
+.graf__den:hover .graf__kriz, .graf__den:hover .graf__bod { opacity: 1; }
+.graf__legenda { display: flex; gap: 18px; margin-bottom: 8px; font-size: 0.85rem; color: #bbb; }
+.graf__legenda i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+.sloupce { display: grid; gap: 8px; }
+.sloupce__radek { display: grid; grid-template-columns: minmax(120px, 38%) 1fr 54px; gap: 12px; align-items: center; font-size: 0.88rem; }
+.sloupce__nazev { color: #ccc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sloupce__pruh { height: 10px; background: rgba(255, 255, 255, 0.04); border-radius: 0 4px 4px 0; }
+.sloupce__pruh i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.sloupce__cislo { text-align: right; color: #fff; font-weight: bold; font-variant-numeric: tabular-nums; }
+
+.uzivatel-hledat { width: 100%; max-width: 320px; margin-bottom: 14px; padding: 9px 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; background: rgba(0, 0, 0, 0.4); color: inherit; font: inherit; }
+@media (max-width: 900px) { .analytika-mrizka { grid-template-columns: 1fr; } }

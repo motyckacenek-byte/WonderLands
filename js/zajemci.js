@@ -5,7 +5,7 @@
 // ==========================================
 
 import { db, addDoc, collection, serverTimestamp } from "./firebase.js";
-import { prelozChybu } from "./utils.js";
+import { prelozChybu, udalost } from "./utils.js";
 
 const form = document.querySelector("[data-formular-tym]");
 const hlaska = form?.querySelector("[data-hlaska]");
@@ -41,7 +41,7 @@ form?.addEventListener("submit", async e => {
         });
         form.reset();
         ukaz("Díky! Ozveme se ti na e-mail.", true);
-        document.dispatchEvent(new CustomEvent("vondrlands:udalost", { detail: "tym-formular" }));
+        udalost("tym-formular");
     } catch (chyba) {
         console.error(chyba);
         ukaz(`Odeslání se nepovedlo: ${prelozChybu(chyba)}`, false);

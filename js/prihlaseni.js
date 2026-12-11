@@ -8,7 +8,7 @@ import {
     GoogleAuthProvider, signInWithPopup, doc, getDoc, setDoc, serverTimestamp
 } from "./firebase.js";
 import { pockejNaUzivatele } from "./prihlaseny.js";
-import { prelozChybu, parametr } from "./utils.js";
+import { prelozChybu, parametr, udalost } from "./utils.js";
 
 const hlaska = document.querySelector("[data-hlaska]");
 const formPrihlaseni = document.querySelector('[data-panel="prihlaseni"]');
@@ -67,6 +67,7 @@ formPrihlaseni.addEventListener("submit", async e => {
     tlacitko.disabled = true;
     try {
         await signInWithEmailAndPassword(auth, data.get("email").trim(), data.get("heslo"));
+        udalost("prihlaseni");
         await poPrihlaseni();
     } catch (chyba) {
         ukazHlasku(prelozChybu(chyba));
@@ -106,6 +107,7 @@ formRegistrace.addEventListener("submit", async e => {
     try {
         const { user } = await createUserWithEmailAndPassword(auth, data.get("email").trim(), data.get("heslo"));
         await updateProfile(user, { displayName: jmeno });
+        udalost("registrace");
         await ulozProfil(user, jmeno);
         await sendEmailVerification(user).catch(() => {}); // ověřovací e-mail, když se nepovede, nevadí
         await poPrihlaseni();
@@ -121,6 +123,7 @@ document.querySelector("[data-google]").addEventListener("click", async () => {
     try {
         const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
         await ulozProfil(user, user.displayName);
+        udalost("prihlaseni-google");
         await poPrihlaseni();
     } catch (chyba) {
         ukazHlasku(prelozChybu(chyba));

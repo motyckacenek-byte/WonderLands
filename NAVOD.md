@@ -103,3 +103,9 @@ Svět Loupežnický les funguje jako původní RATALARP portál. Ostatní světy
 - **Rank za LARPy a historie:** po akci v **LARPy → Ukončit běh**. Hráči se zaplacenou přihláškou se zapíšou do historie a přihlášky se smažou, aby šlo otevřít další běh. Hodnotit se navzájem mohou jen hráči ze stejného běhu.
 - V hráčském profilu LARPu (`larp-profil.html`) je záložka **Spoluhráči**. Jsou v ní jen hráči s aktivním hráčským profilem, s postavou a hodnocením.
 - Tiery se nastavují v `js/hraci.js` (PRAHY).
+
+## Analytika
+
+- Web sbírá návštěvnost **jen se souhlasem** návštěvníka. Při první návštěvě se ukáže lišta dole a v patičce je odkaz „Nastavení soukromí“. Lidé, kteří analytiku nepovolí, se nezapočítají, takže čísla budou vždycky trochu nižší než skutečnost.
+- **Administrace → Analytika** má záložky Přehled, Stránky, Kliky, Události (registrace, objednávky, tajná hra…), Zdroje a zařízení, Produkty a Uživatelé. Uživatele jde rozkliknout: uvidíte, kam chodí, na co klikají a co objednali, a můžete jim upravit hráčský profil.
+- Data se ukládají po dnech do `analytika/RRRR-MM-DD` a u přihlášených do `aktivita/{uid}`. Novou událost přidáte v kódu voláním `udalost("nazev")` z `js/utils.js` a její český název doplníte do `UDALOSTI` v `js/admin/analytika.js`.

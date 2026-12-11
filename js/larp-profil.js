@@ -14,7 +14,7 @@ import {
     auth, db, onAuthStateChanged, doc, getDoc, getDocs, updateDoc, addDoc, collection,
     query, where, serverTimestamp, runTransaction, writeBatch
 } from "./firebase.js";
-import { escapeHtml, formatCena, formatDatum, oznameni, prelozChybu, parametr, nactiNastaveni } from "./utils.js";
+import { escapeHtml, formatCena, formatDatum, oznameni, prelozChybu, parametr, nactiNastaveni, udalost } from "./utils.js";
 import { SVETY, STAVY_PRIHLASKY } from "./larpy-data.js";
 import { vytvorSpayd, qrSvg, cisloUctuNaIban } from "./qr-platba.js";
 import { avatarHtml, hvezdyHtml, nactiHrace, nactiHodnoceni, zapisUcastnika } from "./hraci.js";
@@ -229,6 +229,7 @@ formUdaje.addEventListener("submit", async e => {
         } else {
             await zalozPrihlasku(udaje);
             aktualizujSpoluhrace();
+            udalost("larp-prihlaska");
             oznameni("Jsi přihlášený/á! Teď si vyber postavu.");
             otevriZalozku("postava");
         }
@@ -455,6 +456,7 @@ async function vyberPostavu(idPostavy) {
 }
 
 function dokoncenaZmena(text) {
+    udalost("larp-vyber-postavy");
     aktualizujSpoluhrace();
     menimPostavu = false;
     vybranaFrakce = null;
@@ -591,6 +593,7 @@ formZprava.addEventListener("submit", async e => {
             prectenoHrac: true
         });
         formZprava.reset();
+        udalost("larp-zprava");
         await nactiZpravy();
     } catch (chyba) {
         oznameni(prelozChybu(chyba), "chyba");
@@ -638,6 +641,7 @@ formLegenda.addEventListener("submit", async e => {
             vytvoreno: serverTimestamp()
         });
         formLegenda.reset();
+        udalost("larp-legenda");
         oznameni("Legenda odeslána ke schválení.");
         nactiLegendy();
     } catch (chyba) {

@@ -7,7 +7,7 @@ import {
 } from "./firebase.js";
 import { pockejNaUzivatele } from "./prihlaseny.js";
 import { nactiKosik, zmenitPocet, vyprazdnitKosik } from "./kosik-data.js";
-import { nactiNastaveni, formatCena, escapeHtml, prelozChybu } from "./utils.js";
+import { nactiNastaveni, formatCena, escapeHtml, prelozChybu, udalost } from "./utils.js";
 
 const form = document.querySelector("[data-objednavka]");
 const prazdny = document.querySelector("[data-prazdny]");
@@ -233,6 +233,7 @@ form.addEventListener("submit", async e => {
         const idObjednavky = await vytvorObjednavku();
         if (form.ulozit.checked) await ulozProfil();
         vyprazdnitKosik();
+        udalost("objednavka");
         location.href = `objednavka.html?id=${idObjednavky}&nova=1`;
     } catch (chyba) {
         console.error(chyba);
