@@ -4,6 +4,25 @@
 // ==========================================
 
 import { db, doc, getDoc, writeBatch, increment, serverTimestamp } from "../firebase.js";
+
+// Zaplacené/odeslané/vyřízené objednávky se počítají do ranku hráče (hraciStaty).
+// Příznak "zapocitano" hlídá, aby se jedna objednávka nezapočítala dvakrát.
+const ZAPOCITAT = ["zaplacena", "odeslana", "pripravena", "vyrizena"];
+function zapocitejDoRanku(batch, o, novyStav) {
+    if (!o.uzivatelId) return null;
+    const ref = doc(db, "hraciStaty", o.uzivatelId);
+    if (ZAPOCITAT.includes(novyStav) && !o.zapocitano) {
+        batch.update(doc(db, "orders", o.id), { zapocitano: true });
+        batch.set(ref, { objednavky: increment(1), utraceno: increment(Number(o.celkem) || 0) }, { merge: true });
+        return true;
+    }
+    if (novyStav === "zrusena" && o.zapocitano) {
+        batch.update(doc(db, "orders", o.id), { zapocitano: false });
+        batch.set(ref, { objednavky: increment(-1), utraceno: increment(-(Number(o.celkem) || 0)) }, { merge: true });
+        return false;
+    }
+    return null;
+}
 import { STAVY, formatCena, formatDatum, escapeHtml, oznameni, prelozChybu } from "../utils.js";
 import { nactiObjednavky, objednavkyZmeneny, normalizuj } from "./data.js";
 
@@ -63,9 +82,19 @@ async function zmenStavVybranych(stav) {
     if (!ids.length) return;
     try {
         const batch = writeBatch(db);
-        ids.forEach(id => batch.update(doc(db, "orders", id), { stav, upraveno: serverTimestamp() }));
+        const zmenyRanku = {};
+        ids.forEach(id => {
+            batch.update(doc(db, "orders", id), { stav, upraveno: serverTimestamp() });
+            const o = objednavky.find(x => x.id === id);
+            if (o) zmenyRanku[id] = zapocitejDoRanku(batch, o, stav);
+        });
         await batch.commit();
-        ids.forEach(id => { const o = objednavky.find(x => x.id === id); if (o) o.stav = stav; });
+        ids.forEach(id => {
+            const o = objednavky.find(x => x.id === id);
+            if (!o) return;
+            o.stav = stav;
+            if (zmenyRanku[id] !== null && zmenyRanku[id] !== undefined) o.zapocitano = zmenyRanku[id];
+        });
         vybrane.clear();
         vykresli();
         objednavkyZmeneny();
@@ -217,6 +246,7 @@ async function ulozZmeny(e, o) {
     try {
         const batch = writeBatch(db);
         batch.update(doc(db, "orders", o.id), zmeny);
+        const zapocitano = zapocitejDoRanku(batch, o, novyStav);
 
         // Při zrušení nabídneme vrácení kusů zpět na sklad
         if (novyStav === "zrusena" && o.stav !== "zrusena" &&
@@ -226,6 +256,7 @@ async function ulozZmeny(e, o) {
 
         await batch.commit();
         Object.assign(o, zmeny, { upraveno: null });
+        if (zapocitano !== null) o.zapocitano = zapocitano;
         vykresli();
         objednavkyZmeneny();
         modal.hidden = true;

@@ -6,7 +6,7 @@
 // ==========================================
 
 import {
-    db, collection, getDocs, doc, updateDoc, addDoc, writeBatch, serverTimestamp, query, where
+    db, collection, getDocs, doc, updateDoc, addDoc, deleteDoc, writeBatch, serverTimestamp, query, where
 } from "../firebase.js";
 import { formatDatum, formatCena, escapeHtml, oznameni, prelozChybu } from "../utils.js";
 import { SVETY, STAVY_PRIHLASKY } from "../larpy-data.js";
@@ -259,6 +259,7 @@ async function klikVDetailu(e) {
             const zmena = { frakce: null, postava: null, postavaNazev: "", vlastni: null, vlastniSchvalena: false, upraveno: serverTimestamp() };
             davka.update(doc(db, "prihlasky", p.id), zmena);
             await davka.commit();
+            updateDoc(doc(db, "ucastnici", `${p.larp}_${p.uzivatelId}`), { postavaNazev: "", frakce: null }).catch(() => {});
             Object.assign(p, zmena);
             oznameni("Postava uvolněna.");
             vykresli();
@@ -272,6 +273,8 @@ async function klikVDetailu(e) {
 async function uloz(id, zmena, zprava) {
     try {
         await updateDoc(doc(db, "prihlasky", id), { ...zmena, upraveno: serverTimestamp() });
+        const p = prihlasky.find(x => x.id === id);
+        if (zmena.stav === "zrusena") deleteDoc(doc(db, "ucastnici", `${p.larp}_${p.uzivatelId}`)).catch(() => {});
         Object.assign(prihlasky.find(p => p.id === id), zmena);
         oznameni(zprava);
         vykresli();

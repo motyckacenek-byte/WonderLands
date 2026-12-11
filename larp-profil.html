@@ -8,6 +8,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/shop.css">
     <link rel="stylesheet" href="css/profil.css">
+    <link rel="stylesheet" href="css/hraci.css">
     <link rel="stylesheet" href="layout.css">
     <script src="layout.js" defer></script>
     <script type="module" src="js/larp-profil.js"></script>
@@ -32,6 +33,7 @@
                 <button data-zalozka="platba">Platba</button>
                 <button data-zalozka="zpravy">Zprávy <span class="profil-odznak" data-odznak-zprav hidden></span></button>
                 <button data-zalozka="legenda">Legenda</button>
+                <button data-zalozka="spoluhraci">Spoluhráči</button>
             </div>
 
             <!-- OSOBNÍ ÚDAJE -->
@@ -161,6 +163,15 @@
                         <textarea name="text" rows="2" maxlength="2000" placeholder="Napiš zprávu…" required></textarea>
                         <button class="tlacitko" type="submit">Odeslat</button>
                     </form>
+                </div>
+            </section>
+
+            <!-- SPOLUHRÁČI (jen hráči s aktivním hráčským profilem) -->
+            <section class="panel-zalozky" data-panel="spoluhraci" hidden>
+                <div class="karta">
+                    <h2>Kdo další jede</h2>
+                    <p class="pole__napoveda">Hráči s aktivním hráčským profilem, kteří jsou na tento LARP přihlášení. Kliknutím otevřeš jejich profil.</p>
+                    <div data-spoluhraci><p class="nacitani">Načítám…</p></div>
                 </div>
             </section>
 

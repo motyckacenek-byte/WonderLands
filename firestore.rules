@@ -219,6 +219,70 @@ service cloud.firestore {
       allow delete: if jeAdmin() || (prihlasen() && resource.data.uid == request.auth.uid && resource.data.stav == 'ceka');
     }
 
+    // ---------- HRÁČSKÉ PROFILY ----------
+    // Veřejná část profilu (přezdívka, avatar, popis, koho sleduje) – čte kdokoli
+    match /hraci/{uid} {
+      allow read: if true;
+      allow create, update: if jeAdmin() || (prihlasen() && request.auth.uid == uid && platnyHrac());
+      allow delete: if jeAdmin() || (prihlasen() && request.auth.uid == uid);
+    }
+
+    function platnyHrac() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['prezdivka', 'avatar', 'bio', 'verejny', 'sleduje', 'vytvoreno', 'upraveno'])
+        && d.prezdivka is string && d.prezdivka.size() >= 2 && d.prezdivka.size() <= 30
+        && d.get('bio', '').size() <= 300
+        && d.verejny is bool
+        && d.get('sleduje', []).size() <= 500;
+    }
+
+    // Statistiky, ranky, historie a dotazník. Skrytý profil vidí jen majitel a admin.
+    // Hráč smí měnit jen svůj dotazník – čísla a historii zapisuje admin.
+    match /hraciStaty/{uid} {
+      allow read: if jeAdmin()
+        || (prihlasen() && request.auth.uid == uid)
+        || (exists(/databases/$(database)/documents/hraci/$(uid))
+            && get(/databases/$(database)/documents/hraci/$(uid)).data.get('verejny', false) == true);
+      allow create: if jeAdmin() || (prihlasen() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['dotaznik', 'upraveno']));
+      allow update: if jeAdmin() || (prihlasen() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dotaznik', 'upraveno']));
+      allow delete: if jeAdmin();
+    }
+
+    // Ukončené běhy LARPů (zapisuje admin tlačítkem „Ukončit běh“)
+    match /behy/{id} {
+      allow read: if prihlasen();
+      allow write: if jeAdmin();
+    }
+
+    // Hodnocení spoluhráčů: jen mezi hráči, kteří spolu byli na stejném běhu
+    match /hodnoceni/{id} {
+      allow read: if true;
+      allow create, update: if prihlasen()
+        && request.resource.data.od == request.auth.uid
+        && id == request.resource.data.beh + '_' + request.auth.uid + '_' + request.resource.data.komu
+        && request.resource.data.komu != request.auth.uid
+        && request.resource.data.hvezdy is int
+        && request.resource.data.hvezdy >= 1 && request.resource.data.hvezdy <= 5
+        && request.resource.data.get('text', '').size() <= 300
+        && request.auth.uid in get(/databases/$(database)/documents/behy/$(request.resource.data.beh)).data.hraci
+        && request.resource.data.komu in get(/databases/$(database)/documents/behy/$(request.resource.data.beh)).data.hraci;
+      allow delete: if jeAdmin() || (prihlasen() && resource.data.od == request.auth.uid);
+    }
+
+    // Kdo je teď přihlášený na LARP (seznam spoluhráčů) – jen hráči s hráčským profilem
+    match /ucastnici/{id} {
+      allow read: if prihlasen();
+      allow create, update: if jeAdmin() || (prihlasen()
+        && id == request.resource.data.larp + '_' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['larp', 'uid', 'postavaNazev', 'frakce'])
+        && exists(/databases/$(database)/documents/prihlasky/$(id))
+        && exists(/databases/$(database)/documents/hraci/$(request.auth.uid)));
+      allow delete: if jeAdmin() || (prihlasen() && resource.data.uid == request.auth.uid);
+    }
+
     // ---------- ZÁJEMCI: DO TÝMU (bez přihlášení) A DOBROVOLNÍCI ----------
     match /zajemci/{id} {
       allow read, update, delete: if jeAdmin();
