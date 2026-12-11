@@ -109,3 +109,13 @@ Svět Loupežnický les funguje jako původní RATALARP portál. Ostatní světy
 - Web sbírá návštěvnost **jen se souhlasem** návštěvníka. Při první návštěvě se ukáže lišta dole a v patičce je odkaz „Nastavení soukromí“. Lidé, kteří analytiku nepovolí, se nezapočítají, takže čísla budou vždycky trochu nižší než skutečnost.
 - **Administrace → Analytika** má záložky Přehled, Stránky, Kliky, Události (registrace, objednávky, tajná hra…), Zdroje a zařízení, Produkty a Uživatelé. Uživatele jde rozkliknout: uvidíte, kam chodí, na co klikají a co objednali, a můžete jim upravit hráčský profil.
 - Data se ukládají po dnech do `analytika/RRRR-MM-DD` a u přihlášených do `aktivita/{uid}`. Novou událost přidáte v kódu voláním `udalost("nazev")` z `js/utils.js` a její český název doplníte do `UDALOSTI` v `js/admin/analytika.js`.
+
+## Tajná hra: Kobka VONDRLANDS (111 úkolů)
+
+- **Spuštění:** na stránce `111-ukolu.html` klikněte na slovo **„kde“** v nadpisu „Kdy a kde“.
+- **Hra:** hráč jde kobkou sám a vybírá jen směr na křižovatkách. Cestou potkává nepřátele, truhly, klíče, kameny, tajné dveře a bosse. Souboj běží sám podle vybavení. Kliknutím na zlaté kolečko na nepříteli (slabé místo) hráč udělí kritický zásah.
+- **Po smrti** zůstává vybavení. Klíče, kameny a trofeje se ztratí. Postup se ukládá do `kobka/{uid}`.
+- **Bossové:** každý jen jednou na účet. Dávají slevu do obchodu nebo unikátní předmět. Tajné dveře dávají tajný dárek. Vše se zapisuje do `odmeny/{uid}_{zdroj}`. Slevové kódy (začínají „KB“) se zadávají v košíku stejně jako kód z Věže a hráč je vidí v Můj účet.
+- **Administrace → Odměny ze her:** přehled všech kódů a odměn. Unikátní předměty a dárky je potřeba vyřídit ručně, pak je označte jako vyřízené.
+- **Ladění obtížnosti a odměn:** soubor `js/kobka/data.js` (životy, zbraně, nepřátelé, bossové). **Když změníte výši slevy u bosse, musíte ji změnit i ve `firestore.rules` (funkce `odmenyHry`) a pravidla znovu vložit do Firebase.**
+- **Pozor:** hra běží v prohlížeči, takže zkušený člověk ji může obejít. Každou odměnu jde ale získat jen jednou na účet a slevu lze použít jen jednou.

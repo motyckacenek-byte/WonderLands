@@ -40,6 +40,7 @@
         <button data-zalozka="larpy"><span class="admin-menu__ikona">⚔</span>LARPy</button>
         <button data-zalozka="ucastnici" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Přihlášení účastníci<b class="admin-menu__pocet" data-pocet-zprav hidden></b></button>
         <button data-zalozka="legendy" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Legendy hráčů</button>
+        <button data-zalozka="odmeny"><span class="admin-menu__ikona">★</span>Odměny ze her<b class="admin-menu__pocet" data-pocet-odmen hidden></b></button>
         <button data-zalozka="zajemci"><span class="admin-menu__ikona">✉</span>Zájemci<b class="admin-menu__pocet" data-pocet-zajemcu hidden></b></button>
         <div class="admin-menu__oddelovac"></div>
         <button data-zalozka="nastaveni"><span class="admin-menu__ikona">⚙</span>Nastavení</button>
@@ -223,6 +224,13 @@
                 </div>
                 <div data-analytika-obsah><p class="nacitani">Načítám…</p></div>
                 <p class="pole__napoveda" style="margin-top:20px">Počítají se jen návštěvníci, kteří analytiku povolili v liště na webu. Administrace se nepočítá.</p>
+            </section>
+
+            <!-- ============ ODMĚNY ZE HER ============ -->
+            <section class="panel-zalozky" data-panel="odmeny" hidden>
+                <p class="pole__napoveda" style="margin-bottom:20px">Slevové kódy za Věž (Game Studio) a odměny z Kobky (111 úkolů). Unikátní předměty a tajné dárky je potřeba vyřídit ručně: ozvěte se hráči a pak je označte jako vyřízené.</p>
+                <div class="dlazdice" data-odmeny-souhrn></div>
+                <div class="karta" data-seznam-odmen><p class="nacitani">Načítám…</p></div>
             </section>
 
             <!-- ============ ZÁJEMCI (tým, dobrovolníci) ============ -->

@@ -1,0 +1,210 @@
+/* ==========================================
+   TAJNÁ HRA KOBKA VONDRLANDS (okno přes celou obrazovku)
+   ========================================== */
+
+/* Slovo „kde“ v nadpisu vypadá jako obyčejný text – je to tajemství */
+.tajne-tlacitko {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-shadow: inherit;
+    cursor: inherit;
+}
+.tajne-tlacitko:focus-visible { outline: 1px dashed rgba(255, 255, 255, 0.3); outline-offset: 4px; }
+
+body.kobka-otevrena { overflow: hidden; }
+
+.kobka {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: #060509;
+    font: 15px/1.45 Arial, sans-serif;
+    color: #ddd;
+}
+.kobka[hidden] { display: none; }
+.kobka__zavrit {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: #111;
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+.kobka__okno {
+    width: min(920px, 100%);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+}
+
+/* Horní lišta */
+.kobka__hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    min-height: 34px;
+    font: bold 0.95rem 'Arial Black', Arial, sans-serif;
+    letter-spacing: 1px;
+    color: #eee;
+}
+.kobka__hud > strong { color: #e0b040; letter-spacing: 3px; }
+.kobka-zivoty {
+    position: relative;
+    width: 200px;
+    height: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    background: #2a0e12;
+    overflow: hidden;
+}
+.kobka-zivoty i { display: block; height: 100%; background: linear-gradient(#e04848, #a01c2c); transition: width 0.15s; }
+.kobka-zivoty span { position: absolute; inset: 0; text-align: center; font: bold 12px/20px Arial, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
+.kobka-zivoty--nepritel { width: 100%; height: 8px; }
+.kobka-zivoty--nepritel i { background: linear-gradient(#e0b040, #a06a10); }
+.kobka-kameny { display: flex; gap: 6px; margin-left: auto; }
+.kobka-kameny button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    background: #15151c;
+    color: var(--barva);
+    font: bold 0.9rem Arial, sans-serif;
+    cursor: pointer;
+}
+.kobka-kameny button b { color: #fff; }
+.kobka-kameny button:disabled { opacity: 0.35; cursor: default; }
+.kobka-kameny button:not(:disabled):hover { border-color: var(--barva); }
+
+/* Scéna */
+.kobka__scena {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 52vh;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b0a0f;
+}
+.kobka__platno { width: 100%; height: 100%; display: block; image-rendering: pixelated; object-fit: contain; }
+/* Slabé místo nepřítele (kliknutím kritický zásah) */
+.kobka__slabina {
+    position: absolute;
+    width: 9%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 2px solid rgba(255, 240, 140, 0.9);
+    border-radius: 50%;
+    background: radial-gradient(rgba(255, 230, 120, 0.55), rgba(255, 200, 60, 0.05) 70%);
+    box-shadow: 0 0 14px rgba(255, 220, 100, 0.7);
+    cursor: crosshair;
+    animation: kobka-slabina 0.95s ease-out forwards;
+}
+.kobka__slabina[hidden] { display: none; }
+@keyframes kobka-slabina { from { transform: translate(-50%, -50%) scale(1.25); opacity: 1; } to { transform: translate(-50%, -50%) scale(0.7); opacity: 0.4; } }
+
+/* Spodní panel */
+.kobka__panel {
+    min-height: 120px;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    background: #101016;
+}
+.kobka-zprava { margin: 0 0 10px; }
+.kobka-zprava strong { color: #fff; }
+.kobka-zprava--smrt { color: #ff8a8a; font-weight: bold; }
+.kobka-pozn { margin: 8px 0; font-size: 0.85rem; color: #888; }
+.kobka-pozn a { color: #c084fc; }
+
+.kobka-volby { display: flex; flex-wrap: wrap; gap: 10px; }
+.kobka-tlacitko {
+    flex: 1 1 160px;
+    display: grid;
+    gap: 2px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: #191922;
+    color: #eee;
+    font: bold 0.95rem Arial, sans-serif;
+    text-align: left;
+    cursor: pointer;
+}
+.kobka-tlacitko small { font-weight: normal; color: #999; }
+.kobka-tlacitko:hover { border-color: #e0b040; }
+.kobka-tlacitko--hlavni { background: #e0b040; border-color: #e0b040; color: #15110a; text-align: center; font-family: 'Arial Black', Arial, sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.kobka-tlacitko--hlavni:hover { background: #f0c450; }
+.kobka-tlacitko--zvlastni { border-color: rgba(168, 85, 247, 0.6); background: #1d1428; }
+
+/* Souboj */
+.kobka-nepritel { display: grid; grid-template-columns: minmax(120px, auto) 1fr; gap: 4px 12px; align-items: center; margin-bottom: 8px; }
+.kobka-nepritel > span:first-child { font-weight: bold; color: #fff; }
+.kobka-schopnosti { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.kobka-schopnosti b { padding: 1px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font-size: 0.75rem; font-weight: normal; color: #ccc; }
+.kobka-schopnosti b.pokrocila { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; }
+
+/* Vybavení */
+.kobka-vec {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 10px;
+    margin-bottom: 6px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--barva, #666);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+}
+.kobka-vec strong { color: var(--barva); }
+.kobka-vec small { grid-column: 1; color: #999; }
+.kobka-vec--prazdna { color: #666; font-style: italic; }
+.kobka-vec__akce { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 4px; align-items: center; }
+.kobka-vec__akce button { padding: 5px 10px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; background: #1d1d26; color: #ddd; cursor: pointer; font-size: 0.8rem; }
+.kobka-vec__akce button:hover { border-color: #e0b040; }
+
+/* Tábor */
+.kobka-tabor { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 18px; }
+.kobka-tabor h3 { margin: 0 0 8px; font: 0.8rem 'Arial Black', Arial, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: #e0b040; }
+.kobka-tabor h3:not(:first-child) { margin-top: 16px; }
+.kobka-tabor .kobka-tlacitko--hlavni { width: 100%; margin-top: 10px; }
+.kobka-batoh { max-height: 260px; overflow-y: auto; padding-right: 4px; }
+.kobka-bossove { display: flex; flex-wrap: wrap; gap: 4px; }
+.kobka-bossove span { padding: 3px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); font-size: 0.8rem; color: #666; }
+.kobka-bossove span.porazen { color: #e0b040; }
+.kobka-odmena { margin-bottom: 6px; font-size: 0.9rem; }
+.kobka-odmena code, .kobka-kod code { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 4px; background: #000; color: #4ade80; font: bold 1rem monospace; letter-spacing: 2px; }
+.kobka-kod { display: grid; gap: 4px; justify-items: start; margin: 10px 0; padding: 12px 14px; border: 1px dashed #e0b040; border-radius: 8px; background: rgba(224, 176, 64, 0.08); }
+.kobka-kod span { font-weight: bold; color: #fff; }
+.kobka-kod code { margin: 0; font-size: 1.3rem; }
+.kobka-kod small { color: #aaa; }
+.kobka-kod a { color: #c084fc; }
+
+@media (max-width: 800px) {
+    .kobka { padding: 8px; align-items: flex-start; }
+    .kobka__okno { padding-top: 44px; }
+    .kobka-tabor { grid-template-columns: 1fr; }
+    .kobka-zivoty { width: 140px; }
+    .kobka-kameny { margin-left: 0; }
+}
