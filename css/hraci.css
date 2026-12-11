@@ -169,3 +169,11 @@
     .hrac-souhrn__hlava .tlacitko { margin-left: 0; }
     .hrac-tiery { grid-template-columns: 1fr; }
 }
+
+/* Odměny ze her v Můj účet */
+.hrac-odmena { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 0; border-bottom: 1px solid var(--okraj); }
+.hrac-odmena:last-child { border-bottom: none; }
+.hrac-odmena code { padding: 2px 8px; border-radius: 4px; background: #000; color: #4ade80; font: bold 1rem monospace; letter-spacing: 2px; }
+.hrac-odmena span { margin-left: auto; font-size: 0.85rem; color: var(--text-tlumeny); }
+.hrac-odmena.pouzita { opacity: 0.5; }
+.hrac-odmena.pouzita code { text-decoration: line-through; }

@@ -16,6 +16,7 @@ import { spustUcastniky, spocitejNeprecteneZpravy } from "./ucastnici.js";
 import { spustLegendy } from "./legendy.js";
 import { spustAnalytiku } from "./analytika.js";
 import { spustZajemce, spocitejNoveZajemce } from "./zajemci.js";
+import { spustOdmeny, spocitejNevyrizeneOdmeny } from "./odmeny.js";
 import { spustNastaveni } from "./nastaveni.js";
 import { spustAdminy } from "./admini.js";
 import { nactiObjednavky } from "./data.js";
@@ -49,6 +50,7 @@ if (!jeAdmin) {
         ucastnici: "LARPy – přihlášení účastníci",
         legendy: "LARPy – legendy hráčů",
         zajemci: "Zájemci – tým a dobrovolníci",
+        odmeny: "Odměny ze her",
         nastaveni: "Nastavení",
         admini: "Admini"
     };
@@ -66,6 +68,7 @@ if (!jeAdmin) {
         ucastnici: () => spustUcastniky(),
         legendy: () => spustLegendy(),
         zajemci: () => spustZajemce(),
+        odmeny: () => spustOdmeny(),
         nastaveni: () => spustNastaveni(),
         admini: () => spustAdminy(user)
     };
@@ -87,6 +90,7 @@ if (!jeAdmin) {
     otevri(spoustece[location.hash.slice(1)] ? location.hash.slice(1) : "prehled");
     spocitejNeprecteneZpravy();
     spocitejNoveZajemce();
+    spocitejNevyrizeneOdmeny();
 
     // Hledání v horní liště → objednávky
     document.querySelector("[data-hledat]").addEventListener("submit", e => {

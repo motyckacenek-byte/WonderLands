@@ -342,6 +342,52 @@ service cloud.firestore {
         : 10;
     }
 
+    // ---------- KOBKA (tajná hra na stránce 111 úkolů) ----------
+    // Postup hráče: vybavení, poražení bossové, otevřené tajné dveře
+    match /kobka/{uid} {
+      allow read: if jeAdmin() || (prihlasen() && request.auth.uid == uid);
+      allow write: if prihlasen() && request.auth.uid == uid
+        && (request.resource == null || request.resource.data.get('batoh', []).size() <= 60);
+    }
+
+    // Odměny z Kobky: dokument = "{uid}_{zdroj}", takže každou jde získat jen jednou.
+    // Výše slevy musí odpovídat tabulce níže (a souboru js/kobka/data.js).
+    match /odmeny/{id} {
+      allow read: if jeAdmin() || (prihlasen() && resource.data.uid == request.auth.uid);
+      allow create: if prihlasen()
+        && id == request.auth.uid + '_' + request.resource.data.zdroj
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.zdroj in odmenyHry()
+        && request.resource.data.typ == odmenyHry()[request.resource.data.zdroj][0]
+        && request.resource.data.procent == odmenyHry()[request.resource.data.zdroj][1]
+        && request.resource.data.pouzito == false
+        && request.resource.data.vytvoreno == request.time
+        && (request.resource.data.typ != 'sleva'
+            || (request.resource.data.kod is string && request.resource.data.kod.size() == 10));
+      // Zákazník smí slevu jen spotřebovat při založení své objednávky
+      allow update: if jeAdmin() || (prihlasen()
+        && resource.data.uid == request.auth.uid
+        && resource.data.typ == 'sleva'
+        && resource.data.pouzito == false
+        && request.resource.data.pouzito == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pouzito', 'objednavka'])
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.objednavka)).data.uzivatelId == request.auth.uid);
+      allow delete: if jeAdmin();
+    }
+
+    // Co lze v Kobce získat: [typ, sleva v %]
+    function odmenyHry() {
+      return {
+        'vudce-banditu': ['sleva', 5], 'goblini-saman': ['sleva', 5], 'upir': ['sleva', 6],
+        'kral-skorpion': ['sleva', 6], 'pavouci-kralovna': ['sleva', 7], 'praotec-prase': ['sleva', 7],
+        'kostej': ['sleva', 8], 'nekromant': ['sleva', 9], 'duch-more': ['sleva', 10],
+        'vudce-kultistu': ['sleva', 10], 'lich': ['sleva', 12], 'bezejmenny-rytir': ['sleva', 10],
+        'cerny-rytir': ['produkt', 0],
+        'dvere-1': ['darek', 0], 'dvere-2': ['darek', 0], 'dvere-3': ['darek', 0],
+        'dvere-4': ['darek', 0], 'dvere-5': ['darek', 0]
+      };
+    }
+
     // ---------- NASTAVENÍ OBCHODU ----------
     match /settings/{nazev} {
       allow read: if true;

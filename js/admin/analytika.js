@@ -32,7 +32,10 @@ const UDALOSTI = {
     "larp-vyber-postavy": "Výběr postavy", "larp-zprava": "Zpráva organizátorům", "larp-legenda": "Poslaná legenda",
     dobrovolnik: "Přihláška dobrovolníka", "tym-formular": "Zájem o tým (studio)",
     "tajna-hra-nalezena": "Tajná hra – nalezena", "tajna-hra-spusteni": "Tajná hra – spuštění",
-    "tajna-hra-konec": "Tajná hra – prohra", "tajna-hra-vyhra": "Tajná hra – výhra"
+    "tajna-hra-konec": "Tajná hra – prohra", "tajna-hra-vyhra": "Tajná hra – výhra",
+    "kobka-nalezena": "Kobka – nalezena", "kobka-vyprava": "Kobka – výprava", "kobka-smrt": "Kobka – smrt",
+    "kobka-boss-souboj": "Kobka – souboj s bossem", "kobka-boss-porazen": "Kobka – poražený boss",
+    "kobka-tajne-dvere": "Kobka – tajné dveře"
 };
 const nazevStranky = k => STRANKY[k] || k;
 const nazevUdalosti = k => UDALOSTI[k] || k;

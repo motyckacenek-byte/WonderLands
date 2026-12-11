@@ -3,7 +3,7 @@
 // ==========================================
 
 import {
-    db, doc, collection, runTransaction, serverTimestamp, setDoc, getDoc
+    db, doc, collection, runTransaction, serverTimestamp, setDoc, getDoc, getDocs, query, where
 } from "./firebase.js";
 import { pockejNaUzivatele } from "./prihlaseny.js";
 import { nactiKosik, zmenitPocet, vyprazdnitKosik } from "./kosik-data.js";
@@ -19,7 +19,7 @@ const chybaBox = document.querySelector("[data-chyba]");
 
 let nastaveni;
 let uzivatel = null;
-let sleva = null; // { kod, procent } – použitý slevový kód
+let sleva = null; // { kod, procent, cesta } – použitý slevový kód (cesta = dokument v databázi)
 
 // ---------- POLOŽKY V KOŠÍKU ----------
 function vykresliPolozky() {
@@ -173,7 +173,8 @@ async function vyplnUdaje() {
 }
 
 // ---------- SLEVOVÝ KÓD ----------
-// Kód patří k účtu (dokument slevy/{ID uživatele}) a dá se použít jednou.
+// Kód patří k účtu a dá se použít jednou. Hledá se ve slevách za Věž
+// (slevy/{ID uživatele}) a v odměnách z Kobky (odmeny/{ID uživatele}_{boss}).
 document.querySelector("[data-pouzit-kod]").addEventListener("click", async () => {
     const info = document.querySelector("[data-kod-info]");
     const zadany = form.kod.value.trim().toUpperCase();
@@ -181,11 +182,16 @@ document.querySelector("[data-pouzit-kod]").addEventListener("click", async () =
     if (!zadany) { info.textContent = ""; return vykresliSouhrn(); }
     try {
         const snap = await getDoc(doc(db, "slevy", uzivatel.uid));
-        const d = snap.exists() ? snap.data() : null;
-        if (!d || d.kod !== zadany) info.textContent = "Tento kód neplatí (nebo patří k jinému účtu).";
+        let d = snap.exists() && snap.data().kod === zadany ? { ...snap.data(), cesta: ["slevy", uzivatel.uid] } : null;
+        if (!d) {
+            const odmeny = await getDocs(query(collection(db, "odmeny"), where("uid", "==", uzivatel.uid)));
+            const o = odmeny.docs.find(x => x.data().typ === "sleva" && x.data().kod === zadany);
+            if (o) d = { ...o.data(), cesta: ["odmeny", o.id] };
+        }
+        if (!d) info.textContent = "Tento kód neplatí (nebo patří k jinému účtu).";
         else if (d.pouzito) info.textContent = "Tento kód už byl použitý.";
         else {
-            sleva = { kod: d.kod, procent: d.procent };
+            sleva = { kod: d.kod, procent: d.procent, cesta: d.cesta };
             info.textContent = `✓ Sleva ${d.procent} % na zboží je uplatněná.`;
         }
     } catch (chyba) {
@@ -253,7 +259,7 @@ async function vytvorObjednavku() {
     // Transakce = vše se provede najednou, nebo vůbec (aby se neprodal jeden obraz dvakrát)
     await runTransaction(db, async t => {
         const pocitadlo = await t.get(odkazPocitadla);
-        const odkazSlevy = doc(db, "slevy", uzivatel.uid);
+        const odkazSlevy = sleva ? doc(db, ...sleva.cesta) : null;
         const slevaSnap = sleva ? await t.get(odkazSlevy) : null;
         if (sleva && (!slevaSnap.exists() || slevaSnap.data().pouzito || slevaSnap.data().kod !== sleva.kod)) {
             throw chybaProZakaznika("Slevový kód už není platný. Odeberte ho prosím a zkuste to znovu.");

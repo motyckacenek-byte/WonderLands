@@ -337,10 +337,38 @@ document.querySelector("[data-odhlasit]").addEventListener("click", async () => 
     location.href = "index.html";
 });
 
+// ==========================================
+// ODMĚNY Z HER (Věž: slevy/{uid}, Kobka: odmeny/{uid}_{zdroj})
+// ==========================================
+async function nactiOdmeny() {
+    const box = document.querySelector("[data-moje-odmeny]");
+    try {
+        const [vez, kobka] = await Promise.all([
+            getDoc(doc(db, "slevy", user.uid)),
+            getDocs(query(collection(db, "odmeny"), where("uid", "==", user.uid)))
+        ]);
+        const odmeny = [
+            ...(vez.exists() ? [{ nazev: `Sleva ${vez.data().procent} % – Věž VONDRLANDS`, ...vez.data(), typ: "sleva" }] : []),
+            ...kobka.docs.map(d => d.data())
+        ];
+        if (!odmeny.length) return;
+        box.hidden = false;
+        box.innerHTML = `<h2>Odměny ze her</h2>
+            ${odmeny.map(o => `<div class="hrac-odmena ${o.pouzito ? "pouzita" : ""}">
+                <strong>${escapeHtml(o.nazev)}</strong>
+                ${o.typ === "sleva" ? `<code>${escapeHtml(o.kod)}</code>` : ""}
+                <span>${o.pouzito ? (o.typ === "sleva" ? "použito" : "vyřízeno") : o.typ === "sleva" ? "zadej v košíku" : "ozveme se ti"}</span>
+            </div>`).join("")}`;
+    } catch (chyba) {
+        console.warn(chyba);
+    }
+}
+
 // --- Start ---
 await nactiHracskyProfil().catch(chyba => console.error(chyba));
 nactiLarpy();
 nactiObjednavky();
+nactiOdmeny();
 nactiUdaje();
 const hash = location.hash.slice(1);
 if (["objednavky", "larpy", "nastaveni"].includes(hash)) setTimeout(() => {
