@@ -219,6 +219,20 @@ service cloud.firestore {
       allow delete: if jeAdmin() || (prihlasen() && resource.data.uid == request.auth.uid && resource.data.stav == 'ceka');
     }
 
+    // ---------- ZÁJEMCI: DO TÝMU (bez přihlášení) A DOBROVOLNÍCI ----------
+    match /zajemci/{id} {
+      allow read, update, delete: if jeAdmin();
+      allow create: if request.resource.data.vyrizeno == false
+        && request.resource.data.vytvoreno == request.time
+        && request.resource.data.jmeno is string && request.resource.data.jmeno.size() > 0 && request.resource.data.jmeno.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.get('zprava', '').size() <= 2000
+        && request.resource.data.get('proc', '').size() <= 2000
+        && request.resource.data.get('prinos', '').size() <= 2000
+        && (request.resource.data.typ == 'tym'
+            || (request.resource.data.typ == 'dobrovolnik' && prihlasen() && request.resource.data.uid == request.auth.uid));
+    }
+
     // ---------- SLEVOVÉ KÓDY ZA TAJNOU HRU ----------
     // Dokument = ID uživatele, takže každý účet může mít jen jeden kód.
     match /slevy/{uid} {

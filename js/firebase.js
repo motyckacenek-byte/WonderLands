@@ -17,11 +17,11 @@ export const db = getFirestore(app);
 export {
     onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
     signOut, sendPasswordResetEmail, sendEmailVerification, updateProfile,
-    GoogleAuthProvider, signInWithPopup
+    GoogleAuthProvider, signInWithPopup, updatePassword, reauthenticateWithCredential, EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
 export {
     doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection,
     query, where, orderBy, limit, serverTimestamp, runTransaction, writeBatch,
-    Timestamp, increment
+    Timestamp, increment, arrayUnion, arrayRemove, deleteField
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
