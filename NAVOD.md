@@ -93,3 +93,13 @@ Svět Loupežnický les funguje jako původní RATALARP portál. Ostatní světy
 - Variabilní symbol platby je číslo přihlášky (5001, 5002…). Číslo účtu se bere z Nastavení obchodu.
 - Každou postavu může mít jen jeden hráč. Obsazení hlídá kolekce `obsazene` v databázi.
 - Po nasazení je potřeba znovu vložit `firestore.rules` do Firebase (Firestore → Pravidla → Publikovat). Bez toho se hráči nepřihlásí.
+
+## Hráčské profily
+
+- Po založení účtu si zákazník v **Můj účet** aktivuje hráčský profil: přezdívku, avatar, popis a krátký dotazník. Statistiky může skrýt.
+- Záložky Objednávky a LARPy se v Můj účet ukážou, až v nich něco bude. V **Nastavení účtu** se mění údaje a heslo.
+- Profil hráče je na `hrac.html?id=…`. Je tam historie LARPů a postav, ranky **Tier 1–10** (za LARPy i za objednávky), hodnocení od spoluhráčů a koho hráč sleduje.
+- **Rank za obchod:** započítá se objednávka, kterou v administraci označíte jako zaplacenou, odeslanou nebo vyřízenou. Když ji zrušíte, odečte se.
+- **Rank za LARPy a historie:** po akci v **LARPy → Ukončit běh**. Hráči se zaplacenou přihláškou se zapíšou do historie a přihlášky se smažou, aby šlo otevřít další běh. Hodnotit se navzájem mohou jen hráči ze stejného běhu.
+- V hráčském profilu LARPu (`larp-profil.html`) je záložka **Spoluhráči**. Jsou v ní jen hráči s aktivním hráčským profilem, s postavou a hodnocením.
+- Tiery se nastavují v `js/hraci.js` (PRAHY).

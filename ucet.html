@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/shop.css">
+    <link rel="stylesheet" href="css/hraci.css">
     <link rel="stylesheet" href="layout.css">
     <script src="layout.js" defer></script>
     <script type="module" src="js/ucet.js"></script>
@@ -27,13 +28,75 @@
         </div>
         <br>
 
+        <!-- Objednávky a LARPy se ukážou, až v nich něco bude -->
         <div class="zalozky">
-            <button class="aktivni" data-zalozka="objednavky">Objednávky</button>
-            <button data-zalozka="larpy">LARPy</button>
-            <button data-zalozka="udaje">Moje údaje</button>
+            <button class="aktivni" data-zalozka="hrac">Hráčský profil</button>
+            <button data-zalozka="objednavky" hidden>Objednávky</button>
+            <button data-zalozka="larpy" hidden>LARPy</button>
+            <button data-zalozka="nastaveni">Nastavení účtu</button>
         </div>
 
-        <section class="panel-zalozky" data-panel="objednavky">
+        <!-- ========== HRÁČSKÝ PROFIL ========== -->
+        <section class="panel-zalozky" data-panel="hrac">
+            <!-- Souhrn aktivního profilu -->
+            <div class="karta hrac-souhrn" data-hrac-souhrn hidden></div>
+
+            <!-- Pozvánka k aktivaci -->
+            <div class="karta hrac-pozvanka" data-hrac-pozvanka hidden>
+                <h2>Aktivuj si hráčský profil</h2>
+                <p>Hráčský profil je tvoje karta hráče napříč všemi světy VONDRLANDS:</p>
+                <ul>
+                    <li>historie LARPů, na kterých jsi byl/a, a za jaké postavy jsi hrál/a,</li>
+                    <li>ranky <strong>Tier 1–10</strong> za odehrané LARPy i za nákupy v obchodě,</li>
+                    <li>hodnocení od spoluhráčů a možnost sledovat ostatní hráče,</li>
+                    <li>uvidíš, kdo další jede na stejný LARP.</li>
+                </ul>
+                <p>Statistiky můžeš kdykoli skrýt.</p>
+            </div>
+
+            <form class="karta formular" data-hrac-form novalidate>
+                <h2 data-hrac-form-nadpis>Založení profilu</h2>
+                <div class="formular__radek">
+                    <div class="pole">
+                        <label for="prezdivka">Přezdívka (uvidí ji ostatní hráči)</label>
+                        <input id="prezdivka" name="prezdivka" maxlength="30" required>
+                    </div>
+                    <div class="pole">
+                        <label>Viditelnost statistik</label>
+                        <label class="zaskrtavatko"><input type="checkbox" name="verejny" checked> Veřejný profil (ostatní uvidí historii, statistiky a ranky)</label>
+                    </div>
+                </div>
+                <div class="pole">
+                    <label>Avatar</label>
+                    <div class="avatar-vyber" data-avatar-vyber></div>
+                </div>
+                <div class="pole">
+                    <label for="bio">Pár slov o sobě</label>
+                    <textarea id="bio" name="bio" rows="3" maxlength="300"></textarea>
+                </div>
+                <h3 class="hrac-podnadpis">Dotazník hráče</h3>
+                <div data-dotaznik></div>
+                <div class="hlaska hlaska--chyba" data-hrac-chyba hidden></div>
+                <button type="submit" class="tlacitko" data-hrac-ulozit>Aktivovat hráčský profil</button>
+            </form>
+
+            <!-- Dobrovolník (jen s aktivním profilem) -->
+            <form class="karta formular" data-dobrovolnik hidden novalidate>
+                <h2>Chceš pomoct jako dobrovolník?</h2>
+                <p class="pole__napoveda">Na LARPech potřebujeme pomocníky: cizí postavy (CP), stavbu, kuchyni, focení… Napiš nám a ozveme se.</p>
+                <div class="pole">
+                    <label for="proc">Proč se chceš přidat?</label>
+                    <textarea id="proc" name="proc" rows="2" maxlength="1000" required></textarea>
+                </div>
+                <div class="pole">
+                    <label for="prinos">Čím bys mohl/a pomoct? (co umíš, co tě baví)</label>
+                    <textarea id="prinos" name="prinos" rows="2" maxlength="1000" required></textarea>
+                </div>
+                <button type="submit" class="tlacitko tlacitko--obrys">Přihlásit se jako dobrovolník</button>
+            </form>
+        </section>
+
+        <section class="panel-zalozky" data-panel="objednavky" hidden>
             <div class="karta" data-objednavky><p class="nacitani">Načítám…</p></div>
         </section>
 
@@ -41,8 +104,10 @@
             <div class="karta" data-larpy><p class="nacitani">Načítám…</p></div>
         </section>
 
-        <section class="panel-zalozky" data-panel="udaje" hidden>
+        <!-- ========== NASTAVENÍ ÚČTU ========== -->
+        <section class="panel-zalozky" data-panel="nastaveni" hidden>
             <form class="karta formular" data-udaje novalidate>
+                <h2>Moje údaje</h2>
                 <div class="formular__radek">
                     <div class="pole">
                         <label for="jmeno">Jméno a příjmení</label>
@@ -73,6 +138,28 @@
                 </div>
                 <div>
                     <button type="submit" class="tlacitko">Uložit údaje</button>
+                </div>
+            </form>
+
+            <form class="karta formular" data-heslo novalidate>
+                <h2>Změna hesla</h2>
+                <p class="pole__napoveda" data-heslo-google hidden>Přihlašuješ se přes Google, heslo si měníš v účtu Google.</p>
+                <div data-heslo-pole>
+                    <div class="pole">
+                        <label for="heslo-stare">Současné heslo</label>
+                        <input id="heslo-stare" name="stare" type="password" autocomplete="current-password">
+                    </div>
+                    <div class="formular__radek">
+                        <div class="pole">
+                            <label for="heslo-nove">Nové heslo (aspoň 6 znaků)</label>
+                            <input id="heslo-nove" name="nove" type="password" autocomplete="new-password">
+                        </div>
+                        <div class="pole">
+                            <label for="heslo-znovu">Nové heslo znovu</label>
+                            <input id="heslo-znovu" name="znovu" type="password" autocomplete="new-password">
+                        </div>
+                    </div>
+                    <button type="submit" class="tlacitko tlacitko--obrys">Změnit heslo</button>
                 </div>
             </form>
         </section>

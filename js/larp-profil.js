@@ -17,6 +17,7 @@ import {
 import { escapeHtml, formatCena, formatDatum, oznameni, prelozChybu, parametr, nactiNastaveni } from "./utils.js";
 import { SVETY, STAVY_PRIHLASKY } from "./larpy-data.js";
 import { vytvorSpayd, qrSvg, cisloUctuNaIban } from "./qr-platba.js";
+import { avatarHtml, hvezdyHtml, nactiHrace, nactiHodnoceni, zapisUcastnika } from "./hraci.js";
 
 const svet = SVETY.find(s => s.id === parametr("svet"));
 const obsah = document.querySelector("[data-obsah]");
@@ -35,6 +36,12 @@ let FRAKCE = [];
 let obsazene = new Map();      // id postavy -> uid hráče
 let vybranaFrakce = null;      // otevřená frakce ve výběru postavy
 let menimPostavu = false;
+let mamHracskyProfil = false;
+
+// Seznam spoluhráčů se aktualizuje jen u hráčů s aktivním hráčským profilem
+function aktualizujSpoluhrace() {
+    if (mamHracskyProfil && prihlaska) zapisUcastnika(svet.id, uzivatel.uid, prihlaska).catch(chyba => console.warn(chyba));
+}
 
 const idPrihlasky = () => `${svet.id}_${uzivatel.uid}`;
 const najdiPostavu = id => {
@@ -84,13 +91,15 @@ function ukazPrihlaseni() {
 }
 
 async function nactiVse() {
-    const [snapLarp, snapPrihlaska, snapAdmin, snapUzivatel, snapObsazene] = await Promise.all([
+    const [snapLarp, snapPrihlaska, snapAdmin, snapUzivatel, snapObsazene, snapHrac] = await Promise.all([
         getDoc(doc(db, "larpy", svet.id)),
         getDoc(doc(db, "prihlasky", idPrihlasky())),
         getDoc(doc(db, "admins", uzivatel.uid)),
         getDoc(doc(db, "users", uzivatel.uid)),
-        getDocs(query(collection(db, "obsazene"), where("larp", "==", svet.id)))
+        getDocs(query(collection(db, "obsazene"), where("larp", "==", svet.id))),
+        getDoc(doc(db, "hraci", uzivatel.uid))
     ]);
+    mamHracskyProfil = snapHrac.exists();
     larp = snapLarp.exists() ? snapLarp.data() : {};
     prihlaska = snapPrihlaska.exists() ? { id: snapPrihlaska.id, ...snapPrihlaska.data() } : null;
     jeAdmin = snapAdmin.exists();
@@ -111,6 +120,35 @@ async function nactiVse() {
     vykresliVse();
     nactiZpravy();
     nactiLegendy();
+    nactiSpoluhrace();
+}
+
+// ---------- SPOLUHRÁČI ----------
+async function nactiSpoluhrace() {
+    const box = document.querySelector("[data-spoluhraci]");
+    if (!prihlaska) {
+        box.innerHTML = `<p class="prazdne">Spoluhráče uvidíš, až se na LARP přihlásíš.</p>`;
+        return;
+    }
+    try {
+        const snap = await getDocs(query(collection(db, "ucastnici"), where("larp", "==", svet.id)));
+        const seznam = await Promise.all(snap.docs.map(async d => {
+            const u = d.data();
+            const [hrac, hodnoceni] = await Promise.all([nactiHrace(u.uid), nactiHodnoceni(u.uid).catch(() => ({ prumer: 0, pocet: 0 }))]);
+            return hrac ? { ...u, hrac, hodnoceni } : null;
+        }));
+        const hraci = seznam.filter(Boolean);
+        box.innerHTML = (mamHracskyProfil ? "" : `<div class="hlaska hlaska--info">Ty sám v seznamu nejsi, protože nemáš aktivní hráčský profil. Aktivuješ ho v <a href="ucet.html">Můj účet</a>.</div>`) +
+            (hraci.length ? `<div class="spoluhraci">${hraci.map(h => `
+                <a class="spoluhrac" href="hrac.html?id=${h.uid}">
+                    ${avatarHtml(h.hrac)}
+                    <span class="spoluhrac__text"><strong>${escapeHtml(h.hrac.prezdivka)}${h.uid === uzivatel.uid ? " (ty)" : ""}</strong><small>${escapeHtml(h.postavaNazev || "Postava zatím nevybraná")}</small></span>
+                    ${hvezdyHtml(h.hodnoceni.prumer, h.hodnoceni.pocet)}
+                </a>`).join("")}</div>` : `<p class="prazdne">Zatím tu nikdo není.</p>`);
+    } catch (chyba) {
+        console.error(chyba);
+        box.innerHTML = `<p class="prazdne">Seznam se nepodařilo načíst.</p>`;
+    }
 }
 
 function vykresliVse() {
@@ -190,6 +228,7 @@ formUdaje.addEventListener("submit", async e => {
             oznameni("Údaje uloženy.");
         } else {
             await zalozPrihlasku(udaje);
+            aktualizujSpoluhrace();
             oznameni("Jsi přihlášený/á! Teď si vyber postavu.");
             otevriZalozku("postava");
         }
@@ -416,6 +455,7 @@ async function vyberPostavu(idPostavy) {
 }
 
 function dokoncenaZmena(text) {
+    aktualizujSpoluhrace();
     menimPostavu = false;
     vybranaFrakce = null;
     oznameni(text);

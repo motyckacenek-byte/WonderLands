@@ -3,7 +3,7 @@
 // Úprava obsahu stránek jednotlivých světů (informace, pravidla, co s sebou, obtížnost…).
 // ==========================================
 
-import { db, collection, getDocs, doc, setDoc, serverTimestamp } from "../firebase.js";
+import { db, collection, getDocs, doc, setDoc, serverTimestamp, writeBatch, query, where, increment, arrayUnion } from "../firebase.js";
 import { escapeHtml, oznameni, prelozChybu } from "../utils.js";
 import { SVETY, STAVY_LARPU, OBTIZNOSTI } from "../larpy-data.js";
 
@@ -25,6 +25,7 @@ export function spustLarpy() {
         if (radek) otevri(radek.dataset.svet);
     });
     form.addEventListener("submit", uloz);
+    form.querySelector("[data-ukoncit-beh]").addEventListener("click", ukoncitBeh);
     nacti();
 }
 
@@ -127,3 +128,58 @@ async function uloz(e) {
 }
 
 export { OBTIZNOSTI };
+
+// ==========================================
+// UKONČENÍ BĚHU LARPU
+// Hráči se zaplacenou přihláškou se zapíšou do historie svých hráčských profilů
+// (počet LARPů → rank, postava), vznikne záznam běhu (podle něj se pak smí
+// hodnotit spoluhráči) a přihlášky, obsazené postavy a seznam spoluhráčů se
+// vyčistí pro další běh. Zdravotní a osobní údaje z přihlášek se tím smažou.
+// ==========================================
+async function ukoncitBeh() {
+    const svet = upravovany;
+    const id = svet.id;
+    try {
+        const snap = await getDocs(query(collection(db, "prihlasky"), where("larp", "==", id)));
+        const vse = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const hraci = vse.filter(p => p.stav === "zaplacena");
+        if (!vse.length) return oznameni("Na tento LARP není nikdo přihlášený.", "chyba");
+        if (!confirm(`Ukončit běh „${svet.nazevSveta}“?\n\n` +
+            `• ${hraci.length} hráčů se zaplacenou přihláškou se zapíše do historie (LARP + postava).\n` +
+            `• Všech ${vse.length} přihlášek se smaže (i s osobními údaji). Stáhněte si předtím CSV, pokud je potřebujete.\n` +
+            `• Stav LARPu se přepne na „Proběhlo“.\n\nTohle nejde vrátit.`)) return;
+
+        const l = data[id] || {};
+        const dnes = new Date().toISOString().slice(0, 10);
+        const idBehu = `${id}-${dnes}`;
+        const batch = writeBatch(db);
+        batch.set(doc(db, "behy", idBehu), {
+            svet: id,
+            nazev: svet.nazevSveta,
+            termin: l.termin || dnes,
+            ukonceno: serverTimestamp(),
+            hraci: hraci.map(p => p.uzivatelId),
+            postavy: Object.fromEntries(hraci.map(p => [p.uzivatelId, p.postavaNazev || ""]))
+        });
+        for (const p of hraci) {
+            batch.set(doc(db, "hraciStaty", p.uzivatelId), {
+                larpy: increment(1),
+                historie: arrayUnion({ beh: idBehu, svet: id, nazev: svet.nazevSveta, termin: l.termin || dnes, postava: p.postavaNazev || "", frakce: p.frakce || "" })
+            }, { merge: true });
+        }
+        for (const p of vse) {
+            batch.delete(doc(db, "prihlasky", p.id));
+            batch.delete(doc(db, "ucastnici", `${id}_${p.uzivatelId}`));
+            if (p.postava) batch.delete(doc(db, "obsazene", `${id}__${p.postava}`));
+        }
+        batch.set(doc(db, "larpy", id), { stav: "probehlo" }, { merge: true });
+        await batch.commit();
+        data[id] = { ...l, stav: "probehlo" };
+        form.stav.value = "probehlo";
+        vykresli();
+        oznameni(`Běh ukončen, ${hraci.length} hráčů zapsáno do historie.`);
+    } catch (chyba) {
+        console.error(chyba);
+        oznameni(prelozChybu(chyba), "chyba");
+    }
+}
