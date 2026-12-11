@@ -116,3 +116,9 @@ export function prelozChybu(chyba) {
     };
     return preklady[kod] || chyba?.message || "Něco se pokazilo. Zkuste to znovu.";
 }
+
+// Zaznamená událost do analytiky (registrace, objednávka, spuštění hry…).
+// Když návštěvník analytiku nepovolil, nic se neuloží.
+export function udalost(nazev) {
+    document.dispatchEvent(new CustomEvent("vondrlands:udalost", { detail: nazev }));
+}

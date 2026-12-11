@@ -14,6 +14,7 @@ import { spustLarpy } from "./larpy.js";
 import { spustStatistiky } from "./statistiky.js";
 import { spustUcastniky, spocitejNeprecteneZpravy } from "./ucastnici.js";
 import { spustLegendy } from "./legendy.js";
+import { spustAnalytiku } from "./analytika.js";
 import { spustZajemce, spocitejNoveZajemce } from "./zajemci.js";
 import { spustNastaveni } from "./nastaveni.js";
 import { spustAdminy } from "./admini.js";
@@ -43,6 +44,7 @@ if (!jeAdmin) {
         zbozi: "Zboží",
         zakaznici: "Zákazníci",
         statistiky: "Statistiky",
+        analytika: "Analytika",
         larpy: "LARPy – obsah stránek",
         ucastnici: "LARPy – přihlášení účastníci",
         legendy: "LARPy – legendy hráčů",
@@ -59,6 +61,7 @@ if (!jeAdmin) {
         zbozi: () => spustZbozi(),
         zakaznici: () => spustZakazniky(dotaz => { otevri("objednavky"); hledatObjednavky(dotaz); }),
         statistiky: () => spustStatistiky(),
+        analytika: () => spustAnalytiku(),
         larpy: () => spustLarpy(),
         ucastnici: () => spustUcastniky(),
         legendy: () => spustLegendy(),

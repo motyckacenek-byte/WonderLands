@@ -10,7 +10,7 @@ import {
     updatePassword, reauthenticateWithCredential, EmailAuthProvider
 } from "./firebase.js";
 import { vyzadujPrihlaseni } from "./prihlaseny.js";
-import { formatCena, formatDatum, escapeHtml, oznameni, prelozChybu, STAVY } from "./utils.js";
+import { formatCena, formatDatum, escapeHtml, oznameni, prelozChybu, STAVY, udalost } from "./utils.js";
 import { SVETY, STAVY_PRIHLASKY } from "./larpy-data.js";
 import {
     AVATARY, DOTAZNIK, tier, doDalsihoTieru, avatarHtml, hvezdyHtml,
@@ -165,7 +165,7 @@ formHrac.addEventListener("submit", async e => {
         // Zapsat se do seznamů spoluhráčů u LARPů, na které už je přihlášený
         if (novy) await Promise.all(prihlasky.map(p => zapisUcastnika(p.larp, user.uid, p).catch(() => {})));
         oznameni(novy ? "Hráčský profil je aktivní!" : "Profil uložen.");
-        if (novy) document.dispatchEvent(new CustomEvent("vondrlands:udalost", { detail: "hracsky-profil" }));
+        if (novy) udalost("hracsky-profil");
         vykresliProfil();
     } catch (chybaUlozeni) {
         console.error(chybaUlozeni);
@@ -194,6 +194,7 @@ formDobrovolnik.addEventListener("submit", async e => {
             vytvoreno: serverTimestamp()
         });
         formDobrovolnik.reset();
+        udalost("dobrovolnik");
         oznameni("Díky! Ozveme se ti.");
     } catch (chyba) {
         oznameni(prelozChybu(chyba), "chyba");

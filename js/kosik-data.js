@@ -30,6 +30,7 @@ export function pocetKusu(polozky = nactiKosik()) {
 
 // produkt = { id, nazev, cena, obrazek }
 export function pridatDoKosiku(produkt, pocet = 1, maxKusu = Infinity) {
+    document.dispatchEvent(new CustomEvent("vondrlands:udalost", { detail: "pridani-do-kosiku" }));
     const polozky = nactiKosik();
     const existujici = polozky.find(p => p.id === produkt.id);
     if (existujici) {

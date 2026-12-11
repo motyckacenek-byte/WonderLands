@@ -62,7 +62,7 @@ function vytvorPaticku() {
         <!-- Sem můžeš doplnit kontakt (e-mail, Instagram, Facebook...) -->
         <p>© ${new Date().getFullYear()} VondrLands · LARP světy, hry a ručně dělané rekvizity</p>
         <p>Autor projektu: Václav „Stevie“ Vondra · <a href="studio.html">VONDRLANDS Game Studio</a></p>
-        <p><a href="obchodni-podminky.html">Obchodní podmínky</a> · <a href="ochrana-udaju.html">Ochrana osobních údajů</a></p>
+        <p><a href="obchodni-podminky.html">Obchodní podmínky</a> · <a href="ochrana-udaju.html">Ochrana osobních údajů</a> · <a href="#" data-soukromi>Nastavení soukromí</a></p>
     `;
 
     document.body.append(paticka);
@@ -73,3 +73,6 @@ vytvorPaticku();
 
 // Přihlášení a košík v menu (načte se zvlášť, aby menu fungovalo i bez internetu)
 import('./js/nav-stav.js').catch(chyba => console.warn('Stav přihlášení se nenačetl:', chyba));
+
+// Analytika návštěvnosti (jen se souhlasem návštěvníka)
+import('./js/analytika.js').catch(chyba => console.warn('Analytika se nenačetla:', chyba));
