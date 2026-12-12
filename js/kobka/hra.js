@@ -60,7 +60,9 @@ export function vytvorKobku(koren) {
     function prizpusobScenu() {
         const w = plocha.clientWidth, h = plocha.clientHeight;
         if (!w || !h) return;
-        const sirka = Math.min(w, h * W / H);
+        // na počítači scéna vyplní celou plochu (okraje se případně ořežou), na mobilu se vejde celá
+        const pocitac = window.matchMedia("(min-width: 801px)").matches;
+        const sirka = pocitac ? Math.max(w, h * W / H) : Math.min(w, h * W / H);
         scena.style.width = `${Math.floor(sirka)}px`;
         scena.style.height = `${Math.floor(sirka * H / W)}px`;
     }
@@ -671,11 +673,12 @@ export function vytvorKobku(koren) {
             <p class="kobka-pozn">${popisPatra()} · ${stopa}</p>
             <div class="kobka-pruzkum">
                 <div class="kobka-pohyb">
-                    <button class="kobka-tlacitko" data-akce="otoc" data-d="-1" title="Otočit se vlevo (A / ←)">⟲ Vlevo</button>
-                    <button class="kobka-tlacitko kobka-tlacitko--hlavni" data-akce="krok" ${vpred ? "" : "disabled"} title="Krok vpřed (W / ↑)">⬆ Vpřed</button>
-                    <button class="kobka-tlacitko" data-akce="otoc" data-d="1" title="Otočit se vpravo (D / →)">Vpravo ⟳</button>
-                    <button class="kobka-tlacitko" data-akce="otoc" data-d="2" title="Čelem vzad (S / ↓)">⤸ Otočit se</button>
+                    <button class="kobka-tlacitko" data-akce="otoc" data-d="-1" title="Otočit se vlevo (A / ←)"><kbd>A</kbd> ⟲ Vlevo</button>
+                    <button class="kobka-tlacitko kobka-tlacitko--hlavni" data-akce="krok" ${vpred ? "" : "disabled"} title="Krok vpřed (W / ↑)"><kbd>W</kbd> ⬆ Vpřed</button>
+                    <button class="kobka-tlacitko" data-akce="otoc" data-d="1" title="Otočit se vpravo (D / →)"><kbd>D</kbd> Vpravo ⟳</button>
+                    <button class="kobka-tlacitko" data-akce="otoc" data-d="2" title="Čelem vzad (S / ↓)"><kbd>S</kbd> ⤸ Otočit se</button>
                 </div>
+                <p class="kobka-klavesy"><kbd>W</kbd> vpřed · <kbd>A</kbd> <kbd>D</kbd> otočit · <kbd>S</kbd> čelem vzad · <kbd>K</kbd> mapa · <kbd>B</kbd> batoh · <kbd>M</kbd> menu · <kbd>F</kbd> celá obrazovka</p>
                 ${kontext.length ? `<div class="kobka-volby">${kontext.join("")}</div>` : ""}
             </div>`;
         vykresliHud();
@@ -1460,6 +1463,7 @@ export function vytvorKobku(koren) {
     // ---------- SMYČKA ----------
     function smycka(cas) {
         if (!bezi) return;
+        if (koren.dataset.faze !== faze) koren.dataset.faze = faze;   // CSS podle fáze (průzkum, souboj…)
         const dt = Math.min(0.05, (cas - posledni) / 1000 || 0);
         posledni = cas;
         // animace kroku a otočení

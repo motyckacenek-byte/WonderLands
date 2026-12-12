@@ -1294,7 +1294,7 @@ export function kresliScenu(g, stav, cas) {
     } else if (stav.objekt && !otaciSe) {
         const o = stav.objekt;
         if (o.typ === "obchodnik") {
-            const p = kresliPostavu(g, "obchodnik", 0.15, Math.min(2.2, Math.max(0.95, volno3D - 0.2)), 0.9);
+            const p = kresliPostavu(g, "obchodnik", 0.15, Math.min(2.2, Math.max(1.7, volno3D - 0.2)), 0.9);
             // lucerna
             g.save();
             g.globalCompositeOperation = "lighter";
@@ -1307,7 +1307,7 @@ export function kresliScenu(g, stav, cas) {
             g.fillStyle = "#e0b040";
             g.fillRect(p.x - 34, p.y - 4, 7, 9);
             // pult se zbožím
-            const z = Math.min(1.8, Math.max(0.9, volno3D - 0.35));
+            const z = Math.min(1.8, Math.max(1.5, volno3D - 0.35));
             g.fillStyle = "#5a3a22";
             g.fillRect(xL(z) + 40, yB(z) - 18, 70, 18);
             g.fillStyle = "#3a2414";
@@ -1318,7 +1318,7 @@ export function kresliScenu(g, stav, cas) {
             }
         } else {
             const idObjektu = o.typ === "kamen" && o.druh ? `kamen-${o.druh}` : o.typ;
-            kresliPostavu(g, idObjektu, 0, Math.min(1.9, Math.max(0.95, volno3D - 0.2)), o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") || o.typ === "cerny-rytir" ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, zalozni: o.typ, cas, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
+            kresliPostavu(g, idObjektu, 0, Math.min(1.9, Math.max(1.35, volno3D - 0.2)), o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") || o.typ === "cerny-rytir" ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, zalozni: o.typ, cas, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
         }
     }
 
