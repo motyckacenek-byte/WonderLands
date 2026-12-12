@@ -10,7 +10,7 @@ import { obrazekVeci, obrazekZbraneHD } from "./vzhled.js";
 import { nasvit } from "./material.js";
 import { RADY, VYCHOZI_RAD } from "./data.js";
 import { PRISERY, obrazekPrisery, pohybPrisery, nactiPrisery } from "./prisery.js";
-import { obrazekRuci, kresliRuceObrazek } from "./ruce.js";
+import { obrazekLeve, obrazekPrave, kresliLevouRuku, kresliPravouRuku } from "./ruce.js";
 
 export const W = 400, H = 225;
 // Plátno má 3× vyšší rozlišení než logické souřadnice – textury jsou ostré, postavy zůstávají pixelové.
@@ -1155,19 +1155,18 @@ function kresliLucernu(g, lx, ly, cas) {
 }
 
 function kresliRuce(g, stav, cas) {
-    // kreslená kombinace zbraň + relikvie (img/kobka/ruce), když existuje
-    const obrRuci = obrazekRuci(stav.zbran?.typ, stav.relikvie?.typ);
-    if (obrRuci) {
-        const jdeSe = stav.faze === "chuze" || stav.pohled?.svet?.anim?.typ === "krok";
-        return kresliRuceObrazek(g, obrRuci, stav, cas, W, H, jdeSe);
-    }
+    // kreslené ruce (img/kobka/ruce): levá s relikvií, pravá se zbraní; jinak původní kreslené ruce
+    const jdeSe = stav.faze === "chuze" || stav.pohled?.svet?.anim?.typ === "krok";
+    const levaObr = obrazekLeve(stav.relikvie?.typ);
+    const pravaObr = obrazekPrave(stav.zbran?.typ);
     const jde = stav.faze === "chuze";
     const kyv = jde ? Math.sin(cas / 140) * 3 : Math.sin(cas / 600) * 1.2;
     const kyv2 = jde ? Math.cos(cas / 140) * 2 : 0;
     const m = 2.2;
     // --- levá ruka: relikvie nebo pochodeň ---
     const lx = 78, ly = H - 34 + kyv2;
-    if (stav.relikvie) {
+    if (levaObr) kresliLevouRuku(g, levaObr, stav, cas, H, jdeSe);
+    else if (stav.relikvie) {
         const img = obrazekVeci(stav.relikvie);
         const puls = 0.6 + Math.sin(cas / 250) * 0.25 + (stav.animRelikvie > 0 ? 0.8 : 0);
         g.save();
@@ -1183,9 +1182,10 @@ function kresliRuce(g, stav, cas) {
     } else {
         kresliLucernu(g, lx, ly, cas);
     }
-    rukavice(g, lx, ly - 4, m, true, stav.rad);
+    if (!levaObr) rukavice(g, lx, ly - 4, m, true, stav.rad);
 
     // --- pravá ruka: zbraň ---
+    if (pravaObr) return kresliPravouRuku(g, pravaObr, stav, cas, W, H, jdeSe);
     const rx = W - 82, ry = H - 30 + kyv;
     const utok = stav.animUtok || 0;          // 0 → 1 (průběh seknutí)
     const svih = utok > 0 ? Math.sin(utok * Math.PI) : 0;
