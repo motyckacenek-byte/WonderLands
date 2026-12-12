@@ -5,7 +5,8 @@
 // ==========================================
 
 import { obrazek, BARVY_KAMENU } from "./sprity.js";
-import { obrazekVeci } from "./vzhled.js";
+import { obrazekVeci, obrazekZbraneHD } from "./vzhled.js";
+import { nasvit } from "./material.js";
 
 export const W = 400, H = 225;
 // Plátno má 3× vyšší rozlišení než logické souřadnice – textury jsou ostré, postavy zůstávají pixelové.
@@ -189,11 +190,11 @@ function kresliPochodne(g, pochodne, cas) {
         const x = p.strana < 0 ? xL(p.z) + 4 / p.z : xR(p.z) - 4 / p.z;
         const y = CY - 0.25 * F / p.z;
         const m = 1.6 / p.z;
-        const plamen = 1 + Math.sin(cas / 80 + p.z * 5) * 0.2 + Math.sin(cas / 33 + p.z) * 0.08;
+        const mihot = 1 + Math.sin(cas / 80 + p.z * 5) * 0.2 + Math.sin(cas / 33 + p.z) * 0.08;
         // světlo na zdi a podlaze
         g.save();
         g.globalCompositeOperation = "lighter";
-        const sila = 0.42 * Math.exp(-p.z * 0.14) * plamen;
+        const sila = 0.42 * Math.exp(-p.z * 0.14) * mihot;
         const zare = g.createRadialGradient(x, y, 0, x, y, 75 * m);
         zare.addColorStop(0, `rgba(255,150,60,${sila})`);
         zare.addColorStop(0.4, `rgba(255,110,40,${sila * 0.35})`);
@@ -201,27 +202,21 @@ function kresliPochodne(g, pochodne, cas) {
         g.fillStyle = zare;
         g.fillRect(x - 75 * m, y - 75 * m, 150 * m, 150 * m);
         g.restore();
-        // železný držák
-        g.fillStyle = "#1c1816";
-        g.fillRect(x - 0.6 * m, y + 2 * m, 1.2 * m, 9 * m);
-        g.fillRect(x - 2.2 * m, y + 1 * m, 4.4 * m, 1.4 * m);
-        g.fillStyle = "#5a3a22";
-        g.fillRect(x - 1.3 * m, y - 1 * m, 2.6 * m, 4 * m);
-        // plamen
-        const pl = g.createRadialGradient(x, y - 3 * m, 0, x, y - 3 * m, 6 * m * plamen);
-        pl.addColorStop(0, "rgba(255,250,210,1)");
-        pl.addColorStop(0.35, "rgba(255,190,70,0.95)");
-        pl.addColorStop(0.7, "rgba(255,90,20,0.6)");
-        pl.addColorStop(1, "rgba(255,60,10,0)");
-        g.save();
-        g.globalCompositeOperation = "lighter";
-        g.fillStyle = pl;
+        // železný držák a pochodeň
+        g.fillStyle = "#15120f";
         g.beginPath();
-        g.ellipse(x, y - 4 * m * plamen, 3 * m, 6 * m * plamen, 0, 0, Math.PI * 2);
-        g.fill();
-        g.restore();
+        g.moveTo(x - 2.6 * m, y + 1.2 * m); g.lineTo(x + 2.6 * m, y + 1.2 * m); g.lineTo(x + 0.7 * m, y + 3 * m);
+        g.lineTo(x + 0.6 * m, y + 11 * m); g.lineTo(x - 0.6 * m, y + 11 * m); g.lineTo(x - 0.7 * m, y + 3 * m);
+        g.closePath(); g.fill();
+        g.fillStyle = "rgba(160,150,140,0.35)";
+        g.fillRect(x - 2.6 * m, y + 1.2 * m, 5.2 * m, 0.4 * m);
+        g.imageSmoothingEnabled = true;
+        g.drawImage(nasadaPochodne(), x - 1.6 * m, y - 3 * m, 3.2 * m, 10 * m);
+        plamen(g, x, y - 2.6 * m, 2.2 * m * plamenK(cas, p.z), cas, p.z * 3);
     }
 }
+const plamenK = (cas, z) => 1 + Math.sin(cas / 80 + z * 5) * 0.12;
+
 
 // ---------- CHODBA (záložní kreslení, než se načtou textury) ----------
 function kresliChodbu(g, posun, cas, konecZ) {
@@ -400,7 +395,7 @@ function rohyNa(g, x, y, m) {
 }
 
 // ---------- RUCE ----------
-function rukavice(g, x, y, m, zrcadlit) {
+function kresliRukaviciNa(g, x, y, m, zrcadlit) {
     // Kovová rukavice zezadu: předloktí rozšiřující se k okraji obrazovky, manžeta, sevřená pěst s palcem
     const s = zrcadlit ? -1 : 1;
     const X = dx => x + s * dx * m, Y = dy => y + dy * m;
@@ -448,6 +443,95 @@ function rukavice(g, x, y, m, zrcadlit) {
     g.fillRect(Math.min(X(-8), X(8)), Y(2), 16 * m, m);
 }
 
+// Rukavice ve vysokém rozlišení (nasvícený kov a kožené řemínky), kreslí se jen jednou
+const rukaviceHD = {};
+const jeHneda = (r, g, b) => r > b + 25 && r > 70 && g < r;
+function rukavice(g, x, y, m, zrcadlit) {
+    const klic = `${zrcadlit}|${m}`;
+    if (!rukaviceHD[klic]) {
+        const S = SK * 1.5;
+        const c = document.createElement("canvas");
+        c.width = Math.ceil(28 * m * S); c.height = Math.ceil(56 * m * S);
+        const og = c.getContext("2d", { willReadFrequently: true });
+        const ox = 14 * m, oy = 13 * m;
+        kresliRukaviciNa(og, ox * S, oy * S, m * S, zrcadlit);
+        // kožený řemínek přes zápěstí
+        og.fillStyle = "#6a4426";
+        og.fillRect(ox * S - 9.5 * m * S, oy * S + 11 * m * S, 19 * m * S, 2.4 * m * S);
+        og.fillStyle = "#b08a3a";
+        og.fillRect(ox * S + (zrcadlit ? -6 : 4) * m * S, oy * S + 10.6 * m * S, 2.4 * m * S, 3.2 * m * S);
+        nasvit(c, (r, gg, b) => jeHneda(r, gg, b) ? "kuze" : "kov", { zaobleni: 2, relief: 9, smerVlaken: "svisle", seed: zrcadlit ? 3 : 4, brouseni: 0.08, lesklost: 0.55 });
+        rukaviceHD[klic] = { c, ox, oy, w: c.width / S, h: c.height / S };
+    }
+    const r = rukaviceHD[klic];
+    g.imageSmoothingEnabled = true;
+    g.drawImage(r.c, x - r.ox, y - r.oy, r.w, r.h);
+}
+
+// Násada pochodně (dřevo s ovinutím), kreslí se jen jednou
+let nasadaHD = null;
+function nasadaPochodne() {
+    if (nasadaHD) return nasadaHD;
+    const S = SK * 2;
+    const c = document.createElement("canvas");
+    c.width = 14 * S; c.height = 44 * S;
+    const og = c.getContext("2d", { willReadFrequently: true });
+    og.fillStyle = "#6a4528";
+    og.beginPath();
+    og.moveTo(4 * S, 8 * S); og.lineTo(10 * S, 8 * S); og.lineTo(9 * S, 44 * S); og.lineTo(5 * S, 44 * S);
+    og.fill();
+    // ovinutí hadrem nasáklým smolou
+    og.fillStyle = "#3a2616";
+    og.beginPath(); og.roundRect(1.5 * S, 0, 11 * S, 10 * S, 3 * S); og.fill();
+    og.fillStyle = "#1a120c";
+    for (let i = 0; i < 4; i++) og.fillRect(1.5 * S, (1.5 + i * 2.2) * S, 11 * S, 0.7 * S);
+    // železný kroužek
+    og.fillStyle = "#8a8f98";
+    og.fillRect(3.5 * S, 10 * S, 7 * S, 2 * S);
+    nasvit(c, (r, g, b) => (Math.abs(r - b) < 20 && r > 100 ? "kov" : r < 70 ? "kuze" : "drevo"), { zaobleni: 2, relief: 6, smerVlaken: "svisle", seed: 9 });
+    return (nasadaHD = c);
+}
+
+// Plamen: několik mihotavých jazyků, žhavé jádro a jiskry
+function plamen(g, x, y, vel, cas, seme = 0) {
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    const t = cas / 1000 + seme * 7.13;
+    const jazyky = [[0, 1], [-0.35, 0.7], [0.35, 0.75], [0.1, 0.55]];
+    for (const [k, [dx, vyska]] of jazyky.entries()) {
+        const kmit = Math.sin(t * (9 + k * 2.3) + k) * 0.18 + Math.sin(t * 23 + k * 3) * 0.08;
+        const h = vel * 2.3 * vyska * (1 + kmit);
+        const cx = x + (dx + Math.sin(t * 7 + k) * 0.12) * vel;
+        const gr = g.createRadialGradient(cx, y - h * 0.25, 0, cx, y - h * 0.3, h * 0.7);
+        gr.addColorStop(0, "rgba(255,240,190,0.9)");
+        gr.addColorStop(0.3, "rgba(255,170,60,0.75)");
+        gr.addColorStop(0.7, "rgba(230,70,15,0.35)");
+        gr.addColorStop(1, "rgba(200,40,10,0)");
+        g.fillStyle = gr;
+        g.beginPath();
+        g.moveTo(cx - vel * 0.55, y);
+        g.quadraticCurveTo(cx - vel * 0.6, y - h * 0.55, cx + Math.sin(t * 5 + k) * vel * 0.2, y - h);
+        g.quadraticCurveTo(cx + vel * 0.6, y - h * 0.55, cx + vel * 0.55, y);
+        g.closePath();
+        g.fill();
+    }
+    // jádro
+    const j = g.createRadialGradient(x, y - vel * 0.4, 0, x, y - vel * 0.4, vel * 0.7);
+    j.addColorStop(0, "rgba(255,255,235,0.95)");
+    j.addColorStop(1, "rgba(255,200,90,0)");
+    g.fillStyle = j;
+    g.beginPath(); g.ellipse(x, y - vel * 0.35, vel * 0.45, vel * 0.7, 0, 0, Math.PI * 2); g.fill();
+    // jiskry
+    for (let i = 0; i < 5; i++) {
+        const f = (t * 0.9 + i * 0.37 + seme * 0.21) % 1;
+        const sx = x + Math.sin(i * 12.9 + f * 6 + seme) * vel * 0.9 * f;
+        const sy = y - vel * 0.8 - f * vel * 4.5;
+        g.fillStyle = `rgba(255,${180 - f * 100},60,${(1 - f) * 0.9})`;
+        g.fillRect(sx, sy, Math.max(0.6, vel * 0.09), Math.max(0.6, vel * 0.09));
+    }
+    g.restore();
+}
+
 function kresliRuce(g, stav, cas) {
     const jde = stav.faze === "chuze";
     const kyv = jde ? Math.sin(cas / 140) * 3 : Math.sin(cas / 600) * 1.2;
@@ -470,35 +554,18 @@ function kresliRuce(g, stav, cas) {
         g.drawImage(img, lx - 16, ly - 40 - (stav.animRelikvie > 0 ? 8 : 0), 32, 32);
     } else {
         // pochodeň
-        g.fillStyle = "#4a3020";
-        g.fillRect(lx - 3, ly - 38, 6, 34);
-        const plamen = 1 + Math.sin(cas / 70) * 0.2 + Math.sin(cas / 31) * 0.1;
+        const plamenK = 1 + Math.sin(cas / 70) * 0.12 + Math.sin(cas / 31) * 0.06;
         g.save();
         g.globalCompositeOperation = "lighter";
-        const zare = g.createRadialGradient(lx, ly - 46, 0, lx, ly - 46, 90);
-        zare.addColorStop(0, "rgba(255,160,70,0.35)");
+        const zare = g.createRadialGradient(lx, ly - 46, 0, lx, ly - 46, 110);
+        zare.addColorStop(0, `rgba(255,160,70,${0.3 * plamenK})`);
         zare.addColorStop(1, "rgba(255,160,70,0)");
         g.fillStyle = zare;
-        g.fillRect(lx - 90, ly - 136, 180, 180);
+        g.fillRect(lx - 110, ly - 156, 220, 220);
         g.restore();
-        // ovinutí hlavice pochodně
-        g.fillStyle = "#2a1a10";
-        g.fillRect(lx - 5, ly - 42, 10, 6);
-        g.fillStyle = "#6a4426";
-        g.fillRect(lx - 5, ly - 40, 10, 1.2);
-        // plamen
-        const pl = g.createRadialGradient(lx, ly - 50, 0, lx, ly - 50, 16 * plamen);
-        pl.addColorStop(0, "rgba(255,252,220,1)");
-        pl.addColorStop(0.3, "rgba(255,200,80,0.95)");
-        pl.addColorStop(0.65, "rgba(255,100,20,0.55)");
-        pl.addColorStop(1, "rgba(255,60,10,0)");
-        g.save();
-        g.globalCompositeOperation = "lighter";
-        g.fillStyle = pl;
-        g.beginPath();
-        g.ellipse(lx + Math.sin(cas / 90) * 1.2, ly - 52 * plamen + 6, 8, 16 * plamen, 0, 0, Math.PI * 2);
-        g.fill();
-        g.restore();
+        g.imageSmoothingEnabled = true;
+        g.drawImage(nasadaPochodne(), lx - 7, ly - 48, 14, 44);
+        plamen(g, lx, ly - 46, 7.5, cas, 1);
     }
     rukavice(g, lx, ly - 4, m, true);
 
@@ -511,13 +578,13 @@ function kresliRuce(g, stav, cas) {
     g.translate(rx - svih * 60, ry - svih * 30);
     g.rotate(uhel);
     if (stav.zbran) {
-        const img = obrazekVeci(stav.zbran);
+        const img = obrazekZbraneHD(stav.zbran);
         const mm = 2.6;
         if (stav.zbran.uroven >= 4) {
             g.shadowColor = ["", "", "", "", "#c084fc", "#fbbf24", "#f87171"][stav.zbran.uroven];
             g.shadowBlur = 10;
         }
-        g.imageSmoothingEnabled = false;
+        g.imageSmoothingEnabled = true;
         // držíme zbraň za rukojeť (spodek obrázku)
         g.drawImage(img, -12 * mm, -56 * mm, 24 * mm, 64 * mm);
         g.shadowBlur = 0;
@@ -544,17 +611,21 @@ export function kresliScenu(g, stav, cas) {
     const polohy = [];
     if (stav.nepratele?.length) {
         const zivi = stav.nepratele;
-        zivi.forEach((n, i) => {
+        const poradiKresleni = zivi.length >= 4 ? [1, 2, 0, 3] : zivi.map((_, i) => i);
+        poradiKresleni.forEach(i => {
+            const n = zivi[i];
             const pocet = zivi.length;
-            const rozestup = zivi.some(x => x.boss) ? 1.25 : 0.9;
-            const wx = (i - (pocet - 1) / 2) * rozestup;
+            // 1–3 nepřátelé v řadě, 4 do oblouku (prostřední dva o krok dál)
+            const dveRady = pocet >= 4;
+            const rozestup = zivi.some(x => x.boss) ? 1.25 : pocet === 3 ? 0.64 : 0.9;
+            const wx = dveRady ? [-0.66, -0.22, 0.22, 0.66][i] : (i - (pocet - 1) / 2) * rozestup;
             const boss = !!n.boss;
             const dech = Math.sin(cas / 380 + i) * 0.6;
             const utok = n.animUtok > 0 ? Math.sin(n.animUtok * Math.PI) : 0;
-            const z = (boss ? 2.4 : 2.1) + (pocet - 1) * 0.3 - utok * 0.7;
+            const z = (dveRady ? [2.4, 3.0, 3.0, 2.4][i] : (boss ? 2.4 : 2.1) + (pocet - 1) * 0.25) - utok * 0.7;
             const obrys = boss ? "#e0b040" : n.varianta === "killer" ? "#d22" : n.varianta === "demon" ? "#8b2fc9" : null;
             const alfa = n.hp <= 0 ? Math.max(0, n.animSmrt ?? 0) : n.klon ? 0.7 : 1;
-            if (alfa <= 0) { polohy.push(null); return; }
+            if (alfa <= 0) { polohy[i] = null; return; }
             const p = kresliPostavu(g, n.sprite, wx, z, boss ? 1.25 : 0.85, {
                 obrys, alfa, bily: n.animZasah > 0 ? n.animZasah : 0, posunY: dech + (n.hp <= 0 ? (1 - alfa) * 20 : 0)
             });
@@ -574,7 +645,7 @@ export function kresliScenu(g, stav, cas) {
                     g.setLineDash([]);
                 }
             }
-            polohy.push(p);
+            polohy[i] = p;
         });
     } else if (stav.objekt) {
         const o = stav.objekt;
@@ -602,7 +673,7 @@ export function kresliScenu(g, stav, cas) {
                 g.fillRect(xL(z) + 48 + i * 15, yB(z) - 24, 7, 7);
             }
         } else {
-            kresliPostavu(g, o.typ, 0, 1.9, o.typ === "dvere" ? 1.3 : o.typ === "truhla" ? 0.7 : 0.6, { prebarvit: o.barva || null, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
+            kresliPostavu(g, o.typ, 0, 1.9, o.typ === "dvere" ? 1.3 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
         }
     }
 

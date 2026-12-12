@@ -346,7 +346,8 @@ service cloud.firestore {
     // Postup hráče: vybavení, poražení bossové, otevřené tajné dveře
     match /kobka/{uid} {
       allow read: if jeAdmin() || (prihlasen() && request.auth.uid == uid);
-      allow write: if prihlasen() && request.auth.uid == uid
+      // hráč si ukládá svůj postup; admin může upravit batoh, zlato nebo hru resetovat
+      allow write: if (prihlasen() && request.auth.uid == uid || jeAdmin())
         && (request.resource == null || request.resource.data.get('batoh', []).size() <= 60);
     }
 

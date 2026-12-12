@@ -344,6 +344,57 @@ const S = {
             "..ddd..ddd.."
         ]
     },
+    oltar: {
+        paleta: { s: "#6a6878", d: "#3a3846", m: "#7dd3fc", c: "#e8e0c8", f: "#ffb040" },
+        px: [
+            "............",
+            ".f........f.",
+            ".c..mmmm..c.",
+            ".c.mmmmmm.c.",
+            ".c..mmmm..c.",
+            "ssssssssssss",
+            ".dssssssssd.",
+            "..dssssssd..",
+            "..dssmmssd..",
+            "..dssssssd..",
+            "..dssssssd..",
+            ".dddddddddd."
+        ]
+    },
+    studna: {
+        paleta: { s: "#6a6878", d: "#3a3846", w: "#3a8ad8", l: "#8fd3ff", b: "#5a3a22" },
+        px: [
+            "..b......b..",
+            "..bbbbbbbb..",
+            "..b......b..",
+            "..b......b..",
+            "..b......b..",
+            ".ssssssssss.",
+            "sdwwlwwwwlds",
+            "sdwwwwlwwwds",
+            "sdddddddddds",
+            "ssdssdssdsss",
+            "sssssssssss.",
+            ".dddddddddd."
+        ]
+    },
+    kniha: {
+        paleta: { b: "#7a2a2a", p: "#e8dcc0", g: "#e0b040", d: "#4a3020" },
+        px: [
+            "............",
+            "............",
+            "............",
+            "............",
+            "..pppp.pppp.",
+            ".bpppp.ppppb",
+            ".bppppgppppb",
+            ".bbbbbbbbbbb",
+            "...dd...dd..",
+            "...dd...dd..",
+            "...dd...dd..",
+            "..dddddddd.."
+        ]
+    },
     dvere: {
         paleta: { s: "#4a4a58", d: "#2a2a34", g: "#e0b040", r: "#a855f7" },
         px: [

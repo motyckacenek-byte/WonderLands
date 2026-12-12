@@ -41,6 +41,7 @@
         <button data-zalozka="ucastnici" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Přihlášení účastníci<b class="admin-menu__pocet" data-pocet-zprav hidden></b></button>
         <button data-zalozka="legendy" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Legendy hráčů</button>
         <button data-zalozka="odmeny"><span class="admin-menu__ikona">★</span>Odměny ze her<b class="admin-menu__pocet" data-pocet-odmen hidden></b></button>
+        <button data-zalozka="kobka" class="admin-menu__pod"><span class="admin-menu__ikona">›</span>Kobka – hráči</button>
         <button data-zalozka="zajemci"><span class="admin-menu__ikona">✉</span>Zájemci<b class="admin-menu__pocet" data-pocet-zajemcu hidden></b></button>
         <div class="admin-menu__oddelovac"></div>
         <button data-zalozka="nastaveni"><span class="admin-menu__ikona">⚙</span>Nastavení</button>
@@ -231,6 +232,16 @@
                 <p class="pole__napoveda" style="margin-bottom:20px">Slevové kódy za Věž (Game Studio) a odměny z Kobky (111 úkolů). Unikátní předměty a tajné dárky je potřeba vyřídit ručně: ozvěte se hráči a pak je označte jako vyřízené.</p>
                 <div class="dlazdice" data-odmeny-souhrn></div>
                 <div class="karta" data-seznam-odmen><p class="nacitani">Načítám…</p></div>
+            </section>
+
+            <!-- ============ KOBKA – HRÁČI ============ -->
+            <section class="panel-zalozky" data-panel="kobka" hidden>
+                <p class="pole__napoveda" style="margin-bottom:20px">Přihlášení hráči tajné hry Kobka (111 úkolů). U hráče můžete upravit zlato, přidat nebo odebrat věci v batohu, nebo mu celou hru resetovat.</p>
+                <div class="lista">
+                    <div class="pole"><input type="search" placeholder="Hledat e-mail…" data-kobka-hledat></div>
+                </div>
+                <div class="karta" data-seznam-kobka><p class="nacitani">Načítám…</p></div>
+                <div class="karta" data-kobka-detail hidden style="margin-top:20px"></div>
             </section>
 
             <!-- ============ ZÁJEMCI (tým, dobrovolníci) ============ -->

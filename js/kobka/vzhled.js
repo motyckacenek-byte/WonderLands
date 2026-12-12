@@ -5,6 +5,7 @@
 // ==========================================
 
 import { UROVNE } from "./data.js";
+import { nasvit } from "./material.js";
 
 // Jednoduchý generátor náhody se semínkem (stejný předmět = stejný vzhled)
 function seminko(n) {
@@ -245,4 +246,30 @@ export function ikonaVeci(vec) {
     const url = c.toDataURL();
     ikony.set(klic, url);
     return url;
+}
+
+// ---------- ZBRAŇ V RUCE VE VYSOKÉM ROZLIŠENÍ ----------
+// Pixelový tvar zbraně zvětšený 6×, zaoblený a nasvícený jako kov / dřevo / drahokam.
+const KOVY = new Set(UROVNE.flatMap(u => u.kov));
+const DRAHOKAMY = new Set(KAMENY);
+const hex = (r, g, b) => "#" + [r, g, b].map(x => x.toString(16).padStart(2, "0")).join("");
+const hd = new Map();
+export const HD_MERITKO = 6;
+export function obrazekZbraneHD(vec) {
+    const klic = `${vec.typ}|${vec.uroven}|${vzhledVeci(vec)}`;
+    if (hd.has(klic)) return hd.get(klic);
+    const zdroj = obrazekVeci(vec);
+    const m = HD_MERITKO;
+    const c = platno(zdroj.width * m, zdroj.height * m);
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingEnabled = false;
+    g.drawImage(zdroj, 0, 0, c.width, c.height);
+    nasvit(c, (r, gg, b) => {
+        const h = hex(r, gg, b);
+        if (DRAHOKAMY.has(h)) return "kamen";
+        if (KOVY.has(h)) return "kov";
+        return "drevo";
+    }, { zaobleni: 2, relief: 5, smerVlaken: "svisle", seed: vzhledVeci(vec) % 997 });
+    hd.set(klic, c);
+    return c;
 }
