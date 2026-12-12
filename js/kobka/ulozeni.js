@@ -17,6 +17,8 @@ const KLIC = "vondrlands-kobka";
 
 export function prazdnyPostup() {
     return {
+        rytir: null,
+        zlato: 0,
         vybaveno: { zbran: null, zbroj: null, relikvie: [] },
         batoh: [],
         bossove: [],
