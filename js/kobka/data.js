@@ -124,7 +124,10 @@ export const RELIKVIE = {
     // Řádové relikvie – dostane je rytíř řádu, nejdou odložit, spálit ani prodat
     "cerna-ruze": { nazev: "Černá růže", radova: "tichy", popis: "Jednou za výpravu tě zachrání před smrtí (vrátí 30 % životů). V souboji: šepot růže – další útok je jistý kritický zásah a projde zbrojí.", aktivni: "Šepot růže" },
     "krvavy-koral": { nazev: "Krvavý korál", radova: "vrany", popis: "Zásahy mají 20% šanci způsobit krvácení. V souboji: krvavá ocel – na 3 kola +25 % poškození a každý zásah krvácí.", aktivni: "Krvavá ocel" },
-    "roh": { nazev: "Válečný roh", popis: "+2 rychlost. V souboji: zatroubíš a všichni panoši zaútočí najednou.", aktivni: "Zatroubit" }
+    "roh": { nazev: "Válečný roh", popis: "+2 rychlost. V souboji: zatroubíš a všichni panoši zaútočí najednou.", aktivni: "Zatroubit" },
+    // Relikvie na mapu – jen u obchodníka (vždy v nabídce za pevnou cenu), z nepřátel ani truhel nepadá.
+    // Bez ní se mapa patra nezobrazuje. Stačí ji mít v batohu, nemusí být vybavená.
+    "mapa": { nazev: "Astroláb zeměměřiče", obchodni: true, popis: "Kreslí mapu prošlých chodeb (vpravo nahoře, klávesa K). Stačí ho mít v batohu.", aktivni: null }
 };
 // Relikvie mají vždy úroveň Epic, Legendary nebo God's – vyšší úroveň = silnější účinek.
 export const MAX_RELIKVII = 3;
@@ -213,7 +216,7 @@ export const OBCHODNIK = {
     jmeno: "Kramář Vendelín",
     od: 3,            // od jaké hloubky se může objevit
     sance: 0.08,      // šance v každé místnosti
-    ceny: { kamen: 20, klic: 35, relikvie: 160 },
+    ceny: { kamen: 20, klic: 35, relikvie: 160, mapa: 1000 },   // mapa = Astroláb zeměměřiče, pevná cena bez slev
     cenaVeci: uroven => Math.round(18 * (uroven + 1) ** 1.6),
     vykup: (uroven, relikvie) => (relikvie ? 60 : Math.round(6 * (uroven + 1) ** 1.5))
 };

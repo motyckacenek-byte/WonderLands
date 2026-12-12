@@ -57,7 +57,7 @@ export function novyBoss(idBosse, hloubka, porazeno, r = Math.random) {
     const dmgN = (1 + hloubka * RUST.dmg) / (1 + b.od * RUST.dmg);
     if (!schopnosti.includes("privolani")) schopnosti.push("privolani");
     return {
-        druh: b.druh, sprite: b.druh, varianta: "boss", boss: b.id,
+        druh: b.druh, sprite: b.id, varianta: "boss", boss: b.id,   // sprite = vlastní obrázek bosse (img/kobka/prisery)
         nazev: b.nazev, hp: Math.round(b.hp * hpN), maxhp: Math.round(b.hp * hpN),
         dmg: b.dmg.map(x => x * dmgN), iniciativa: b.iniciativa, uhyb: 5, obrana: b.obrana * Math.min(1.6, Math.max(0.6, dmgN)),
         schopnosti, zlato: 60 + hloubka * 6
@@ -110,8 +110,8 @@ export function urovenRelikvie(hloubka, bonus = 0, r = Math.random) {
 
 export function novaVec(hloubka, { bonus = 0, druh = null, minUroven = 0 } = {}, r = Math.random) {
     druh ||= vahy({ zbran: 47, zbroj: 40, relikvie: 13 }, r);
-    // řádové relikvie (Černá růže, Krvavý korál) se nenacházejí, dostane je jen rytíř řádu
-    const typ = nahodne(Object.keys(druh === "zbran" ? ZBRANE : druh === "zbroj" ? ZBROJE : RELIKVIE).filter(k => druh !== "relikvie" || !RELIKVIE[k].radova), r);
+    // řádové relikvie (Černá růže, Krvavý korál) se nenacházejí, dostane je jen rytíř řádu; Astroláb jen u obchodníka
+    const typ = nahodne(Object.keys(druh === "zbran" ? ZBRANE : druh === "zbroj" ? ZBROJE : RELIKVIE).filter(k => druh !== "relikvie" || (!RELIKVIE[k].radova && !RELIKVIE[k].obchodni)), r);
     return {
         id: noveId(), druh, typ,
         // relikvie jsou vždy Epic (4), Legendary (5) nebo God's (6) – vyšší jsou vzácnější a hlouběji
