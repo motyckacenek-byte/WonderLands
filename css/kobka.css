@@ -619,3 +619,29 @@ body.kobka-otevrena { overflow: hidden; }
 .kobka ::-webkit-scrollbar { width: 8px; }
 .kobka ::-webkit-scrollbar-thumb { background: #4a3418; border-radius: 4px; }
 .kobka ::-webkit-scrollbar-track { background: #0d0907; }
+
+/* 111 pater: strom 4 větve, kontrolní body, panoši, synergie, bloudění */
+.kobka-strom { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.kobka-okno:has(.kobka-strom) { width: min(1180px, 100%); }
+.kobka-uzel { padding: 8px 10px; }
+.kobka-uzel small { font-size: 0.74rem; }
+.kobka-vetev__cara { height: 8px; }
+.kobka-starty { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin: 8px 0; }
+.kobka-starty small { grid-column: 1 / -1; color: var(--kb-tlumeny, #888); }
+.kobka-starty .kobka-tlacitko { margin: 0; padding: 7px 8px; font-size: 0.82rem; text-align: center; }
+.kobka-panos, .kobka-synergie {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 6px;
+    padding: 8px 10px;
+    border: 1px solid #3a5a7a;
+    border-radius: 4px;
+    background: rgba(20, 35, 50, 0.6);
+}
+.kobka-panos small, .kobka-synergie small { color: var(--kb-tlumeny, #999); }
+.kobka-synergie { border-color: #7a5aa0; background: rgba(40, 25, 60, 0.6); color: #d8c4ff; }
+.kobka-vec__akce button.potvrdit { border-color: #ef4444; color: #fca5a5; }
+.kobka-patro small.ztracen { color: #fb923c; }
+.kobka-dovednost--panos { border-color: #3a6a8a; background: linear-gradient(#18283a, #0e1622); }
+@media (max-width: 1000px) { .kobka-strom { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .kobka-strom { grid-template-columns: 1fr; } }

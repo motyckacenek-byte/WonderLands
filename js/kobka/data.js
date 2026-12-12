@@ -103,15 +103,24 @@ export const ZBROJE = {
 // ---------- RELIKVIE (vzácné, nosí se max. 3, první je v levé ruce) ----------
 // Pasivní účinek platí pořád, „aktivni“ jde v souboji použít jednou.
 export const RELIKVIE = {
-    "zivot": { nazev: "Fénixovo pírko", popis: "Jednou za výpravu tě vrátí do boje s polovinou životů.", aktivni: null },
+    "zivot": { nazev: "Fénixovo pírko", popis: "Jednou za výpravu tě vrátí do boje s polovinou životů (silnější pírko víc).", aktivni: null },
     "rychlost": { nazev: "Přesýpací hodiny", popis: "+2 rychlost. V souboji: zastavíš čas a hraješ ještě jednou.", aktivni: "Zastavit čas" },
     "ohen": { nazev: "Salamandří šupina", popis: "Odolnost proti výbuchům. V souboji: ohnivá vlna na všechny.", aktivni: "Ohnivá vlna" },
     "krvaceni": { nazev: "Obvazy svatého Rocha", popis: "Odolnost proti krvácení. V souboji: vyléčí 25 % životů.", aktivni: "Obvázat rány" },
     "otrava": { nazev: "Bezoár", popis: "Odolnost proti otravě. V souboji: vyléčí 20 % životů a jed.", aktivni: "Spolknout bezoár" },
     "kyselina": { nazev: "Olověný amulet", popis: "Odolnost proti kyselině. V souboji: +6 obrany na 3 kola.", aktivni: "Olověná kůže" },
     "autokryt": { nazev: "Prsten štítonoše", popis: "15% šance vykrýt útok. V souboji: vykryje další 2 útoky.", aktivni: "Kouzelný štít" },
-    "lifesteal": { nazev: "Upíří zub", popis: "Šance vysát život. V souboji: útok, který tě vyléčí.", aktivni: "Upíří kousnutí" }
+    "lifesteal": { nazev: "Upíří zub", popis: "Šance vysát život. V souboji: útok, který tě vyléčí.", aktivni: "Upíří kousnutí" },
+    "hrom": { nazev: "Hromový kámen", popis: "+5 % kritický zásah. V souboji: blesk, který cíl tvrdě zasáhne a omráčí.", aktivni: "Blesk" },
+    "led": { nazev: "Ledové srdce", popis: "8% šance zmrazit cíl při zásahu. V souboji: zmrazí všechny nepřátele na jeden tah.", aktivni: "Mrazivý dech" },
+    "trn": { nazev: "Trnitá koruna", popis: "Útočníkovi vrací 15 % poškození. V souboji: na 2 kola vrací 60 %.", aktivni: "Koruna trnů" },
+    "krev": { nazev: "Kalich krve", popis: "Pod polovinou životů +15 % poškození. V souboji: obětuješ 15 % životů a další útok je dvojnásobný.", aktivni: "Krvavá oběť" },
+    "stin": { nazev: "Stínový plášť", popis: "+6 % úhyb. V souboji: na 2 kola tě nepřátelé skoro nevidí.", aktivni: "Splynout se stíny" },
+    "zlato": { nazev: "Hrabivá mince", popis: "+40 % zlata. V souboji: podplatíš jednoho nepřítele (ne bosse) a odejde.", aktivni: "Úplatek" },
+    "lebka": { nazev: "Lebka nekromanta", popis: "Každé zabití tě vyléčí o 4 % životů. V souboji: prokletí – cíl na 3 kola útočí o 40 % slaběji.", aktivni: "Kletba" },
+    "roh": { nazev: "Válečný roh", popis: "+2 rychlost. V souboji: zatroubíš a všichni panoši zaútočí najednou.", aktivni: "Zatroubit" }
 };
+// Relikvie mají vždy úroveň Epic, Legendary nebo God's – vyšší úroveň = silnější účinek.
 export const MAX_RELIKVII = 3;
 
 // ---------- KAMENY (ztratí se smrtí, použití nestojí tah) ----------
@@ -132,7 +141,8 @@ export const SCHOPNOSTI = {
     lifesteal: { nazev: "Vysávání života", pokrocila: true },
     rozbiti: { nazev: "Rozbití zbraně", pokrocila: true },
     klon: { nazev: "Klon", pokrocila: true },
-    kradez: { nazev: "Krádež vybavení", pokrocila: true }
+    kradez: { nazev: "Krádež vybavení", pokrocila: true },
+    privolani: { nazev: "Přivolání pomoci", pokrocila: true }
 };
 export const ZAKLADNI = ["krvaceni", "otrava", "kyselina", "unava"];
 export const POKROCILE = ["vybuch", "lifesteal", "rozbiti", "klon", "kradez"];
@@ -160,24 +170,25 @@ export const VARIANTY = {
 export const RUST = { hp: 0.09, dmg: 0.05 };  // o kolik nepřátelé sílí s každou hloubkou
 
 // ---------- BOSSOVÉ ----------
-// Každý jen jednou na účet. Cesta k bossovi se nabídne až od hloubky „od“
-// a nejdřív na BOSS_OD_VYPRAVY. výpravě – na začátku hry žádní bossové nejsou.
+// Boss s odměnou hlídá každé 10. patro („patro“). Odměnu dá jen poprvé za účet.
+// „od“ = hloubka, na kterou jsou jeho statistiky naladěné (ve hře se přepočítají na skutečnou hloubku).
 export const BOSS_OD_VYPRAVY = 2;
 export const BOSSOVE = [
-    { id: "vudce-banditu", nazev: "Vůdce banditů", druh: "banditi", hp: 90, dmg: [5, 8], iniciativa: 4, obrana: 4, od: 12, odmena: { typ: "sleva", procent: 5 } },
-    { id: "goblini-saman", nazev: "Gobliní šaman", druh: "goblini", hp: 90, dmg: [5, 8], iniciativa: 5, obrana: 2, od: 14, odmena: { typ: "sleva", procent: 5 } },
-    { id: "upir", nazev: "Upír", druh: "netopyri", hp: 125, dmg: [5, 8], iniciativa: 6, obrana: 3, od: 16, odmena: { typ: "sleva", procent: 6 } },
-    { id: "kral-skorpion", nazev: "Král škorpion", druh: "skorpioni", hp: 110, dmg: [6, 8], iniciativa: 4, obrana: 9, od: 18, odmena: { typ: "sleva", procent: 6 } },
-    { id: "pavouci-kralovna", nazev: "Pavoučí královna", druh: "pavouci", hp: 100, dmg: [5, 8], iniciativa: 6, obrana: 4, od: 20, odmena: { typ: "sleva", procent: 7 } },
-    { id: "praotec-prase", nazev: "Praotec prase", druh: "praseci-lide", hp: 145, dmg: [7, 10], iniciativa: 2, obrana: 8, od: 23, odmena: { typ: "sleva", procent: 7 } },
-    { id: "kostej", nazev: "Kostěj", druh: "kostlivci", hp: 140, dmg: [6, 9], iniciativa: 3, obrana: 12, od: 26, odmena: { typ: "sleva", procent: 8 } },
-    { id: "nekromant", nazev: "Nekromant", druh: "zombie", hp: 150, dmg: [7, 9], iniciativa: 3, obrana: 6, od: 29, odmena: { typ: "sleva", procent: 9 } },
-    { id: "duch-more", nazev: "Duch moře", druh: "rybi-lide", hp: 140, dmg: [6, 9], iniciativa: 4, obrana: 7, od: 32, odmena: { typ: "sleva", procent: 10 } },
-    { id: "vudce-kultistu", nazev: "Vůdce kultistů", druh: "kultiste", hp: 175, dmg: [8, 10], iniciativa: 4, obrana: 6, od: 35, odmena: { typ: "sleva", procent: 10 } },
-    { id: "lich", nazev: "Lich", druh: "duchove", hp: 160, dmg: [8, 10], iniciativa: 5, obrana: 10, od: 38, odmena: { typ: "sleva", procent: 12 } },
+    { id: "vudce-banditu", patro: 10, nazev: "Vůdce banditů", druh: "banditi", hp: 90, dmg: [5, 8], iniciativa: 4, obrana: 4, od: 12, odmena: { typ: "sleva", procent: 5 } },
+    { id: "goblini-saman", patro: 20, nazev: "Gobliní šaman", druh: "goblini", hp: 90, dmg: [5, 8], iniciativa: 5, obrana: 2, od: 14, odmena: { typ: "sleva", procent: 5 } },
+    { id: "upir", patro: 30, nazev: "Upír", druh: "netopyri", hp: 125, dmg: [5, 8], iniciativa: 6, obrana: 3, od: 16, odmena: { typ: "sleva", procent: 6 } },
+    { id: "kral-skorpion", patro: 40, nazev: "Král škorpion", druh: "skorpioni", hp: 110, dmg: [6, 8], iniciativa: 4, obrana: 9, od: 18, odmena: { typ: "sleva", procent: 6 } },
+    { id: "pavouci-kralovna", patro: 50, nazev: "Pavoučí královna", druh: "pavouci", hp: 100, dmg: [5, 8], iniciativa: 6, obrana: 4, od: 20, odmena: { typ: "sleva", procent: 7 } },
+    { id: "praotec-prase", patro: 60, nazev: "Praotec prase", druh: "praseci-lide", hp: 145, dmg: [7, 10], iniciativa: 2, obrana: 8, od: 23, odmena: { typ: "sleva", procent: 7 } },
+    { id: "kostej", patro: 70, nazev: "Kostěj", druh: "kostlivci", hp: 140, dmg: [6, 9], iniciativa: 3, obrana: 12, od: 26, odmena: { typ: "sleva", procent: 8 } },
+    { id: "nekromant", patro: 80, nazev: "Nekromant", druh: "zombie", hp: 150, dmg: [7, 9], iniciativa: 3, obrana: 6, od: 29, odmena: { typ: "sleva", procent: 9 } },
+    { id: "duch-more", patro: 90, nazev: "Duch moře", druh: "rybi-lide", hp: 140, dmg: [6, 9], iniciativa: 4, obrana: 7, od: 32, odmena: { typ: "sleva", procent: 10 } },
+    { id: "vudce-kultistu", patro: 100, nazev: "Vůdce kultistů", druh: "kultiste", hp: 175, dmg: [8, 10], iniciativa: 4, obrana: 6, od: 35, odmena: { typ: "sleva", procent: 10 } },
+    { id: "lich", patro: 110, nazev: "Lich", druh: "duchove", hp: 160, dmg: [8, 10], iniciativa: 5, obrana: 10, od: 38, odmena: { typ: "sleva", procent: 12 } },
     // Speciální bossové bez zařazení
     { id: "bezejmenny-rytir", nazev: "Bezejmenný rytíř", druh: "rytir", hp: 95, dmg: [5, 7], iniciativa: 4, obrana: 7, od: 0, jenZaDvermi: true, odmena: { typ: "sleva", procent: 10 } },
-    { id: "cerny-rytir", nazev: "Černý rytíř", druh: "rytir", hp: 195, dmg: [8, 11], iniciativa: 4, obrana: 15, od: 45, odmena: { typ: "produkt", nazev: "Unikátní předmět od VONDRLANDS" } }
+    // Finále ve 111. patře: tvůj vlastní odraz s tvým vybavením (odměna se ukládá pod tímto ID)
+    { id: "cerny-rytir", nazev: "Tvůj odraz", druh: "rytir", hp: 195, dmg: [8, 11], iniciativa: 4, obrana: 15, od: 55, finale: true, odmena: { typ: "produkt", nazev: "Unikátní předmět od VONDRLANDS" } }
 ];
 
 // ---------- TAJNÉ DVEŘE ----------
@@ -209,15 +220,18 @@ export const SANCE_KORISTI = 0.3;           // šance, že z nepřítele padne v
 
 // ---------- ZKUŠENOSTI A STROM DOVEDNOSTÍ ----------
 // XP se získává za poražené nepřátele a zůstává i po smrti (každý rytíř má své).
-// Každá úroveň dá 1 bod do stromu dovedností.
+// Každá úroveň dá 1 bod do stromu dovedností. Maximální úroveň je 25.
+const URO = [0, 50, 140, 260, 400, 560, 740, 940, 1160, 1400];
+while (URO.length < 25) URO.push(URO[URO.length - 1] + 260 + (URO.length - 9) * 70);
 export const XP = {
     zaNepritele: hloubka => 5 + hloubka * 0.6,
-    nasobek: { basic: 1, killer: 1.5, demon: 2, boss: 0 },
+    nasobek: { basic: 1, killer: 1.5, demon: 2, boss: 0, privolany: 0.3 },
     zaBosse: 80,
-    urovne: [0, 50, 140, 260, 400, 560, 740, 940, 1160, 1400]   // XP potřebné na úroveň 1–10
+    zaStrazce: 30,
+    urovne: URO        // XP potřebné na úroveň 1–25
 };
 
-// Každý postoj má 3 větve po 3 dovednostech. Další dovednost ve větvi jde vzít
+// Každý postoj má 4 větve po 6 dovednostech. Další dovednost ve větvi jde vzít
 // až po té předchozí. ef = co dovednost dělá (sčítá se):
 //   uhyb, iniciativa, krit, presnost, obrana (body) · dmg (podíl, 0.1 = +10 %)
 //   dmgTrida: { lehka/stredni/tezka: podíl } · zivoty (podíl) · kritNasobek (navíc)
@@ -225,57 +239,98 @@ export const XP = {
 //   omraceni (bonus % k omráčení) · drtivy (navíc drcení zbroje) · mocnyPresnost
 //   leceniTah (podíl životů na začátku tahu) · odpocinek (navíc v místnosti) · dotOdolnost (podíl)
 //   posledniDech (jednou za výpravu přežiješ smrtelnou ránu s 1 životem)
+//   protiutok (% šance na protiútok po úhybu) · poprava (navíc poškození proti cíli pod 30 % životů)
+//   vampir (podíl poškození, který tě vyléčí) · prvniUder (navíc poškození prvního útoku v souboji)
+//   zlato, xp (navíc podíl) · panos (síla útoků panošů) · relikvie (síla relikvií)
+const velitel = p => ({ nazev: "Velitel", uzly: [
+    { id: `${p}-d1`, nazev: "Hrabivost", popis: "+20 % zlata.", ef: { zlato: 0.2 } },
+    { id: `${p}-d2`, nazev: "Vůdce panošů", popis: "Útoky panošů o 25 % silnější.", ef: { panos: 0.25 } },
+    { id: `${p}-d3`, nazev: "Strážce relikvií", popis: "Relikvie o 20 % silnější.", ef: { relikvie: 0.2 } },
+    { id: `${p}-d4`, nazev: "Rychlé učení", popis: "+15 % XP.", ef: { xp: 0.15 } },
+    { id: `${p}-d5`, nazev: "První úder", popis: "První útok v souboji o 40 % silnější.", ef: { prvniUder: 0.4 } },
+    { id: `${p}-d6`, nazev: "Legenda kobky", popis: "Panoši +25 %, relikvie +20 %, zlato +20 %.", ef: { panos: 0.25, relikvie: 0.2, zlato: 0.2 } }
+] });
 export const STROMY = {
     lehky: [
         { nazev: "Hbitost", uzly: [
             { id: "l-a1", nazev: "Lehké nohy", popis: "+6 % úhyb.", ef: { uhyb: 6 } },
             { id: "l-a2", nazev: "Bleskový krok", popis: "+2 rychlost.", ef: { iniciativa: 2 } },
-            { id: "l-a3", nazev: "Tanec ve stínu", popis: "+8 % úhyb, Úskok dává +20 % navíc.", ef: { uhyb: 8, uskok: 20 } }
+            { id: "l-a3", nazev: "Tanec ve stínu", popis: "+8 % úhyb, Úskok dává +20 % navíc.", ef: { uhyb: 8, uskok: 20 } },
+            { id: "l-a4", nazev: "Vítr", popis: "+2 rychlost, +3 % úhyb.", ef: { iniciativa: 2, uhyb: 3 } },
+            { id: "l-a5", nazev: "Protiútok", popis: "Po úhybu 30% šance na okamžitý protiútok.", ef: { protiutok: 30 } },
+            { id: "l-a6", nazev: "Přízrak", popis: "+8 % úhyb a protiútok o dalších 20 %.", ef: { uhyb: 8, protiutok: 20 } }
         ] },
         { nazev: "Přesnost", uzly: [
             { id: "l-b1", nazev: "Bystré oko", popis: "+5 % kritický zásah.", ef: { krit: 5 } },
             { id: "l-b2", nazev: "Klidná ruka", popis: "+8 % přesnost.", ef: { presnost: 8 } },
-            { id: "l-b3", nazev: "Smrtící bod", popis: "Kritické zásahy o 40 % silnější.", ef: { kritNasobek: 0.4 } }
+            { id: "l-b3", nazev: "Smrtící bod", popis: "Kritické zásahy o 40 % silnější.", ef: { kritNasobek: 0.4 } },
+            { id: "l-b4", nazev: "Slabá místa", popis: "+5 % kritický zásah.", ef: { krit: 5 } },
+            { id: "l-b5", nazev: "Poprava", popis: "+35 % poškození proti nepříteli pod 30 % životů.", ef: { poprava: 0.35 } },
+            { id: "l-b6", nazev: "Mistr kritu", popis: "Kritické zásahy o dalších 40 % silnější.", ef: { kritNasobek: 0.4 } }
         ] },
         { nazev: "Krev", uzly: [
             { id: "l-c1", nazev: "Hluboké řezy", popis: "Krvácení o 50 % silnější.", ef: { krvaceniSila: 0.5 } },
             { id: "l-c2", nazev: "Čepelník", popis: "+10 % poškození lehkými zbraněmi.", ef: { dmgTrida: { lehka: 0.1 } } },
-            { id: "l-c3", nazev: "Tisíc ran", popis: "Každý zásah má 15% šanci způsobit krvácení.", ef: { krvaceniSance: 15 } }
-        ] }
+            { id: "l-c3", nazev: "Tisíc ran", popis: "Každý zásah má 15% šanci způsobit krvácení.", ef: { krvaceniSance: 15 } },
+            { id: "l-c4", nazev: "Krvavý tanec", popis: "5 % způsobeného poškození tě vyléčí.", ef: { vampir: 0.05 } },
+            { id: "l-c5", nazev: "Rozpárání", popis: "Krvácení o dalších 50 % silnější.", ef: { krvaceniSila: 0.5 } },
+            { id: "l-c6", nazev: "Mistr čepele", popis: "+15 % poškození lehkými zbraněmi.", ef: { dmgTrida: { lehka: 0.15 } } }
+        ] },
+        velitel("l")
     ],
     standardni: [
         { nazev: "Obrana", uzly: [
             { id: "s-a1", nazev: "Pevný postoj", popis: "+2 obrana.", ef: { obrana: 2 } },
             { id: "s-a2", nazev: "Otužilec", popis: "+10 % životů.", ef: { zivoty: 0.1 } },
-            { id: "s-a3", nazev: "Hradba", popis: "Kryt snižuje poškození o 80 % (místo 60 %).", ef: { kryt: 20 } }
+            { id: "s-a3", nazev: "Hradba", popis: "Kryt snižuje poškození o 80 % (místo 60 %).", ef: { kryt: 20 } },
+            { id: "s-a4", nazev: "Štítonoš", popis: "+3 obrana.", ef: { obrana: 3 } },
+            { id: "s-a5", nazev: "Železná vůle", popis: "Krvácení a otrava ti ubírají o 40 % méně.", ef: { dotOdolnost: 0.4 } },
+            { id: "s-a6", nazev: "Bašta", popis: "+15 % životů.", ef: { zivoty: 0.15 } }
         ] },
         { nazev: "Válečník", uzly: [
             { id: "s-b1", nazev: "Výcvik", popis: "+8 % poškození.", ef: { dmg: 0.08 } },
             { id: "s-b2", nazev: "Veterán", popis: "+5 % přesnost, +3 % kritický zásah.", ef: { presnost: 5, krit: 3 } },
-            { id: "s-b3", nazev: "Mistr meče", popis: "+12 % poškození středními zbraněmi.", ef: { dmgTrida: { stredni: 0.12 } } }
+            { id: "s-b3", nazev: "Mistr meče", popis: "+12 % poškození středními zbraněmi.", ef: { dmgTrida: { stredni: 0.12 } } },
+            { id: "s-b4", nazev: "Taktik", popis: "+2 rychlost.", ef: { iniciativa: 2 } },
+            { id: "s-b5", nazev: "Poprava", popis: "+30 % poškození proti nepříteli pod 30 % životů.", ef: { poprava: 0.3 } },
+            { id: "s-b6", nazev: "Vojevůdce", popis: "+12 % poškození.", ef: { dmg: 0.12 } }
         ] },
         { nazev: "Vytrvalost", uzly: [
             { id: "s-c1", nazev: "Druhý dech", popis: "Na začátku každého tahu si vyléčíš 3 % životů.", ef: { leceniTah: 0.03 } },
             { id: "s-c2", nazev: "Táborník", popis: "V každé místnosti se vyléčíš o 3 % víc.", ef: { odpocinek: 0.03 } },
-            { id: "s-c3", nazev: "Nezlomný", popis: "Jednou za výpravu přežiješ smrtelnou ránu s 1 životem.", ef: { posledniDech: 1 } }
-        ] }
+            { id: "s-c3", nazev: "Nezlomný", popis: "Jednou za výpravu přežiješ smrtelnou ránu s 1 životem.", ef: { posledniDech: 1 } },
+            { id: "s-c4", nazev: "Polní lékař", popis: "Na začátku tahu dalších 2 % životů.", ef: { leceniTah: 0.02 } },
+            { id: "s-c5", nazev: "Krev za krev", popis: "5 % způsobeného poškození tě vyléčí.", ef: { vampir: 0.05 } },
+            { id: "s-c6", nazev: "Nesmrtelný", popis: "+10 % životů a v místnosti o 2 % víc.", ef: { zivoty: 0.1, odpocinek: 0.02 } }
+        ] },
+        velitel("s")
     ],
     silny: [
         { nazev: "Síla", uzly: [
             { id: "h-a1", nazev: "Býčí síla", popis: "+10 % poškození.", ef: { dmg: 0.1 } },
             { id: "h-a2", nazev: "Těžká ruka", popis: "+15 % poškození těžkými zbraněmi.", ef: { dmgTrida: { tezka: 0.15 } } },
-            { id: "h-a3", nazev: "Drtivá přesnost", popis: "Mocný úder má +15 % přesnost.", ef: { mocnyPresnost: 15 } }
+            { id: "h-a3", nazev: "Drtivá přesnost", popis: "Mocný úder má +15 % přesnost.", ef: { mocnyPresnost: 15 } },
+            { id: "h-a4", nazev: "Berserk", popis: "+10 % poškození.", ef: { dmg: 0.1 } },
+            { id: "h-a5", nazev: "Poprava", popis: "+35 % poškození proti nepříteli pod 30 % životů.", ef: { poprava: 0.35 } },
+            { id: "h-a6", nazev: "Titán", popis: "+20 % poškození těžkými zbraněmi.", ef: { dmgTrida: { tezka: 0.2 } } }
         ] },
         { nazev: "Železná kůže", uzly: [
             { id: "h-b1", nazev: "Tlustá kůže", popis: "+3 obrana.", ef: { obrana: 3 } },
             { id: "h-b2", nazev: "Hora svalů", popis: "+12 % životů.", ef: { zivoty: 0.12 } },
-            { id: "h-b3", nazev: "Nezdolný", popis: "Krvácení a otrava ti ubírají o polovinu méně.", ef: { dotOdolnost: 0.5 } }
+            { id: "h-b3", nazev: "Nezdolný", popis: "Krvácení a otrava ti ubírají o polovinu méně.", ef: { dotOdolnost: 0.5 } },
+            { id: "h-b4", nazev: "Kamenná kůže", popis: "+4 obrana.", ef: { obrana: 4 } },
+            { id: "h-b5", nazev: "Nezlomný", popis: "Jednou za výpravu přežiješ smrtelnou ránu s 1 životem.", ef: { posledniDech: 1 } },
+            { id: "h-b6", nazev: "Kolos", popis: "+18 % životů.", ef: { zivoty: 0.18 } }
         ] },
         { nazev: "Drtič", uzly: [
             { id: "h-c1", nazev: "Otřes", popis: "+20 % šance omráčit.", ef: { omraceni: 20 } },
             { id: "h-c2", nazev: "Lamač zbrojí", popis: "Drtivý úder ničí zbroj o 50 % víc.", ef: { drtivy: 0.15 } },
-            { id: "h-c3", nazev: "Zemětřesení", popis: "Každý zásah má 15% šanci omráčit.", ef: { omraceniSance: 15 } }
-        ] }
+            { id: "h-c3", nazev: "Zemětřesení", popis: "Každý zásah má 15% šanci omráčit.", ef: { omraceniSance: 15 } },
+            { id: "h-c4", nazev: "Rozdrcení", popis: "Kritické zásahy o 30 % silnější.", ef: { kritNasobek: 0.3 } },
+            { id: "h-c5", nazev: "Hromový úder", popis: "Dalších 10 % šance omráčit při každém zásahu.", ef: { omraceniSance: 10 } },
+            { id: "h-c6", nazev: "Ničitel", popis: "Drtivý úder ničí zbroj ještě víc, +5 % poškození.", ef: { drtivy: 0.2, dmg: 0.05 } }
+        ] },
+        velitel("h")
     ]
 };
 
@@ -295,4 +350,48 @@ export function urovenZXp(xp) {
     let u = 1;
     while (u < XP.urovne.length && xp >= XP.urovne[u]) u++;
     return u;
+}
+
+// ---------- PATRA ----------
+// Kobka má 111 pater. Každé patro = 10 dveří, na konci strážce patra.
+// Každé 10. patro hlídá boss s odměnou do obchodu, ve 111. patře čeká tvůj vlastní odraz.
+// Obtížnost (hloubka) roste pomalu, aby se dalo dojít až na konec.
+export const POSLEDNI_PATRO = 111;
+export const hloubkaPatra = (patro, dvere = 0) => (patro - 1) * 0.5 + dvere * 0.05;
+export const bossPatra = patro => (patro % 10 === 0 ? BOSSOVE.filter(b => b.patro)[patro / 10 - 1] || null : null);
+
+// ---------- PANOŠI ----------
+// Panoš se dá najít v kobce (max. 3, každý jiný). Přidá útok do souboje a 10 míst v batohu.
+export const BATOH_ZAKLAD = 40;
+export const MAX_PANOSU = 3;
+export const PANOSI = {
+    lucistnik: { nazev: "Lučištník", utok: "Přesná střela", popis: "Nikdy nemine, +15 % kritický zásah.", nasobek: 0.55, jistota: true, krit: 15 },
+    stitonos: { nazev: "Štítonoš", utok: "Úder štítem", popis: "Slabší rána, 40% šance omráčit.", nasobek: 0.45, omraceni: 40 },
+    kopinik: { nazev: "Kopiník", utok: "Hod oštěpy", popis: "Zasáhne všechny nepřátele.", nasobek: 0.32, vsichni: true }
+};
+export const JMENA_PANOSU = ["Kuba", "Matěj", "Vojta", "Ondra", "Šimon", "Jíra", "Prokop", "Bětka", "Anežka", "Kačka", "Vít", "Lukáš"];
+
+// ---------- SYNERGIE ZBRANÍ A RELIKVIÍ ----------
+// Platí, když máš vybavenou zbraň daného typu a zároveň relikvii. Síla roste s úrovní relikvie.
+// ef: dmg, krit, presnost, omraceniSance, krvaceniSila, uhyb, blok (% vykrytí), zmrazeni (% zmrazit), rozmach, dalsiUtok (%)
+export const SYNERGIE = [
+    { id: "zabijak-ze-stinu", nazev: "Zabiják ze stínů", zbrane: ["dyka", "rapir"], relikvie: "stin", popis: "+12 % kritický zásah.", ef: { krit: 12 } },
+    { id: "krvava-zen", nazev: "Krvavá žeň", zbrane: ["sekera", "valecna-sekera", "savle"], relikvie: "krev", popis: "Krvácení dvakrát silnější.", ef: { krvaceniSila: 1 } },
+    { id: "hromovy-uder", nazev: "Hromový úder", zbrane: ["kladivo", "palcat"], relikvie: "hrom", popis: "+20 % šance omráčit při zásahu.", ef: { omraceniSance: 20 } },
+    { id: "plamenny-mec", nazev: "Plamenný meč", zbrane: ["dlouhy-mec", "obourucni-mec", "kratky-mec"], relikvie: "ohen", popis: "+18 % poškození.", ef: { dmg: 0.18 } },
+    { id: "ledovy-hrot", nazev: "Ledový hrot", zbrane: ["kopi", "halapartna"], relikvie: "led", popis: "+10 % přesnost, 15% šance cíl zmrazit.", ef: { presnost: 10, zmrazeni: 15 } },
+    { id: "ostnaty-vir", nazev: "Ostnatý vír", zbrane: ["remdih", "halapartna", "obourucni-mec"], relikvie: "trn", popis: "Útoky na všechny o 40 % silnější.", ef: { rozmach: 0.4 } },
+    { id: "tanec-casu", nazev: "Tanec času", zbrane: ["rapir", "savle", "dyka"], relikvie: "rychlost", popis: "20% šance zaútočit ještě jednou.", ef: { dalsiUtok: 20 } },
+    { id: "sermirska-obrana", nazev: "Šermířská obrana", zbrane: ["kratky-mec", "dlouhy-mec", "rapir"], relikvie: "autokryt", popis: "+12 % šance vykrýt útok.", ef: { blok: 12 } },
+    { id: "upiri-cepel", nazev: "Upíří čepel", zbrane: ["savle", "dyka", "sekera"], relikvie: "lifesteal", popis: "Vysávání života dvakrát častější.", ef: { vampir: 0.08 } },
+    { id: "kostilam", nazev: "Kostilam", zbrane: ["palcat", "kladivo", "remdih"], relikvie: "lebka", popis: "+25 % poškození proti nepříteli pod 30 % životů.", ef: { poprava: 0.25 } }
+];
+// síla relikvie podle úrovně (Epic, Legendary, God's)
+export const SILA_RELIKVIE = { 4: 1, 5: 1.4, 6: 2 };
+export const silaRelikvie = (vec, bonus = 0) => (SILA_RELIKVIE[vec?.uroven] || 1) * (1 + bonus);
+export function aktivniSynergie(zbran, relikvie = []) {
+    if (!zbran) return [];
+    return SYNERGIE.filter(x => x.zbrane.includes(zbran.typ))
+        .map(x => ({ ...x, rel: relikvie.find(r => r.typ === x.relikvie) }))
+        .filter(x => x.rel);
 }

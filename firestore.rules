@@ -347,8 +347,9 @@ service cloud.firestore {
     match /kobka/{uid} {
       allow read: if jeAdmin() || (prihlasen() && request.auth.uid == uid);
       // hráč si ukládá svůj postup; admin může upravit batoh, zlato nebo hru resetovat
+      // batoh: 40 míst + 10 za každého panoše (max. 3) = 70, s rezervou 80
       allow write: if (prihlasen() && request.auth.uid == uid || jeAdmin())
-        && (request.resource == null || request.resource.data.get('batoh', []).size() <= 60);
+        && (request.resource == null || request.resource.data.get('batoh', []).size() <= 80);
     }
 
     // Odměny z Kobky: dokument = "{uid}_{zdroj}", takže každou jde získat jen jednou.

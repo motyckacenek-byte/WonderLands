@@ -6,7 +6,7 @@
 // Funkce vracejí seznam událostí, podle kterých hra kreslí animace.
 // ==========================================
 
-import { HRAC, RYTIRI, ZBRANE, ZBROJE, UROVNE, DOVEDNOSTI, RELIKVIE, efektyStromu } from "./data.js";
+import { HRAC, RYTIRI, ZBRANE, ZBROJE, UROVNE, DOVEDNOSTI, RELIKVIE, PANOSI, efektyStromu, aktivniSynergie, silaRelikvie } from "./data.js";
 
 const snizeni = obrana => Math.max(0, obrana) / (Math.max(0, obrana) + 15);
 const mezi = (a, b, r) => a + r() * (b - a);
@@ -14,15 +14,25 @@ const sance = (procent, r) => r() * 100 < procent;
 
 /**
  * hrac: { hp, maxhp, rytir, zbran, zbroj, relikvie: [], buff: {sila, rychlost, obrana}, zivotPouzit, hloubka,
- *         talenty: [ID dovedností ze stromu], posledniDechPouzit }
+ *         talenty: [ID dovedností ze stromu], posledniDechPouzit, panosi: [{ typ, jmeno }] }
+ * privolej(nepritel) → nový slabší nepřítel (dodá hra, aby souboj zůstal čistou logikou)
  * nepratele: [{ nazev, hp, maxhp, dmg: [min,max], iniciativa, obrana, uhyb, schopnosti: [], boss? }]
  */
-export function vytvorSouboj(hrac, nepratele, r = Math.random) {
+export function vytvorSouboj(hrac, nepratele, r = Math.random, privolej = null) {
+    const tal = efektyStromu(hrac.rytir, hrac.talenty || []);
+    // synergie zbraně a relikvie – síla podle úrovně relikvie
+    const syn = { dmg: 0, krit: 0, presnost: 0, omraceniSance: 0, krvaceniSila: 0, blok: 0, zmrazeni: 0, rozmach: 0, dalsiUtok: 0, vampir: 0, poprava: 0 };
+    const synergie = aktivniSynergie(hrac.zbran, hrac.relikvie || []);
+    for (const x of synergie) {
+        const k = silaRelikvie(x.rel, tal.relikvie || 0);
+        for (const [klic, hodnota] of Object.entries(x.ef)) syn[klic] = (syn[klic] || 0) + hodnota * k;
+    }
     const s = {
-        r, hrac, nepratele,
-        tal: efektyStromu(hrac.rytir, hrac.talenty || []),
+        r, hrac, nepratele, privolej, syn, synergie,
+        tal,
         kolo: 0, fronta: [], naTahu: null,
-        ef: { krvaceni: 0, otrava: 0, kyselina: 0, unava: 0, uskok: false, kryt: false, pokrik: 0, olovo: 0, stit: 0, slabina: false },
+        ef: { krvaceni: 0, otrava: 0, kyselina: 0, unava: 0, uskok: false, kryt: false, pokrik: 0, olovo: 0, stit: 0, slabina: false, trny: 0, stin: 0, zurivost: false },
+        prvniUtok: true,
         dotHrac: { krvaceni: 0, otrava: 0 },
         pouziteRelikvie: [],
         ukradeno: null,
@@ -33,6 +43,11 @@ export function vytvorSouboj(hrac, nepratele, r = Math.random) {
 }
 
 const maRelikvii = (s, typ) => s.hrac.relikvie.some(x => x.typ === typ && s.ukradeno?.id !== x.id);
+// síla relikvie (1 = Epic, 1.4 = Legendary, 2 = God's) + bonus ze stromu; 0 = relikvii nemáš
+const relK = (s, typ) => {
+    const rel = s.hrac.relikvie.find(x => x.typ === typ && s.ukradeno?.id !== x.id);
+    return rel ? silaRelikvie(rel, s.tal.relikvie || 0) : 0;
+};
 const zivi = s => s.nepratele.filter(n => n.hp > 0);
 
 // ---------- ODVOZENÉ STATISTIKY HRÁČE ----------
@@ -46,17 +61,19 @@ export function statyHrace(s) {
     const b = h.zbroj ? ZBROJE[h.zbroj.typ] : null;
     const nasobekB = h.zbroj ? UROVNE[h.zbroj.uroven].nasobek : 0;
     const t = s.tal;
-    const silaBonus = (1 + 0.2 * h.buff.sila + (t.dmg || 0) + (t.dmgTrida[z.trida] || 0)) * (s.ef.pokrik > 0 ? 1.35 : 1);
-    let obrana = (b ? b.obrana * nasobekB : 0) + (rytir.obrana || 0) + (t.obrana || 0) + 4 * h.buff.obrana + (s.ef.olovo > 0 ? 6 : 0);
+    const krevK = relK(s, "krev");
+    const silaBonus = (1 + 0.2 * h.buff.sila + (t.dmg || 0) + (t.dmgTrida[z.trida] || 0) + (zbranVeci ? s.syn.dmg : 0)
+        + (krevK && h.hp < h.maxhp / 2 ? 0.15 * krevK : 0)) * (s.ef.pokrik > 0 ? 1.35 : 1);
+    let obrana = (b ? b.obrana * nasobekB : 0) + (rytir.obrana || 0) + (t.obrana || 0) + 4 * h.buff.obrana + (s.ef.olovo > 0 ? (s.olovoSila || 6) : 0);
     if (s.ef.kyselina > 0) obrana *= 0.6;
     return {
         dmg: [z.dmg[0] * nasobekZ * zdatDmg * silaBonus, z.dmg[1] * nasobekZ * zdatDmg * silaBonus],
-        presnost: HRAC.presnost + zdatPresnost + (t.presnost || 0),
-        krit: HRAC.krit + (z.krit || 0) + (rytir.krit || 0) + (t.krit || 0),
+        presnost: HRAC.presnost + zdatPresnost + (t.presnost || 0) + s.syn.presnost,
+        krit: HRAC.krit + (z.krit || 0) + (rytir.krit || 0) + (t.krit || 0) + s.syn.krit + 5 * relK(s, "hrom"),
         obrana,
-        uhyb: rytir.uhyb + (b ? b.uhyb : 0) + (t.uhyb || 0) + (s.ef.uskok ? 45 + (t.uskok || 0) : 0),
+        uhyb: rytir.uhyb + (b ? b.uhyb : 0) + (t.uhyb || 0) + 6 * relK(s, "stin") + (s.ef.uskok ? 45 + (t.uskok || 0) : 0),
         iniciativa: rytir.iniciativa + (z.iniciativa || 0) + (b ? b.iniciativa : 0) + 2 * h.buff.rychlost + (t.iniciativa || 0)
-            + (maRelikvii(s, "rychlost") ? 2 : 0) - (s.ef.unava > 0 ? 3 : 0),
+            + Math.round(2 * relK(s, "rychlost")) + (maRelikvii(s, "roh") ? 2 : 0) - (s.ef.unava > 0 ? 3 : 0),
         trida: z.trida,
         zdatnost: zdatDmg,
         dovednosti: zbranVeci ? z.dovednosti : ["sek"]
@@ -78,12 +95,23 @@ export function dostupneAkce(s) {
     });
     const p = DOVEDNOSTI[rytir.dovednost];
     akce.push({ id: rytir.dovednost, typ: "postoj", nazev: p.nazev, popis: p.popis, cil: "sebe" });
+    for (const p of s.hrac.panosi || []) {
+        const info = PANOSI[p.typ];
+        if (!info) continue;
+        const nas = info.nasobek * (1 + (s.tal.panos || 0));
+        akce.push({
+            id: `panos:${p.typ}`, typ: "panos", nazev: info.utok, popis: `${p.jmeno} (${info.nazev.toLowerCase()}): ${info.popis}`,
+            cil: info.vsichni ? "vsichni" : "jeden", jmeno: p.jmeno,
+            dmg: [Math.round(st.dmg[0] * nas), Math.round(st.dmg[1] * nas)],
+            presnost: info.jistota ? 100 : Math.min(98, st.presnost + 10), krit: st.krit + (info.krit || 0)
+        });
+    }
     for (const rel of s.hrac.relikvie) {
         const info = RELIKVIE[rel.typ];
         if (!info.aktivni || s.ukradeno?.id === rel.id) continue;
         akce.push({
             id: `relikvie:${rel.id}`, typ: "relikvie", relikvie: rel.typ, nazev: info.aktivni, popis: info.popis,
-            cil: rel.typ === "lifesteal" ? "jeden" : "sebe", pouzito: s.pouziteRelikvie.includes(rel.id)
+            cil: ["lifesteal", "hrom", "zlato", "lebka"].includes(rel.typ) ? "jeden" : "sebe", pouzito: s.pouziteRelikvie.includes(rel.id)
         });
     }
     return akce;
@@ -121,7 +149,7 @@ export function dalsiTah(s) {
                     udalosti.push({ typ: "dot", cil: "hrac", druh: typ, dmg });
                 }
             }
-            for (const k of ["kyselina", "unava", "pokrik", "olovo"]) if (s.ef[k] > 0) s.ef[k]--;
+            for (const k of ["kyselina", "unava", "pokrik", "olovo", "trny", "stin"]) if (s.ef[k] > 0) s.ef[k]--;
             if (zkontrolujSmrtHrace(s, udalosti)) return udalosti;
             s.naTahu = "hrac";
             udalosti.push({ typ: "tah", kdo: "hrac" });
@@ -166,35 +194,79 @@ export function tahHrace(s, idAkce, idCile) {
         s.pouziteRelikvie.push(idRel);
         udalosti.push({ typ: "relikvie", relikvie: rel.typ });
         const h = s.hrac;
+        const k = silaRelikvie(rel, s.tal.relikvie || 0);
         if (rel.typ === "rychlost") {
             s.fronta.unshift("hrac");
             udalosti.push({ typ: "text", text: "Čas se zastavil!" });
         } else if (rel.typ === "ohen") {
             for (const n of cile) {
-                const dmg = Math.round(8 + (h.hloubka || 0) * 1.2);
+                const dmg = Math.round((8 + (h.hloubka || 0) * 1.6) * k);
                 n.hp -= dmg;
                 udalosti.push({ typ: "zasah", cil: n.id, dmg, ohen: true });
                 if (n.hp <= 0) smrtNepritele(s, n, udalosti);
             }
         } else if (rel.typ === "krvaceni" || rel.typ === "otrava") {
-            const plus = Math.round(h.maxhp * (rel.typ === "krvaceni" ? 0.25 : 0.2));
+            const plus = Math.round(h.maxhp * Math.min(0.6, (rel.typ === "krvaceni" ? 0.25 : 0.2) * k));
             h.hp = Math.min(h.maxhp, h.hp + plus);
             s.ef[rel.typ] = 0;
             udalosti.push({ typ: "leceni", dmg: plus });
         } else if (rel.typ === "kyselina") {
             s.ef.olovo = 3;
+            s.olovoSila = Math.round(6 * k);
             s.ef.kyselina = 0;
-            udalosti.push({ typ: "text", text: "+6 obrany" });
+            udalosti.push({ typ: "text", text: `+${s.olovoSila} obrany` });
         } else if (rel.typ === "autokryt") {
-            s.ef.stit = 2;
+            s.ef.stit = Math.round(2 * k);
             udalosti.push({ typ: "text", text: "Kouzelný štít" });
         } else if (rel.typ === "lifesteal" && cil) {
-            const dmg = zautoc(s, st, DOVEDNOSTI.sek, cil, udalosti, { jistota: true });
+            const dmg = zautoc(s, st, { ...DOVEDNOSTI.sek, nasobek: k }, cil, udalosti, { jistota: true });
             if (dmg > 0) {
                 h.hp = Math.min(h.maxhp, h.hp + dmg);
                 udalosti.push({ typ: "leceni", dmg });
             }
+        } else if (rel.typ === "hrom" && cil) {
+            udalosti.push({ typ: "text", text: "BLESK!" });
+            zautoc(s, st, { nazev: "Blesk", nasobek: 1.6 * k, pruraz: 0.5 }, cil, udalosti, { jistota: true });
+            if (cil.hp > 0 && (!cil.boss || sance(50, s.r))) { cil.omracen = true; udalosti.push({ typ: "efekt", cil: cil.id, text: "OMRÁČEN" }); }
+        } else if (rel.typ === "led") {
+            udalosti.push({ typ: "text", text: "MRÁZ!" });
+            for (const n of cile) if (!n.boss || sance(40 * k, s.r)) { n.omracen = true; udalosti.push({ typ: "efekt", cil: n.id, text: "ZMRZLÝ" }); }
+        } else if (rel.typ === "trn") {
+            s.ef.trny = 2;
+            udalosti.push({ typ: "text", text: "Koruna trnů" });
+        } else if (rel.typ === "krev") {
+            const obet = Math.round(h.maxhp * 0.15);
+            h.hp = Math.max(1, h.hp - obet);
+            s.ef.zurivost = true;
+            udalosti.push({ typ: "zasah", cil: "hrac", dmg: obet });
+            udalosti.push({ typ: "text", text: "Krvavá oběť" });
+        } else if (rel.typ === "stin") {
+            s.ef.stin = Math.round(2 * Math.min(1.5, k));
+            udalosti.push({ typ: "text", text: "Splynul/a jsi se stíny" });
+        } else if (rel.typ === "zlato" && cil) {
+            if (cil.boss) {
+                udalosti.push({ typ: "efekt", cil: cil.id, text: "NEUPLATITELNÝ" });
+            } else {
+                cil.uprchl = true;
+                udalosti.push({ typ: "efekt", cil: cil.id, text: "BERE ZLATO A MIZÍ" });
+                smrtNepritele(s, cil, udalosti);
+            }
+        } else if (rel.typ === "lebka" && cil) {
+            cil.kletba = 3;
+            udalosti.push({ typ: "efekt", cil: cil.id, text: "PROKLET" });
+        } else if (rel.typ === "roh") {
+            udalosti.push({ typ: "text", text: "Zatroubení!" });
+            if (!(h.panosi || []).length) { s.ef.pokrik = 4; }
+            for (const p of h.panosi || []) utokPanose(s, st, p, cil, udalosti, k * 0.8);
         }
+        konecTahuHrace(s, udalosti);
+        return udalosti;
+    }
+
+    if (idAkce.startsWith("panos:")) {
+        const p = (s.hrac.panosi || []).find(x => x.typ === idAkce.slice(6));
+        if (!p) return udalosti;
+        utokPanose(s, st, p, cil, udalosti, 1);
         konecTahuHrace(s, udalosti);
         return udalosti;
     }
@@ -211,10 +283,16 @@ export function tahHrace(s, idAkce, idCile) {
     }
     udalosti.push({ typ: "utok", kdo: "hrac", dovednost: idAkce });
     const terce = d.vsichni ? cile : [cil];
+    const dd = d.vsichni && s.syn.rozmach ? { ...d, nasobek: d.nasobek * (1 + s.syn.rozmach) } : d;
     for (const t of terce) {
         for (let i = 0; i < (d.zasahy || 1); i++) {
-            if (t.hp > 0) zautoc(s, st, d, t, udalosti);
+            if (t.hp > 0) zautoc(s, st, dd, t, udalosti);
         }
+    }
+    // synergie Tanec času: šance na další útok
+    if (s.syn.dalsiUtok && !d.vsichni && sance(s.syn.dalsiUtok, s.r)) {
+        const dalsi = zivi(s).find(n => n.id === cil?.id) || zivi(s)[0];
+        if (dalsi) { udalosti.push({ typ: "text", text: "Tanec času!" }); zautoc(s, st, d, dalsi, udalosti); }
     }
     konecTahuHrace(s, udalosti);
     return udalosti;
@@ -229,32 +307,56 @@ function zautoc(s, st, d, cil, udalosti, { jistota = false } = {}) {
     const krit = s.ef.slabina || sance(st.krit + (d.krit || 0), s.r);
     s.ef.slabina = false;
     let dmg = mezi(st.dmg[0], st.dmg[1], s.r) * (d.nasobek || 1) * (krit ? HRAC.kritNasobek + (s.tal.kritNasobek || 0) : 1);
+    if (cil.hp < cil.maxhp * 0.3) dmg *= 1 + (s.tal.poprava || 0) + (s.syn.poprava || 0);
+    if (s.prvniUtok && !d.panos) { dmg *= 1 + (s.tal.prvniUder || 0); s.prvniUtok = false; }
+    if (s.ef.zurivost && !d.panos) { dmg *= 2; s.ef.zurivost = false; }
     const pruraz = d.pruraz || (krit ? 0.3 : 0);
     dmg = Math.max(1, Math.round(dmg * (1 - snizeni(cil.obrana) * (1 - pruraz))));
     cil.hp -= dmg;
     udalosti.push({ typ: "zasah", cil: cil.id, dmg, krit });
+    const vampir = (s.tal.vampir || 0) + (s.syn.vampir || 0);
+    if (vampir > 0 && s.hrac.hp < s.hrac.maxhp) {
+        const plus = Math.max(1, Math.round(dmg * vampir));
+        s.hrac.hp = Math.min(s.hrac.maxhp, s.hrac.hp + plus);
+        udalosti.push({ typ: "leceni", dmg: plus });
+    }
     if (d.krvaceni || (s.tal.krvaceniSance && sance(s.tal.krvaceniSance, s.r))) {
         cil.dot.krvaceni = d.krvaceni || 3;
-        cil.dot.krvaceniDmg = Math.max(1, dmg * 0.35 * (1 + (s.tal.krvaceniSila || 0)));
+        cil.dot.krvaceniDmg = Math.max(1, dmg * 0.35 * (1 + (s.tal.krvaceniSila || 0) + (s.syn.krvaceniSila || 0)));
         udalosti.push({ typ: "efekt", cil: cil.id, text: "KRVÁCÍ" });
     }
     if (d.drtiZbroj && cil.obrana > 0) {
         cil.obrana *= 1 - Math.min(0.9, d.drtiZbroj + (s.tal.drtivy || 0));
         udalosti.push({ typ: "efekt", cil: cil.id, text: "ZBROJ PRASKLA" });
     }
-    const sanceOmraceni = d.omraceni ? d.omraceni + (s.tal.omraceni || 0) : (s.tal.omraceniSance || 0);
+    const sanceOmraceni = (d.omraceni ? d.omraceni + (s.tal.omraceni || 0) : (s.tal.omraceniSance || 0)) + (d.panos ? 0 : s.syn.omraceniSance || 0);
     if (sanceOmraceni && sance(cil.boss ? sanceOmraceni / 2 : sanceOmraceni, s.r) && cil.hp > 0) {
         cil.omracen = true;
         udalosti.push({ typ: "efekt", cil: cil.id, text: "OMRÁČEN" });
     }
+    // zmrazení (Ledové srdce, synergie Ledový hrot)
+    const sanceZmrazeni = 8 * relK(s, "led") + (s.syn.zmrazeni || 0);
+    if (sanceZmrazeni && !cil.omracen && cil.hp > 0 && sance(cil.boss ? sanceZmrazeni / 2 : sanceZmrazeni, s.r)) {
+        cil.omracen = true;
+        udalosti.push({ typ: "efekt", cil: cil.id, text: "ZMRZLÝ" });
+    }
     // pasivní upíří zub
-    if (maRelikvii(s, "lifesteal") && sance(20, s.r)) {
+    if (maRelikvii(s, "lifesteal") && sance(Math.min(60, 20 * relK(s, "lifesteal")), s.r)) {
         const plus = Math.round(dmg * 0.3);
         s.hrac.hp = Math.min(s.hrac.maxhp, s.hrac.hp + plus);
         udalosti.push({ typ: "leceni", dmg: plus });
     }
     if (cil.hp <= 0) smrtNepritele(s, cil, udalosti);
     return dmg;
+}
+
+function utokPanose(s, st, p, cil, udalosti, nasobek) {
+    const info = PANOSI[p.typ];
+    if (!info) return;
+    udalosti.push({ typ: "panos", jmeno: p.jmeno, utok: info.utok });
+    const d = { panos: true, nasobek: info.nasobek * (1 + (s.tal.panos || 0)) * nasobek, krit: info.krit || 0, omraceni: info.omraceni || 0, presnost: 10 };
+    const terce = info.vsichni ? zivi(s) : [zivi(s).find(n => n.id === cil?.id) || zivi(s)[0]].filter(Boolean);
+    for (const t of terce) if (t.hp > 0) zautoc(s, st, d, t, udalosti, { jistota: !!info.jistota });
 }
 
 function konecTahuHrace(s, udalosti) {
@@ -268,6 +370,12 @@ function konecTahuHrace(s, udalosti) {
 function smrtNepritele(s, n, udalosti) {
     n.hp = 0;
     udalosti.push({ typ: "smrt", kdo: n.id });
+    const lebka = relK(s, "lebka");
+    if (lebka && !n.uprchl && s.hrac.hp < s.hrac.maxhp) {
+        const plus = Math.max(1, Math.round(s.hrac.maxhp * 0.04 * lebka));
+        s.hrac.hp = Math.min(s.hrac.maxhp, s.hrac.hp + plus);
+        udalosti.push({ typ: "leceni", dmg: plus });
+    }
     s.fronta = s.fronta.filter(k => k !== n.id);
     if (n.schopnosti.includes("vybuch")) {
         udalosti.push({ typ: "vybuch", kdo: n.id });
@@ -294,7 +402,7 @@ function zkontrolujSmrtHrace(s, udalosti) {
     }
     if (maRelikvii(s, "zivot") && !s.hrac.zivotPouzit) {
         s.hrac.zivotPouzit = true;
-        s.hrac.hp = Math.round(s.hrac.maxhp * 0.5);
+        s.hrac.hp = Math.round(s.hrac.maxhp * Math.min(1, 0.5 * relK(s, "zivot")));
         s.ef.krvaceni = s.ef.otrava = 0;
         udalosti.push({ typ: "fenix" });
         return false;
@@ -311,21 +419,48 @@ export function tahNepritele(s) {
     s.naTahu = null;
     if (!n || n.hp <= 0) return udalosti;
     const st = statyHrace(s);
+    if (n.kletba > 0) n.kletba--;
+    // přivolání pomoci: místo útoku si zavolá slabšího pomocníka (max. 4 nepřátelé naráz)
+    n.cekaniPrivolani = Math.max(0, (n.cekaniPrivolani || 0) - 1);
+    if (n.schopnosti.includes("privolani") && s.privolej && !n.cekaniPrivolani && zivi(s).length < 4 && sance(n.boss ? 40 : 30, s.r)) {
+        const novy = s.privolej(n);
+        if (novy) {
+            Object.assign(novy, { dot: { krvaceni: 0, krvaceniDmg: 0 }, omracen: false, id: novy.id || Math.random().toString(36).slice(2, 7) });
+            s.nepratele.push(novy);
+            n.cekaniPrivolani = 3;
+            udalosti.push({ typ: "privolani", kdo: n.id, novy: novy.id });
+            return udalosti;
+        }
+    }
     udalosti.push({ typ: "utok", kdo: n.id });
-    const presnost = 78 + (n.boss ? 6 : 0) - st.uhyb;
+    const presnost = 78 + (n.boss ? 6 : 0) - st.uhyb - (s.ef.stin > 0 ? 50 : 0);
     if (!sance(presnost, s.r)) {
         udalosti.push({ typ: "minul", cil: "hrac", kdo: n.id });
+        // protiútok po úhybu
+        if (s.tal.protiutok && sance(s.tal.protiutok, s.r) && n.hp > 0) {
+            udalosti.push({ typ: "text", text: "Protiútok!" });
+            zautoc(s, st, DOVEDNOSTI.sek, n, udalosti);
+        }
         return udalosti;
     }
-    if (s.ef.stit > 0 || (maRelikvii(s, "autokryt") && sance(15, s.r))) {
+    const sanceBloku = (maRelikvii(s, "autokryt") ? 15 * relK(s, "autokryt") : 0) + (s.syn.blok || 0);
+    if (s.ef.stit > 0 || (sanceBloku && sance(Math.min(60, sanceBloku), s.r))) {
         if (s.ef.stit > 0) s.ef.stit--;
         udalosti.push({ typ: "vykryto", kdo: n.id });
         return udalosti;
     }
-    let dmg = mezi(n.dmg[0], n.dmg[1], s.r) * (1 - snizeni(st.obrana)) * (s.ef.kryt ? 0.4 - (s.tal.kryt || 0) / 100 : 1);
+    let dmg = mezi(n.dmg[0], n.dmg[1], s.r) * (1 - snizeni(st.obrana)) * (s.ef.kryt ? 0.4 - (s.tal.kryt || 0) / 100 : 1) * (n.kletba > 0 ? 0.6 : 1);
     dmg = Math.max(1, Math.round(dmg));
     s.hrac.hp -= dmg;
     udalosti.push({ typ: "zasah", cil: "hrac", dmg, kdo: n.id });
+    // trny vrací část poškození
+    const trny = s.ef.trny > 0 ? 0.6 : 0.15 * relK(s, "trn");
+    if (trny > 0 && n.hp > 0) {
+        const zpet = Math.max(1, Math.round(dmg * trny));
+        n.hp -= zpet;
+        udalosti.push({ typ: "zasah", cil: n.id, dmg: zpet, trny: true });
+        if (n.hp <= 0) smrtNepritele(s, n, udalosti);
+    }
 
     for (const sch of n.schopnosti) {
         if (sch === "krvaceni" && !maRelikvii(s, "krvaceni") && sance(40, s.r)) {

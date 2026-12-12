@@ -330,6 +330,48 @@ function kresliKonec(g, z, volby, cas) {
         g.lineWidth = 2;
         g.stroke();
         g.lineWidth = 1;
+        if (v.druh === "znacka" || v.druh === "zasla" || v.druh === "klam") {
+            // znak VONDRLANDS nad průchodem (kosočtverec s V), u jasné značky modré pochodně
+            const sila = v.druh === "znacka" ? 1 : v.druh === "zasla" ? 0.35 : 0.22;
+            g.save();
+            g.globalAlpha = sila;
+            g.strokeStyle = v.druh === "znacka" ? "#7dd3fc" : "#c8bfa8";
+            g.lineWidth = 1.2;
+            const zy = y - 6, zr = Math.max(3, w * 0.16);
+            if (v.druh === "klam") {
+                g.beginPath();
+                g.moveTo(x - zr, zy - zr * 0.6); g.lineTo(x + zr * 0.3, zy + zr * 0.5);
+                g.moveTo(x - zr * 0.2, zy - zr); g.lineTo(x + zr, zy + zr * 0.2);
+                g.stroke();
+            } else {
+                g.beginPath();
+                g.moveTo(x, zy - zr); g.lineTo(x + zr, zy); g.lineTo(x, zy + zr); g.lineTo(x - zr, zy); g.closePath();
+                g.moveTo(x - zr * 0.45, zy - zr * 0.35); g.lineTo(x, zy + zr * 0.45); g.lineTo(x + zr * 0.45, zy - zr * 0.35);
+                g.stroke();
+            }
+            g.restore();
+            if (v.druh === "znacka") {
+                for (const strana of [-1, 1]) {
+                    const tx = x + strana * (w / 2 + 3), ty = y + h * 0.25;
+                    g.fillStyle = "#1a1612";
+                    g.fillRect(tx - 0.6, ty, 1.2, 6);
+                    g.save();
+                    g.globalCompositeOperation = "lighter";
+                    const pl = g.createRadialGradient(tx, ty - 2, 0, tx, ty - 2, 9);
+                    pl.addColorStop(0, "rgba(200,240,255,0.95)");
+                    pl.addColorStop(0.35, "rgba(80,170,255,0.7)");
+                    pl.addColorStop(1, "rgba(40,90,255,0)");
+                    g.fillStyle = pl;
+                    g.beginPath(); g.ellipse(tx, ty - 3 - Math.sin(cas / 90 + strana) * 0.6, 2.4, 4.5, 0, 0, Math.PI * 2); g.fill();
+                    const halo = g.createRadialGradient(tx, ty - 3, 0, tx, ty - 3, 9);
+                    halo.addColorStop(0, `rgba(60,140,255,${0.22 + Math.sin(cas / 200) * 0.04})`);
+                    halo.addColorStop(1, "rgba(60,140,255,0)");
+                    g.fillStyle = halo;
+                    g.beginPath(); g.arc(tx, ty - 3, 9, 0, Math.PI * 2); g.fill();
+                    g.restore();
+                }
+            }
+        }
         if (v.druh === "boss" || v.druh === "dvere") {
             const puls = 0.5 + Math.sin(cas / 300) * 0.25;
             g.save();
@@ -610,22 +652,27 @@ export function kresliScenu(g, stav, cas) {
 
     const polohy = [];
     if (stav.nepratele?.length) {
-        const zivi = stav.nepratele;
-        const poradiKresleni = zivi.length >= 4 ? [1, 2, 0, 3] : zivi.map((_, i) => i);
+        // rozmístění jen pro viditelné (živé a právě umírající); polohy se vrací podle pořadí v souboji
+        const vsichni = stav.nepratele;
+        const viditelni = vsichni.map((n, idx) => idx).filter(idx => vsichni[idx].hp > 0 || (vsichni[idx].animSmrt ?? 0) > 0);
+        const zivi = viditelni.map(idx => vsichni[idx]);
+        for (let idx = 0; idx < vsichni.length; idx++) polohy[idx] = null;
+        const poradiKresleni = zivi.length >= 4 ? [1, 2, 0, 3].filter(i => i < zivi.length).concat(zivi.map((_, i) => i).slice(4)) : zivi.map((_, i) => i);
         poradiKresleni.forEach(i => {
             const n = zivi[i];
-            const pocet = zivi.length;
+            const puvodni = viditelni[i];
+            const pocet = Math.min(4, zivi.length);
             // 1–3 nepřátelé v řadě, 4 do oblouku (prostřední dva o krok dál)
             const dveRady = pocet >= 4;
             const rozestup = zivi.some(x => x.boss) ? 1.25 : pocet === 3 ? 0.64 : 0.9;
-            const wx = dveRady ? [-0.66, -0.22, 0.22, 0.66][i] : (i - (pocet - 1) / 2) * rozestup;
+            const wx = dveRady ? [-0.66, -0.22, 0.22, 0.66, 0][Math.min(i, 4)] : (i - (pocet - 1) / 2) * rozestup;
             const boss = !!n.boss;
             const dech = Math.sin(cas / 380 + i) * 0.6;
             const utok = n.animUtok > 0 ? Math.sin(n.animUtok * Math.PI) : 0;
-            const z = (dveRady ? [2.4, 3.0, 3.0, 2.4][i] : (boss ? 2.4 : 2.1) + (pocet - 1) * 0.25) - utok * 0.7;
+            const z = (dveRady ? [2.4, 3.0, 3.0, 2.4, 3.4][Math.min(i, 4)] : (boss ? 2.4 : 2.1) + (pocet - 1) * 0.25) - utok * 0.7;
             const obrys = boss ? "#e0b040" : n.varianta === "killer" ? "#d22" : n.varianta === "demon" ? "#8b2fc9" : null;
             const alfa = n.hp <= 0 ? Math.max(0, n.animSmrt ?? 0) : n.klon ? 0.7 : 1;
-            if (alfa <= 0) { polohy[i] = null; return; }
+            if (alfa <= 0) { polohy[puvodni] = null; return; }
             const p = kresliPostavu(g, n.sprite, wx, z, boss ? 1.25 : 0.85, {
                 obrys, alfa, bily: n.animZasah > 0 ? n.animZasah : 0, posunY: dech + (n.hp <= 0 ? (1 - alfa) * 20 : 0)
             });
@@ -645,7 +692,7 @@ export function kresliScenu(g, stav, cas) {
                     g.setLineDash([]);
                 }
             }
-            polohy[i] = p;
+            polohy[puvodni] = p;
         });
     } else if (stav.objekt) {
         const o = stav.objekt;
@@ -673,7 +720,7 @@ export function kresliScenu(g, stav, cas) {
                 g.fillRect(xL(z) + 48 + i * 15, yB(z) - 24, 7, 7);
             }
         } else {
-            kresliPostavu(g, o.typ, 0, 1.9, o.typ === "dvere" ? 1.3 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
+            kresliPostavu(g, o.typ, 0, 1.9, o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
         }
     }
 

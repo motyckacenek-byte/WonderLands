@@ -395,6 +395,23 @@ const S = {
             "..dddddddd.."
         ]
     },
+    panos: {
+        paleta: { k: "#e8b890", v: "#6a4a2a", h: "#5a3a22", s: "#8a8f98", d: "#3a2a1e" },
+        px: [
+            "............",
+            "....vvvv....",
+            "...vvvvvv...",
+            "...vkkkkv...",
+            "...kdkkdk...",
+            "....kkkk....",
+            "...hhhhhh...",
+            "..khhhhhhk..",
+            ".s.hhhhhh.s.",
+            "ss..hhhh..ss",
+            "....dd.dd...",
+            "...ddd.ddd.."
+        ]
+    },
     dvere: {
         paleta: { s: "#4a4a58", d: "#2a2a34", g: "#e0b040", r: "#a855f7" },
         px: [

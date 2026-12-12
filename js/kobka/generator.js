@@ -32,7 +32,11 @@ export function novyNepritel(hloubka, r = Math.random) {
         dmg: [n.dmg[0] * silaDmg, n.dmg[1] * silaDmg],
         iniciativa: n.iniciativa, uhyb: n.uhyb,
         obrana: n.obrana * va.obrana + (varianta === "demon" ? 3 : 0),
-        schopnosti: varianta === "killer" ? [n.zakl] : varianta === "demon" ? [n.zakl, n.pokr] : [],
+        schopnosti: [
+            ...(varianta === "killer" ? [n.zakl] : varianta === "demon" ? [n.zakl, n.pokr] : []),
+            // od hloubky 3 si silnější nepřátelé občas přivolají pomoc
+            ...(varianta !== "basic" && hloubka >= 3 && r() < 0.2 ? ["privolani"] : [])
+        ],
         zlato: Math.round((2 + r() * 4 + hloubka * 0.6) * (varianta === "demon" ? 2 : varianta === "killer" ? 1.5 : 1))
     };
 }
@@ -48,12 +52,45 @@ export function novyBoss(idBosse, hloubka, porazeno, r = Math.random) {
         const kandidati = [...ZAKLADNI, ...POKROCILE].filter(x => !schopnosti.includes(x));
         if (kandidati.length) schopnosti.push(nahodne(kandidati, r));
     }
-    const nasobek = 1 + Math.max(0, hloubka - b.od) * 0.02;
+    // statistiky jsou naladěné na hloubku „od“ – přepočítají se na skutečnou hloubku
+    const hpN = (1 + hloubka * RUST.hp) / (1 + b.od * RUST.hp);
+    const dmgN = (1 + hloubka * RUST.dmg) / (1 + b.od * RUST.dmg);
+    if (!schopnosti.includes("privolani")) schopnosti.push("privolani");
     return {
         druh: b.druh, sprite: b.druh, varianta: "boss", boss: b.id,
-        nazev: b.nazev, hp: Math.round(b.hp * nasobek), maxhp: Math.round(b.hp * nasobek),
-        dmg: b.dmg.map(x => x * nasobek), iniciativa: b.iniciativa, uhyb: 5, obrana: b.obrana,
-        schopnosti, zlato: 60 + hloubka * 3
+        nazev: b.nazev, hp: Math.round(b.hp * hpN), maxhp: Math.round(b.hp * hpN),
+        dmg: b.dmg.map(x => x * dmgN), iniciativa: b.iniciativa, uhyb: 5, obrana: b.obrana * Math.min(1.6, Math.max(0.6, dmgN)),
+        schopnosti, zlato: 60 + hloubka * 6
+    };
+}
+
+// Strážce patra: zesílený nepřítel, který hlídá schody dolů (bez odměny do obchodu)
+const PRIDAVKY_STRAZCU = ["Obří", "Starý", "Krvavý", "Prastarý", "Proklatý", "Železný"];
+export function novyStrazce(patro, hloubka, r = Math.random) {
+    const [druh, n] = nahodne(Object.entries(NEPRATELE).filter(([, x]) => x.od <= hloubka + 1), r);
+    const hp = Math.round(n.hp * (1 + hloubka * RUST.hp) * 2.3);
+    const sila = (1 + hloubka * RUST.dmg) * 1.2;
+    return {
+        druh, sprite: druh, varianta: "boss", boss: "strazce", strazce: true,
+        nazev: `${nahodne(PRIDAVKY_STRAZCU, r)} ${n.nazev.toLowerCase()} – strážce patra`,
+        hp, maxhp: hp, dmg: [n.dmg[0] * sila, n.dmg[1] * sila],
+        iniciativa: n.iniciativa, uhyb: Math.min(15, n.uhyb), obrana: n.obrana + 2 + hloubka * 0.15,
+        schopnosti: [n.zakl, ...(patro >= 3 ? ["privolani"] : []), ...(patro >= 15 && r() < 0.5 ? [n.pokr] : [])],
+        zlato: Math.round(20 + hloubka * 3)
+    };
+}
+
+// Slabší pomocník, kterého si nepřítel přivolá
+export function novyPrivolany(pan, hloubka, r = Math.random) {
+    const druh = NEPRATELE[pan.druh] && !pan.finale ? pan.druh : nahodne(Object.keys(NEPRATELE).filter(k => NEPRATELE[k].od <= hloubka), r);
+    const n = NEPRATELE[druh];
+    const hp = Math.max(5, Math.round(n.hp * (1 + hloubka * RUST.hp) * 0.45));
+    const sila = (1 + hloubka * RUST.dmg) * 0.6;
+    return {
+        druh, sprite: druh, varianta: "privolany", privolany: true,
+        nazev: `Přivolaný ${n.nazev.toLowerCase()}`, hp, maxhp: hp,
+        dmg: [n.dmg[0] * sila, n.dmg[1] * sila], iniciativa: n.iniciativa, uhyb: n.uhyb, obrana: n.obrana * 0.5,
+        schopnosti: [], zlato: 1
     };
 }
 
@@ -66,12 +103,18 @@ export function nahodnaUroven(hloubka, bonus = 0, r = Math.random) {
     return i;
 }
 
+export function urovenRelikvie(hloubka, bonus = 0, r = Math.random) {
+    const x = r() * 100 - hloubka * 0.6 - bonus * 0.5;
+    return x < 4 ? 6 : x < 28 ? 5 : 4;
+}
+
 export function novaVec(hloubka, { bonus = 0, druh = null, minUroven = 0 } = {}, r = Math.random) {
     druh ||= vahy({ zbran: 47, zbroj: 40, relikvie: 13 }, r);
     const typ = nahodne(Object.keys(druh === "zbran" ? ZBRANE : druh === "zbroj" ? ZBROJE : RELIKVIE), r);
     return {
         id: noveId(), druh, typ,
-        uroven: druh === "relikvie" ? 4 : Math.max(minUroven, nahodnaUroven(hloubka, bonus, r)),
+        // relikvie jsou vždy Epic (4), Legendary (5) nebo God's (6) – vyšší jsou vzácnější a hlouběji
+        uroven: druh === "relikvie" ? urovenRelikvie(hloubka, bonus, r) : Math.max(minUroven, nahodnaUroven(hloubka, bonus, r)),
         vzhled: Math.floor(r() * 1e9)
     };
 }
@@ -82,7 +125,7 @@ const PRIDOMKY = ["Vraní pařát", "Šepot kobky", "Svit luny", "Pomsta mlyná�
     "Polibek smrti", "Vlčí tesák", "Studna duší", "Rudý král", "Ticho před bouří", "Hrob a kříž"];
 
 export function nazevVeci(vec) {
-    if (vec.druh === "relikvie") return RELIKVIE[vec.typ].nazev;
+    if (vec.druh === "relikvie") return `${UROVNE[vec.uroven]?.nazev || "Epic"} ${RELIKVIE[vec.typ].nazev.replace(/^./, c => c.toLowerCase())}`;
     const u = UROVNE[vec.uroven];
     const zaklad = (vec.druh === "zbran" ? ZBRANE[vec.typ] : ZBROJE[vec.typ]).nazev.toLowerCase();
     const jmeno = vec.uroven >= 4 ? ` „${PRIDOMKY[(vec.vzhled || 0) % PRIDOMKY.length]}“` : "";

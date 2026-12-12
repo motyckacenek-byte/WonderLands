@@ -53,7 +53,7 @@ function vykresli() {
         return;
     }
     seznam.innerHTML = `<div class="tabulka-obal"><table class="tabulka">
-        <tr><th>Hráč</th><th>Rytíř</th><th>Úroveň</th><th>Zlato</th><th>Nejhlouběji</th><th>Výpravy</th><th>Bossové</th><th>Batoh</th><th></th></tr>
+        <tr><th>Hráč</th><th>Rytíř</th><th>Úroveň</th><th>Zlato</th><th>Patro</th><th>Výpravy</th><th>Bossové</th><th>Batoh</th><th></th></tr>
         ${vyfiltrovani.map(h => {
             const p = h.postup;
             const xp = p.xp?.[p.rytir] || 0;
@@ -62,10 +62,10 @@ function vykresli() {
                 <td>${p.rytir ? escapeHtml(RYTIRI[p.rytir]?.nazev || p.rytir) : "—"}</td>
                 <td>${p.rytir ? urovenZXp(xp) : "—"}</td>
                 <td>${p.zlato || 0}</td>
-                <td>${p.nejhloubeji || 0}</td>
+                <td>${p.nejhlubsiPatro || 1}${p.dohrano ? " 🏆" : ""}</td>
                 <td>${p.vypravy || 0}</td>
                 <td>${(p.bossove || []).length} / ${BOSSOVE.length}</td>
-                <td>${(p.batoh || []).length}</td>
+                <td>${(p.batoh || []).length}${(p.panosi || []).length ? ` · panoši ${p.panosi.length}` : ""}</td>
                 <td><button class="tlacitko tlacitko--male" data-hrac="${h.uid}">Upravit</button></td>
             </tr>`;
         }).join("")}
@@ -107,7 +107,7 @@ function vykresliDetail() {
         <div class="kobka-admin-radek">
             <select data-novy-druh>${Object.entries(DRUHY).map(([k, [n]]) => `<option value="${k}" ${k === druh ? "selected" : ""}>${n}</option>`).join("")}</select>
             <select data-novy-typ>${Object.entries(DRUHY[druh][1]).map(([k, x]) => `<option value="${k}">${escapeHtml(x.nazev)}</option>`).join("")}</select>
-            <select data-nova-uroven>${UROVNE.map((u, i) => `<option value="${i}" ${i === (druh === "relikvie" ? 4 : 1) ? "selected" : ""}>${escapeHtml(u.nazev)}</option>`).join("")}</select>
+            <select data-nova-uroven>${UROVNE.map((u, i) => (druh === "relikvie" && i < 4) ? "" : `<option value="${i}" ${i === (druh === "relikvie" ? 4 : 1) ? "selected" : ""}>${escapeHtml(u.nazev)}</option>`).join("")}</select>
             <button class="tlacitko tlacitko--zelene tlacitko--male" data-akce="pridat">+ Přidat</button>
         </div>
 
@@ -158,7 +158,7 @@ async function akce(e) {
         const uroven = Number(detail.querySelector("[data-nova-uroven]").value);
         const vec = { id: noveId(), druh, typ, uroven, vzhled: Math.floor(Math.random() * 1e9) };
         p.batoh = [...(p.batoh || []), vec];
-        if (p.batoh.length > 60) return oznameni("Batoh je plný (max. 60 věcí).", "chyba");
+        if (p.batoh.length > 80) return oznameni("Batoh je plný (max. 80 věcí).", "chyba");
         return uloz(p, `Přidáno: ${nazevVeci(vec)}.`);
     }
     if (a === "odebrat") {
