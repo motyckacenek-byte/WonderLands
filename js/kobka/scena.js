@@ -1158,7 +1158,7 @@ function kresliRuce(g, stav, cas) {
     // kreslené ruce (img/kobka/ruce): levá s relikvií, pravá se zbraní; jinak původní kreslené ruce
     const jdeSe = stav.faze === "chuze" || stav.pohled?.svet?.anim?.typ === "krok";
     const levaObr = obrazekLeve(stav.relikvie?.typ);
-    const pravaObr = obrazekPrave(stav.zbran?.typ);
+    const pravaObr = obrazekPrave(stav.zbran?.typ, stav.relikvie?.typ);
     const jde = stav.faze === "chuze";
     const kyv = jde ? Math.sin(cas / 140) * 3 : Math.sin(cas / 600) * 1.2;
     const kyv2 = jde ? Math.cos(cas / 140) * 2 : 0;

@@ -2,9 +2,9 @@
 // KOBKA – kreslené ruce z první osoby
 //
 // Levá ruka drží relikvii (vlevo dole), pravá zbraň (vpravo dole), každá zvlášť:
-//   img/kobka/ruce/leva/<relikvie>.webp   – levá ruka s relikvií
-//   img/kobka/ruce/prava/<zbraň>.webp     – pravá ruka se zbraní
-// Když obrázek chybí (např. lucerna nebo zbraň bez obrázku), kreslí se původní ruka ze scena.js.
+//   img/kobka/ruce/leva/<relikvie>.webp          – levá ruka s relikvií (prazdna = bez relikvie)
+//   img/kobka/ruce/prava/<zbraň>/<relikvie>.webp – pravá ruka se zbraní ve variantě k relikvii
+// Když obrázek chybí (zbraň bez obrázku), kreslí se původní ruka ze scena.js.
 // Animace: dýchání, chůze, útok podle druhu zbraně (bod, sek, drtivý úder),
 // použití relikvie (zvednutí a záblesk v její barvě) a otřes při zásahu.
 // ==========================================
@@ -34,14 +34,22 @@ function nacti(cesta) {
     }
     return o.stav === "ok" ? o.img : null;
 }
-// Které obrázky existují (nové přidejte sem a do složky img/kobka/ruce/leva nebo prava)
-const LEVE = ["zivot", "rychlost", "ohen", "krvaceni", "otrava", "kyselina", "autokryt", "lifesteal",
-    "hrom", "led", "trn", "krev", "stin", "zlato", "lebka", "roh"];
-const PRAVE = ["dyka"];
-/** Levá ruka s relikvií (nebo null, když obrázek není / se načítá) */
-export const obrazekLeve = relikvie => (LEVE.includes(relikvie) ? nacti(`leva/${relikvie}`) : null);
-/** Pravá ruka se zbraní (nebo null) */
-export const obrazekPrave = zbran => (PRAVE.includes(zbran) ? nacti(`prava/${zbran}`) : null);
+// Které obrázky existují (nové přidejte sem a do složek img/kobka/ruce/leva a prava/<zbraň>)
+const VSECHNY = ["zivot", "rychlost", "ohen", "krvaceni", "otrava", "kyselina", "autokryt", "lifesteal",
+    "hrom", "led", "trn", "krev", "stin", "zlato", "lebka", "roh", "cerna-ruze", "krvavy-koral", "mapa", "prazdna"];
+const LEVE = VSECHNY;
+// zbraň → relikvie, ke kterým má variantu (prazdna = bez relikvie)
+const PRAVE = { dyka: VSECHNY };
+/** Levá ruka s relikvií; bez relikvie prázdná ruka (nebo null, když obrázek není / se načítá) */
+export const obrazekLeve = relikvie => {
+    const r = relikvie || "prazdna";
+    return LEVE.includes(r) ? nacti(`leva/${r}`) : null;
+};
+/** Pravá ruka se zbraní ve variantě k relikvii v levé ruce (nebo null) */
+export const obrazekPrave = (zbran, relikvie) => {
+    const r = relikvie || "prazdna";
+    return PRAVE[zbran]?.includes(r) ? nacti(`prava/${zbran}/${r}`) : null;
+};
 
 const otres = (z, sila) => (z > 0 ? (Math.random() - 0.5) * sila * z : 0);
 
