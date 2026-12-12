@@ -707,13 +707,15 @@ export function vytvorKobku(koren) {
         const a = v.anim;
         v.anim = null;
         if (a.typ === "krok") {
-            if (a.dvere && !v.prosleDvere.includes(a.dvere)) v.prosleDvere.push(a.dvere);
+            // dveře se otevřou jen poprvé; zprávu o průchodu dostaneš taky jen jednou
+            const noveDvere = a.dvere && !v.prosleDvere.includes(a.dvere) ? a.dvere : 0;
+            if (noveDvere) v.prosleDvere.push(noveDvere);
             if (a.dvere > v.dvere) {
                 v.dvere = a.dvere;
                 v.hloubka = hloubkaPatra(v.patro, v.dvere);
             }
             v.pos = a.cil;
-            vstupDoBunky(a.dvere);
+            vstupDoBunky(noveDvere);
         } else {
             pruzkum();
         }
@@ -783,10 +785,12 @@ export function vytvorKobku(koren) {
     }
 
     // ---------- AUTOMAPA ----------
+    // Mapa se ukazuje jen s relikvií Astroláb zeměměřiče (v batohu nebo vybavenou)
+    const maMapu = () => !!postup && [...postup.batoh, ...postup.vybaveno.relikvie].some(x => x?.druh === "relikvie" && x.typ === "mapa");
     // Ukazuje jen políčka, kterými jsi prošel/prošla. Modře hlavní trasa, kterou jsi viděl/a.
     function vykresliMapu() {
         if (!mapaEl) return;
-        mapaEl.hidden = !v || !ukazMapu || !v.mapa;
+        mapaEl.hidden = !v || !ukazMapu || !v.mapa || !maMapu();
         if (mapaEl.hidden) return;
         const m = v.mapa, b = 9;
         mapaEl.width = m.w * b + 4; mapaEl.height = m.h * b + 4;
@@ -842,7 +846,7 @@ export function vytvorKobku(koren) {
         const dvere = [];
         seznam.forEach((b, k) => {
             if (!b.dvereVpred) return;
-            const otevreni = a?.typ === "krok" && k === 0 ? hladce(Math.min(1, a.t * 1.6)) : v.prosleDvere.includes(b.dvereVpred) ? 0.85 : 0;
+            const otevreni = v.prosleDvere.includes(b.dvereVpred) ? 0.85 : a?.typ === "krok" && k === 0 ? hladce(Math.min(1, a.t * 1.6)) * 0.85 : 0;
             dvere.push({ z: k * BUNKA + BUNKA / 2 - off, cislo: b.dvereVpred, otevreni });
         });
         return {
@@ -855,7 +859,7 @@ export function vytvorKobku(koren) {
     // ---------- FINÁLE: 111. PATRO ----------
     function finale() {
         faze = "udalost";
-        sc.faze = "udalost"; sc.nepratele = null; sc.objekt = { typ: `rytir-${postup.rytir}` };
+        sc.faze = "udalost"; sc.nepratele = null; sc.objekt = { typ: "cerny-rytir" };
         panel.innerHTML = `<p class="kobka-zprava"><strong>${POSLEDNI_PATRO}. patro.</strong> Prázdná síň, uprostřed zrcadlo z černého kamene. Tvůj odraz z něj vystoupí – se stejnou zbraní, stejnou zbrojí, stejným pohledem.</p>
             <button class="kobka-tlacitko kobka-tlacitko--hlavni" data-akce="finale-boj">Postavit se sám sobě</button>`;
         vykresliHud();
@@ -864,7 +868,7 @@ export function vytvorKobku(koren) {
         const st = statyHrace(vytvorSouboj(hracDoSouboje(), []));
         const b = BOSSOVE.find(x => x.finale);
         return {
-            druh: "rytir", sprite: `rytir-${postup.rytir}`, varianta: "boss", boss: b.id, finale: true,
+            druh: "rytir", sprite: "cerny-rytir", varianta: "boss", boss: b.id, finale: true,
             // odraz má tvé vybavení; aby šel porazit, má o něco víc životů, ale slabší ruku
             nazev: "Tvůj odraz", hp: Math.round(v.maxhp * 1.4), maxhp: Math.round(v.maxhp * 1.4),
             dmg: [st.dmg[0] * 0.6, st.dmg[1] * 0.6], iniciativa: st.iniciativa, uhyb: Math.min(30, st.uhyb), obrana: st.obrana,
@@ -1002,6 +1006,9 @@ export function vytvorKobku(koren) {
             const vec = novaVec(v.hloubka, { druh: "relikvie" });
             nabidka.push({ id: vec.id, typ: "vec", vec, cena: OBCHODNIK.ceny.relikvie });
         }
+        // Astroláb zeměměřiče (mapa) – u obchodníka vždy, za pevnou cenu
+        const astrolab = { id: noveId(), druh: "relikvie", typ: "mapa", uroven: 4, vzhled: Math.floor(Math.random() * 1e9) };
+        nabidka.push({ id: astrolab.id, typ: "vec", vec: astrolab, cena: OBCHODNIK.ceny.mapa, pevnaCena: true, mapa: true });
         obchod = { nabidka, zalozka: "koupit" };
         udalost("kobka-obchodnik");
         vykresliObchod();
@@ -1019,7 +1026,8 @@ export function vytvorKobku(koren) {
             <div class="kobka-obchod">
                 ${obchod.zalozka === "koupit"
                     ? (obchod.nabidka.length ? obchod.nabidka.map(o => {
-                        const tl = `<button data-akce="koupit" data-id="${o.id}" ${postup.zlato < cenaPo(o) ? "disabled" : ""}>🪙 ${cenaPo(o)}</button>`;
+                        const tl = o.mapa && maMapu() ? `<button disabled>Už ho máš</button>`
+                            : `<button data-akce="koupit" data-id="${o.id}" ${postup.zlato < cenaPo(o) ? "disabled" : ""}>🪙 ${cenaPo(o)}</button>`;
                         return o.typ === "vec" ? kartaVeci(o.vec, tl)
                             : `<div class="kobka-vec" style="--barva:${o.typ === "kamen" ? BARVY_KAMENU[o.kamen] : "#e0b040"}">
                                 <span class="kobka-vec__ikona kobka-vec__ikona--znak" style="color:${o.typ === "kamen" ? BARVY_KAMENU[o.kamen] : "#e0b040"}">${o.typ === "kamen" ? "◆" : "🗝"}</span>
@@ -1034,17 +1042,19 @@ export function vytvorKobku(koren) {
     }
     function koupit(idPolozky) {
         const o = obchod?.nabidka.find(x => x.id === idPolozky);
-        if (!o || postup.zlato < cenaPo(o)) return;
+        if (!o || postup.zlato < cenaPo(o) || (o.mapa && maMapu())) return;
         postup.zlato -= cenaPo(o);
-        obchod.nabidka = obchod.nabidka.filter(x => x !== o);
+        // Astroláb zůstává v nabídce (dá se koupit znovu, když ho prodáš nebo spálíš)
+        obchod.nabidka = o.mapa ? obchod.nabidka.map(x => x === o ? { ...o, id: noveId(), vec: { ...o.vec, id: noveId() } } : x) : obchod.nabidka.filter(x => x !== o);
         if (o.typ === "kamen") v.kameny[o.kamen]++;
         if (o.typ === "klic") v.klice++;
         if (o.typ === "vec") doBatohu(o.vec);
         ulozPostup(postup);
-        vykresliObchod("„Dobrá koupě!“");
+        if (o.mapa) { ukazMapu = true; vykresliMapu(); }
+        vykresliObchod(o.mapa ? "„Astroláb zeměměřiče! Teď už nezabloudíš – mapu máš vpravo nahoře.“" : "„Dobrá koupě!“");
     }
     // sleva u obchodníka (tiší rytíři a jejich strom)
-    const cenaPo = o => Math.max(1, Math.round(o.cena * (1 - Math.min(0.5, tal().sleva || 0))));
+    const cenaPo = o => o.pevnaCena ? o.cena : Math.max(1, Math.round(o.cena * (1 - Math.min(0.5, tal().sleva || 0))));
     function prodat(idVeci) {
         const vec = postup.batoh.find(x => x.id === idVeci);
         if (!vec || vec.radova || vybaveneId().has(vec.id)) return;
@@ -1627,7 +1637,10 @@ export function vytvorKobku(koren) {
             if (k === "d" || k === "arrowright") { e.preventDefault(); return otoc(1); }
             if (k === "s" || k === "arrowdown") { e.preventDefault(); return otoc(2); }
         }
-        if ((e.key === "k" || e.key === "K") && v?.mapa) { ukazMapu = !ukazMapu; return vykresliMapu(); }
+        if ((e.key === "k" || e.key === "K") && v?.mapa) {
+            if (!maMapu()) { text(W / 2, 60, "BEZ ASTROLÁBU NEMÁŠ MAPU", "#e0b040"); return; }
+            ukazMapu = !ukazMapu; return vykresliMapu();
+        }
         const n = Number(e.key);
         if (!n) return;
         if (faze === "souboj") panel.querySelectorAll("[data-akce='dovednost']")[n - 1]?.click();

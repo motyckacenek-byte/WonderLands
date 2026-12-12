@@ -9,6 +9,7 @@ import { obrazek, BARVY_KAMENU } from "./sprity.js";
 import { obrazekVeci, obrazekZbraneHD } from "./vzhled.js";
 import { nasvit } from "./material.js";
 import { RADY, VYCHOZI_RAD } from "./data.js";
+import { PRISERY, obrazekPrisery, pohybPrisery, nactiPrisery } from "./prisery.js";
 
 export const W = 400, H = 225;
 // Plátno má 3× vyšší rozlišení než logické souřadnice – textury jsou ostré, postavy zůstávají pixelové.
@@ -59,6 +60,7 @@ export const sadaPatra = patro => Math.min(6, Math.floor(((patro || 1) - 1) / 20
 // Když WebGL nebo Three.js nejde načíst, zůstává původní 2D chodba.
 let svet3D = null, stav3D = "zadny", posledni3D = false, volno3D = 99;
 export function pripoj3D(platno3d) {
+    nactiPrisery();
     if (stav3D !== "zadny" || !platno3d) return;
     stav3D = "nacita";
     import("./scena3d.js")
@@ -728,8 +730,63 @@ function kresliRovne(g, o, cas) {
 }
 
 // ---------- POSTAVY A PŘEDMĚTY V CHODBĚ ----------
-function kresliPostavu(g, jmeno, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, prebarvit = null } = {}) {
-    const img = obrazek(jmeno, null, prebarvit);
+// Kreslená příšera (obrázek z img/kobka/prisery) s animací; vrací stejné údaje jako pixelová postava
+function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, cas = 0, seme = 0, utok = 0, smrt = 1 }) {
+    const img = obrazekPrisery(id);
+    if (!img) return null;
+    const info = PRISERY[id];
+    const k = vyskaSveta >= 1.2 ? 1.3 : vyskaSveta / 0.85;       // bossové jsou větší
+    const vyska = info.vyska * k * F / z;
+    const sirka = vyska * img.width / img.height;
+    const a = pohybPrisery(info.pohyb, cas, seme, utok, bily, smrt);
+    const x = CX + wx * F / z + a.dx * vyska;
+    const zem = yB(z);
+    const spodek = zem - a.nadZemi * vyska + a.dy * vyska + posunY;
+    // stín na podlaze (u létajících menší a slabší)
+    const vznasi = Math.min(1, a.nadZemi);
+    const sw = sirka * 0.36 * (1 - vznasi * 0.45);
+    g.fillStyle = `rgba(0,0,0,${0.5 * alfa * (1 - vznasi * 0.6)})`;
+    g.beginPath();
+    g.ellipse(x, zem - 1, sw, Math.max(1, sw * 0.2), 0, 0, Math.PI * 2);
+    g.fill();
+    g.save();
+    g.translate(x, spodek);
+    g.rotate(a.rot);
+    g.scale(a.sx, a.sy);
+    g.globalAlpha = Math.max(0, Math.min(1, alfa * a.alfa));
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    // nasvícení: dál od lucerny a hlouběji v kobce je postava tmavší, teplý nádech světla
+    const jas = Math.max(0.45, Math.min(1.05, 1.2 - z * 0.17)) * (1 - tmaPatra * 0.25) + (info.pohyb === "duch" ? 0.15 : 0);
+    if ("filter" in g) g.filter = `brightness(${jas.toFixed(2)}) sepia(0.14) saturate(0.92)`;
+    if (obrys) {
+        g.shadowColor = obrys;
+        g.shadowBlur = Math.max(8, vyska * 0.07);
+    } else if (info.pohyb === "stin") {
+        g.shadowColor = "rgba(20,10,40,0.9)";
+        g.shadowBlur = Math.max(10, vyska * 0.1);
+    }
+    g.drawImage(img, -sirka / 2, -vyska, sirka, vyska);
+    g.shadowBlur = 0;
+    if ("filter" in g) g.filter = "none";
+    if (bily > 0) {
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = bily * alfa * 0.75;
+        g.drawImage(img, -sirka / 2, -vyska, sirka, vyska);
+    }
+    g.restore();
+    return { x, y: spodek - vyska * 0.55, w: sirka, h: vyska, m: vyska / 12, vrsek: spodek - vyska, hd: true };
+}
+
+function kresliPostavu(g, jmeno, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, prebarvit = null, zalozni = null, cas = 0, seme = 0, utok = 0, smrt = 1 } = {}) {
+    // kreslená příšera (boss podle ID, jinak podle druhu); dokud se obrázek načítá, pixelová postava
+    for (const id of [jmeno, zalozni]) {
+        if (id && PRISERY[id]) {
+            const p = kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa, bily, posunY, cas, seme, utok, smrt });
+            if (p) return p;
+        }
+    }
+    const img = obrazek(jmeno, null, prebarvit) || (zalozni && obrazek(zalozni, null, prebarvit));
     if (!img) return null;
     const vyska = vyskaSveta * F / z;
     const m = vyska / 12;
@@ -1164,9 +1221,9 @@ export function kresliScenu(g, stav, cas) {
     if (posledni3D) g.clearRect(0, 0, W, H);
     g.save();
     if (stav.otres > 0) g.translate((Math.random() - 0.5) * 6 * stav.otres, (Math.random() - 0.5) * 6 * stav.otres);
+    tmaPatra = Math.min(1, ((pv?.patro || 1) - 1) / 110);
     if (!posledni3D) {
         zvolSadu(sadaPatra(pv?.patro || 1));
-        tmaPatra = Math.min(1, ((pv?.patro || 1) - 1) / 110);
         // zeď na konci jen když jsou průchody na konci chodby (brána bosse, schody); odbočky jsou v bočních stěnách
         const konecZ = pv ? Math.min(pv.konecZ, DALKA) : stav.faze === "krizovatka" && stav.volby?.length ? 3 : DALKA;
         if (pv && texturyHotove) {
@@ -1194,22 +1251,24 @@ export function kresliScenu(g, stav, cas) {
             const pocet = Math.min(4, zivi.length);
             // 1–3 nepřátelé v řadě, 4 do oblouku (prostřední dva o krok dál)
             const dveRady = pocet >= 4;
-            const rozestup = zivi.some(x => x.boss) ? 1.25 : pocet === 3 ? 0.64 : 0.9;
-            const wx = dveRady ? [-0.66, -0.22, 0.22, 0.66, 0][Math.min(i, 4)] : (i - (pocet - 1) / 2) * rozestup;
+            const rozestup = zivi.some(x => x.boss) ? 1.25 : pocet === 3 ? 0.74 : 0.95;
+            const wx = dveRady ? [-0.8, -0.3, 0.3, 0.8, 0][Math.min(i, 4)] : (i - (pocet - 1) / 2) * rozestup;
             const boss = !!n.boss;
             const dech = Math.sin(cas / 380 + i) * 0.6;
             const utok = n.animUtok > 0 ? Math.sin(n.animUtok * Math.PI) : 0;
             const hloubkaK = Math.min(1, Math.max(0.45, (volno3D - 0.35) / 3.4));
-            const z = ((dveRady ? [2.4, 3.0, 3.0, 2.4, 3.4][Math.min(i, 4)] : (boss ? 2.4 : 2.1) + (pocet - 1) * 0.25) - utok * 0.7) * hloubkaK;
+            const z = ((dveRady ? [2.2, 2.85, 2.85, 2.2, 3.3][Math.min(i, 4)] : (boss ? 2.05 : 1.85) + (pocet - 1) * 0.25) - utok * 0.7) * hloubkaK;
             const obrys = boss ? "#e0b040" : n.varianta === "killer" ? "#d22" : n.varianta === "demon" ? "#8b2fc9" : null;
             const alfa = n.hp <= 0 ? Math.max(0, n.animSmrt ?? 0) : n.klon ? 0.7 : 1;
             if (alfa <= 0) { polohy[puvodni] = null; return; }
             const p = kresliPostavu(g, n.sprite, wx, z, boss ? 1.25 : 0.85, {
-                obrys, alfa, bily: n.animZasah > 0 ? n.animZasah : 0, posunY: dech + (n.hp <= 0 ? (1 - alfa) * 20 : 0)
+                obrys, alfa, bily: n.animZasah > 0 ? n.animZasah : 0, posunY: dech + (n.hp <= 0 ? (1 - alfa) * 20 : 0),
+                zalozni: n.druh, cas, seme: i + (n.id ? String(n.id).length : 0), utok: n.animUtok || 0, smrt: n.hp <= 0 ? alfa : 1
             });
             if (p) {
-                if (boss) korunaNa(g, p.x, p.vrsek + p.m, p.m * 0.8);
-                else if (n.varianta === "demon") rohyNa(g, p.x, p.vrsek + p.m, p.m * 0.6);
+                // koruna a rohy jen u pixelových postav (kreslené příšery je mají v obrázku / svítí)
+                if (!p.hd && boss) korunaNa(g, p.x, p.vrsek + p.m, p.m * 0.8);
+                else if (!p.hd && n.varianta === "demon") rohyNa(g, p.x, p.vrsek + p.m, p.m * 0.6);
                 if (n.naTahu) {
                     g.fillStyle = "#e0b040";
                     g.beginPath();
@@ -1251,7 +1310,7 @@ export function kresliScenu(g, stav, cas) {
                 g.fillRect(xL(z) + 48 + i * 15, yB(z) - 24, 7, 7);
             }
         } else {
-            kresliPostavu(g, o.typ, 0, Math.min(1.9, Math.max(0.95, volno3D - 0.2)), o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
+            kresliPostavu(g, o.typ, 0, Math.min(1.9, Math.max(0.95, volno3D - 0.2)), o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") || o.typ === "cerny-rytir" ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, cas, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
         }
     }
 

@@ -669,10 +669,12 @@ export function vytvorSvet3D(platno) {
 
         // --- dveře ---
         for (const d of svet.dvere) {
+            // jednou otevřené dveře zůstanou otevřené – při dalším průchodu se znovu neotvírají
             let otevreni = 0;
-            const prochazi = a?.typ === "krok" && a.dvere === d.cislo;
-            if (prochazi) otevreni = hladce(Math.min(1, a.t * 1.6));
-            else if (sv.prosleDvere?.includes(d.cislo)) otevreni = 0.85;
+            const uzOtevrene = sv.prosleDvere?.includes(d.cislo);
+            const prochazi = a?.typ === "krok" && a.dvere === d.cislo && !uzOtevrene;
+            if (uzOtevrene) otevreni = 0.85;
+            else if (prochazi) otevreni = hladce(Math.min(1, a.t * 1.6)) * 0.85;
             if (prochazi && d.otevreni <= 0) {
                 // otvírá se od hráče
                 const mistniZ = d.vodorovne ? kamera.position.x - d.ex : kamera.position.z - d.ez;
