@@ -619,3 +619,50 @@ body.kobka-otevrena { overflow: hidden; }
 .kobka ::-webkit-scrollbar { width: 8px; }
 .kobka ::-webkit-scrollbar-thumb { background: #4a3418; border-radius: 4px; }
 .kobka ::-webkit-scrollbar-track { background: #0d0907; }
+
+/* 111 pater: strom 4 větve, kontrolní body, panoši, synergie, bloudění */
+.kobka-strom { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.kobka-okno:has(.kobka-strom) { width: min(1180px, 100%); }
+.kobka-uzel { padding: 8px 10px; }
+.kobka-uzel small { font-size: 0.74rem; }
+.kobka-vetev__cara { height: 8px; }
+.kobka-starty { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin: 8px 0; }
+.kobka-starty small { grid-column: 1 / -1; color: var(--kb-tlumeny, #888); }
+.kobka-starty .kobka-tlacitko { margin: 0; padding: 7px 8px; font-size: 0.82rem; text-align: center; }
+.kobka-panos, .kobka-synergie {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 6px;
+    padding: 8px 10px;
+    border: 1px solid #3a5a7a;
+    border-radius: 4px;
+    background: rgba(20, 35, 50, 0.6);
+}
+.kobka-panos small, .kobka-synergie small { color: var(--kb-tlumeny, #999); }
+.kobka-synergie { border-color: #7a5aa0; background: rgba(40, 25, 60, 0.6); color: #d8c4ff; }
+.kobka-vec__akce button.potvrdit { border-color: #ef4444; color: #fca5a5; }
+.kobka-patro small.ztracen { color: #fb923c; }
+.kobka-dovednost--panos { border-color: #3a6a8a; background: linear-gradient(#18283a, #0e1622); }
+@media (max-width: 1000px) { .kobka-strom { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .kobka-strom { grid-template-columns: 1fr; } }
+
+/* Menu, uložené hry, řády a lore */
+.kobka-menu-tlacitko { padding-inline: 12px; }
+.kobka-okno.kobka-menu, .kobka-okno.kobka-lore { width: min(820px, 100%); }
+.kobka-slot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; padding: 10px 12px; border: 1px solid #3a2a18; border-radius: 4px; background: rgba(10, 7, 5, 0.7); }
+.kobka-slot.aktivni { border-color: var(--kb-zlato, #d9a441); }
+.kobka-slot small { display: block; color: var(--kb-tlumeny, #888); }
+.kobka-rady { display: grid; gap: 10px; }
+.kobka-rad { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: start; padding: 12px; border: 1px solid #3a2a18; border-radius: 4px; background: rgba(10, 7, 5, 0.7); }
+.kobka-rad.vybrany { border-color: var(--kb-zlato, #d9a441); }
+.kobka-rad img { width: 72px; height: 72px; }
+.kobka-rad p { margin: 4px 0; font-size: 0.88rem; }
+.kobka-rad ul, .kobka-schopnosti-radu { margin: 4px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--kb-pergamen, #e9dcc0); }
+.kobka-rad.zamceny { opacity: 0.55; }
+.kobka-rad__zamek { display: grid; place-items: center; width: 72px; height: 72px; border: 1px dashed #5a4020; border-radius: 4px; font: bold 2rem 'Arial Black', Arial, sans-serif; color: #5a4020; }
+.kobka-rytiri--rady { grid-template-columns: repeat(3, 1fr); }
+.kobka-rytiri--rady .kobka-rytir small { font-size: 0.78rem; }
+.kobka-rytir:disabled { opacity: 0.45; cursor: default; }
+.kobka-tabor__rad { color: var(--kb-zlato, #d9a441) !important; }
+.kobka-radova { font-size: 0.75rem; color: #f472b6; white-space: nowrap; }
+@media (max-width: 800px) { .kobka-rytiri--rady { grid-template-columns: 1fr; } }
