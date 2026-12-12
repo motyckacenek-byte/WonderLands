@@ -8,6 +8,8 @@ import { obrazek, BARVY_KAMENU } from "./sprity.js";
 import { obrazekVeci } from "./vzhled.js";
 
 export const W = 400, H = 225;
+// Plátno má 3× vyšší rozlišení než logické souřadnice – textury jsou ostré, postavy zůstávají pixelové.
+export const SK = 3;
 const CX = 200, CY = 98, F = 150;
 const SIRKA = 1.05, STROP = 0.95, PODLAHA = 0.78;
 const SEGMENT = 0.6, DALKA = 10;
@@ -32,8 +34,198 @@ function quad(g, body, fill) {
     g.fill();
 }
 
-// ---------- CHODBA ----------
+
+// ---------- TEXTURY ----------
+// Bezešvé textury v img/kobka (vygenerované skriptem, bez cizích licencí).
+// Pro vzdálená místa se používají zmenšené verze (mipmapy), aby se textura nemihotala.
+const TEX = {};
+let nacitani = false;
+let texturyHotove = false;
+function nactiTextury() {
+    const jmena = ["zed", "podlaha", "strop"];
+    let zbyva = jmena.length;
+    for (const j of jmena) {
+        const img = new Image();
+        img.onload = () => {
+            TEX[j] = pripravTexturu(img);
+            if (--zbyva === 0) texturyHotove = true;
+        };
+        img.src = new URL(`../../img/kobka/${j}.jpg`, import.meta.url).href;
+    }
+}
+function pripravTexturu(img) {
+    // úrovně: 512, 256, 128, 64, 32; každá i v 4× vodorovně opakované verzi
+    const urovne = [];
+    let zdroj = img, v = img.width;
+    while (v >= 32) {
+        const c = document.createElement("canvas");
+        c.width = v; c.height = v;
+        const cg = c.getContext("2d");
+        cg.imageSmoothingQuality = "high";
+        cg.drawImage(zdroj, 0, 0, v, v);
+        const pas = document.createElement("canvas");
+        pas.width = v * 4; pas.height = v;
+        const pg = pas.getContext("2d");
+        for (let i = 0; i < 4; i++) pg.drawImage(c, i * v, 0);
+        urovne.push({ v, c, pas });
+        zdroj = c; v /= 2;
+    }
+    return urovne;
+}
+const uroven = (tex, texelu) => {
+    // texelu = kolik texelů plné textury připadá na jeden proužek
+    let i = 0;
+    while (i < tex.length - 1 && texelu / (2 ** i) > 1.6) i++;
+    return tex[i];
+};
+const mod = (a, n) => ((a % n) + n) % n;
+
+const DELKA_ZDI = STROP + PODLAHA;          // jedna textura zdi = celá výška zdi
+const DELKA_PODLAHY = (2 * SIRKA) / 3;      // přes šířku chodby 3 desky
+const DELKA_STROPU = 1.4;
+
+// Tma podle vzdálenosti – předpočítaná mapa (pro každé konecZ jen jednou)
+const mapyTmy = {};
+function mapaTmy(konecZ) {
+    if (mapyTmy[konecZ]) return mapyTmy[konecZ];
+    const c = document.createElement("canvas");
+    c.width = W * SK; c.height = H * SK;
+    const cg = c.getContext("2d");
+    const data = cg.createImageData(c.width, c.height);
+    const d = data.data;
+    for (let py = 0; py < c.height; py++) {
+        const y = (py + 0.5) / SK;
+        for (let px = 0; px < c.width; px++) {
+            const x = (px + 0.5) / SK;
+            const dx = Math.abs(x - CX);
+            // vzdálenost bodu na zdi / podlaze / stropě
+            let z = dx > 0.01 ? SIRKA * F / dx : 99;
+            if (y > CY) z = Math.min(z, PODLAHA * F / (y - CY));
+            else if (y < CY) z = Math.min(z, STROP * F / (CY - y));
+            let a;
+            const sv = zz => 0.05 + 0.95 * Math.exp(-Math.max(0, zz - 0.8) * 0.42);
+            if (z >= konecZ) a = konecZ < DALKA ? 1 - sv(konecZ) : 1;
+            else a = 1 - sv(z);
+            const i = (py * c.width + px) * 4;
+            d[i] = 6; d[i + 1] = 4; d[i + 2] = 9;
+            d[i + 3] = Math.round(Math.min(1, a) * 255);
+        }
+    }
+    cg.putImageData(data, 0, 0);
+    return (mapyTmy[konecZ] = c);
+}
+
+function kresliChodbuTextury(g, posun, cas, konecZ) {
+    g.fillStyle = "#050407";
+    g.fillRect(0, 0, W, H);
+    g.imageSmoothingEnabled = true;
+    const krok = 2 / SK;   // šířka proužku v logických pixelech
+    // --- stěny: svislé proužky ---
+    const zed = TEX.zed;
+    for (const strana of [-1, 1]) {
+        const odX = strana < 0 ? 0 : xR(konecZ);
+        const doX = strana < 0 ? xL(konecZ) : W;
+        for (let x = odX; x < doX; x += krok) {
+            const dx = Math.abs(x + krok / 2 - CX);
+            const z = SIRKA * F / dx;
+            const z2 = SIRKA * F / Math.max(0.01, dx - krok);
+            const u = (z + posun) / DELKA_ZDI;
+            const texelu = Math.abs(z2 - z) / DELKA_ZDI * 512;
+            const t = uroven(zed, texelu);
+            const sx = Math.floor(mod(u, 1) * t.v);
+            const y0 = yT(z), y1 = yB(z);
+            g.drawImage(t.c, sx, 0, 1, t.v, x, y0, krok + 0.02, y1 - y0);
+        }
+    }
+    // --- podlaha a strop: vodorovné proužky ---
+    for (const [tex, delka, od, po, vyska] of [
+        [TEX.podlaha, DELKA_PODLAHY, yB(konecZ), H, PODLAHA],
+        [TEX.strop, DELKA_STROPU, 0, yT(konecZ), STROP]
+    ]) {
+        const dole = vyska === PODLAHA;
+        for (let y = od; y < po; y += krok) {
+            const dy = Math.abs(y + krok / 2 - CY);
+            const z = vyska * F / dy;
+            const z2 = vyska * F / Math.max(0.01, dy - krok);
+            const texelu = Math.abs(z2 - z) / delka * 512;
+            const t = uroven(tex, texelu);
+            const vv = Math.floor(mod((z + posun) / delka, 1) * t.v);
+            const sw = (2 * SIRKA / delka) * t.v;
+            g.drawImage(t.pas, 0, vv, sw, 1, xL(z), y, xR(z) - xL(z), krok + 0.02);
+        }
+        void dole;
+    }
+    // --- zeď na konci (křižovatka) ---
+    if (konecZ < DALKA) {
+        const t = zed[0];
+        const sw = (2 * SIRKA / DELKA_ZDI) * t.v;
+        const u0 = mod(konecZ + posun, DELKA_ZDI) / DELKA_ZDI * t.v;
+        g.drawImage(t.pas, u0, 0, sw, t.v, xL(konecZ), yT(konecZ), xR(konecZ) - xL(konecZ), yB(konecZ) - yT(konecZ));
+    }
+    // teplé světlo pochodní (barevný nádech)
+    g.save();
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = "rgb(255,212,168)";
+    g.fillRect(0, 0, W, H);
+    g.restore();
+    // tma podle vzdálenosti + mihotání
+    g.save();
+    g.globalAlpha = 0.93 + Math.sin(cas / 110) * 0.04 + Math.sin(cas / 47) * 0.02;
+    g.drawImage(mapaTmy(konecZ), 0, 0, W, H);
+    g.restore();
+    // pochodně
+    const pochodne = [];
+    const kk = Math.floor(posun / SEGMENT), zb = posun - kk * SEGMENT;
+    for (let k = 0; k <= Math.ceil(DALKA / SEGMENT); k++) {
+        const za = k * SEGMENT - zb;
+        if (za < 0.7 || za >= konecZ) continue;
+        for (const strana of [-1, 1]) if ((k + kk + (strana > 0 ? 2 : 0)) % 4 === 0) pochodne.push({ z: za + 0.05, strana });
+    }
+    kresliPochodne(g, pochodne.sort((a, b) => b.z - a.z), cas);
+}
+
+function kresliPochodne(g, pochodne, cas) {
+    for (const p of pochodne) {
+        const x = p.strana < 0 ? xL(p.z) + 4 / p.z : xR(p.z) - 4 / p.z;
+        const y = CY - 0.25 * F / p.z;
+        const m = 1.6 / p.z;
+        const plamen = 1 + Math.sin(cas / 80 + p.z * 5) * 0.2 + Math.sin(cas / 33 + p.z) * 0.08;
+        // světlo na zdi a podlaze
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        const sila = 0.42 * Math.exp(-p.z * 0.14) * plamen;
+        const zare = g.createRadialGradient(x, y, 0, x, y, 75 * m);
+        zare.addColorStop(0, `rgba(255,150,60,${sila})`);
+        zare.addColorStop(0.4, `rgba(255,110,40,${sila * 0.35})`);
+        zare.addColorStop(1, "rgba(255,100,40,0)");
+        g.fillStyle = zare;
+        g.fillRect(x - 75 * m, y - 75 * m, 150 * m, 150 * m);
+        g.restore();
+        // železný držák
+        g.fillStyle = "#1c1816";
+        g.fillRect(x - 0.6 * m, y + 2 * m, 1.2 * m, 9 * m);
+        g.fillRect(x - 2.2 * m, y + 1 * m, 4.4 * m, 1.4 * m);
+        g.fillStyle = "#5a3a22";
+        g.fillRect(x - 1.3 * m, y - 1 * m, 2.6 * m, 4 * m);
+        // plamen
+        const pl = g.createRadialGradient(x, y - 3 * m, 0, x, y - 3 * m, 6 * m * plamen);
+        pl.addColorStop(0, "rgba(255,250,210,1)");
+        pl.addColorStop(0.35, "rgba(255,190,70,0.95)");
+        pl.addColorStop(0.7, "rgba(255,90,20,0.6)");
+        pl.addColorStop(1, "rgba(255,60,10,0)");
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        g.fillStyle = pl;
+        g.beginPath();
+        g.ellipse(x, y - 4 * m * plamen, 3 * m, 6 * m * plamen, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+    }
+}
+
+// ---------- CHODBA (záložní kreslení, než se načtou textury) ----------
 function kresliChodbu(g, posun, cas, konecZ) {
+    if (texturyHotove) return kresliChodbuTextury(g, posun, cas, konecZ);
     g.fillStyle = "#000";
     g.fillRect(0, 0, W, H);
     const krok = Math.floor(posun / SEGMENT);
@@ -114,12 +306,14 @@ function kresliChodbu(g, posun, cas, konecZ) {
 // Zeď na konci chodby (křižovatka) s průchody
 function kresliKonec(g, z, volby, cas) {
     const s = svetlo(z, cas);
-    g.fillStyle = barva(52, 46, 60, s);
-    g.fillRect(xL(z), yT(z), xR(z) - xL(z), yB(z) - yT(z));
-    g.strokeStyle = barva(22, 18, 26, s);
-    g.beginPath();
-    for (let i = 1; i < 7; i++) { const y = yT(z) + (yB(z) - yT(z)) * i / 7; g.moveTo(xL(z), y); g.lineTo(xR(z), y); }
-    g.stroke();
+    if (!texturyHotove) {
+        g.fillStyle = barva(52, 46, 60, s);
+        g.fillRect(xL(z), yT(z), xR(z) - xL(z), yB(z) - yT(z));
+        g.strokeStyle = barva(22, 18, 26, s);
+        g.beginPath();
+        for (let i = 1; i < 7; i++) { const y = yT(z) + (yB(z) - yT(z)) * i / 7; g.moveTo(xL(z), y); g.lineTo(xR(z), y); }
+        g.stroke();
+    }
     const n = volby.length;
     const sirka = (xR(z) - xL(z)) / (n + 0.6);
     volby.forEach((v, i) => {
@@ -219,8 +413,15 @@ function rukavice(g, x, y, m, zrcadlit) {
     };
     // předloktí (kroužková košile pod plátem)
     tvar([[-7, 4], [7, 4], [11, 40], [-11, 40]], "#2c2f37");
-    tvar([[-6, 6], [6, 6], [9, 40], [-9, 40]], "#5d6470");
-    tvar([[-6, 6], [-2, 6], [-3, 40], [-9, 40]], "#7d8591");
+    const plat = g.createLinearGradient(X(-9), 0, X(9), 0);
+    plat.addColorStop(0, "#9aa2ad"); plat.addColorStop(0.35, "#6b727e"); plat.addColorStop(1, "#30343c");
+    tvar([[-6, 6], [6, 6], [9, 40], [-9, 40]], plat);
+    tvar([[-5, 6], [-3.5, 6], [-5, 40], [-7.5, 40]], "rgba(230,236,244,0.35)");
+    // nýty a lem plátů
+    g.fillStyle = "rgba(0,0,0,0.35)";
+    for (const dy of [16, 28]) g.fillRect(Math.min(X(-8), X(8)), Y(dy), 16 * m, 0.7 * m);
+    g.fillStyle = "#c9a24a";
+    for (const dx of [-5, 5]) { g.beginPath(); g.arc(X(dx), Y(13), 0.9 * m, 0, Math.PI * 2); g.fill(); }
     // manžeta
     tvar([[-9, 2], [9, 2], [10, 9], [-10, 9]], "#3c414b");
     tvar([[-9, 2], [9, 2], [9, 4], [-9, 4]], "#a9b1bc");
@@ -280,10 +481,24 @@ function kresliRuce(g, stav, cas) {
         g.fillStyle = zare;
         g.fillRect(lx - 90, ly - 136, 180, 180);
         g.restore();
-        g.fillStyle = "#ff8a20";
-        g.fillRect(lx - 6, ly - 52 * plamen, 12, 16 * plamen);
-        g.fillStyle = "#ffd060";
-        g.fillRect(lx - 3, ly - 47 * plamen, 6, 10 * plamen);
+        // ovinutí hlavice pochodně
+        g.fillStyle = "#2a1a10";
+        g.fillRect(lx - 5, ly - 42, 10, 6);
+        g.fillStyle = "#6a4426";
+        g.fillRect(lx - 5, ly - 40, 10, 1.2);
+        // plamen
+        const pl = g.createRadialGradient(lx, ly - 50, 0, lx, ly - 50, 16 * plamen);
+        pl.addColorStop(0, "rgba(255,252,220,1)");
+        pl.addColorStop(0.3, "rgba(255,200,80,0.95)");
+        pl.addColorStop(0.65, "rgba(255,100,20,0.55)");
+        pl.addColorStop(1, "rgba(255,60,10,0)");
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        g.fillStyle = pl;
+        g.beginPath();
+        g.ellipse(lx + Math.sin(cas / 90) * 1.2, ly - 52 * plamen + 6, 8, 16 * plamen, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
     }
     rukavice(g, lx, ly - 4, m, true);
 
@@ -318,6 +533,8 @@ function kresliRuce(g, stav, cas) {
  * Vrací polohy nepřátel na obrazovce (pro klikání a slabá místa).
  */
 export function kresliScenu(g, stav, cas) {
+    if (!nacitani) { nacitani = true; nactiTextury(); }
+    g.setTransform(SK, 0, 0, SK, 0, 0);
     g.save();
     if (stav.otres > 0) g.translate((Math.random() - 0.5) * 6 * stav.otres, (Math.random() - 0.5) * 6 * stav.otres);
     const konecZ = stav.faze === "krizovatka" ? 3 : DALKA;

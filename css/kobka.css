@@ -410,3 +410,66 @@ body.kobka-otevrena { overflow: hidden; }
 .kobka-uzel.naucen strong { color: #4ade80; }
 .kobka-okno header .kobka-odkaz { margin-left: auto; margin-right: 12px; }
 @media (max-width: 800px) { .kobka-strom { grid-template-columns: 1fr; } }
+
+/* ==========================================
+   CELÁ OBRAZOVKA – scéna vyplní okno, panel dole
+   ========================================== */
+.kobka {
+    padding: 0;
+    background: radial-gradient(ellipse at 50% 40%, #16121c 0%, #060509 70%);
+}
+.kobka__okno {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    display: grid;
+    grid-template-rows: auto minmax(160px, 1fr) auto;
+    gap: 0;
+    overflow: hidden;
+    position: relative;
+}
+.kobka__hud { padding: 10px 110px 10px 18px; background: linear-gradient(#0b0910, rgba(11, 9, 16, 0.6)); }
+.kobka__plocha { display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; }
+.kobka__scena {
+    flex: none;
+    width: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+}
+.kobka__platno { image-rendering: auto; }
+.kobka__panel {
+    max-height: 46vh;
+    overflow-y: auto;
+    width: min(1280px, 100%);
+    justify-self: center;
+    margin: 0;
+    border-radius: 12px 12px 0 0;
+    border-bottom: none;
+    background: rgba(14, 12, 19, 0.96);
+}
+.kobka__zavrit { position: fixed; top: 10px; right: 12px; z-index: 6; }
+.kobka__cela {
+    position: fixed;
+    top: 10px;
+    right: 60px;
+    z-index: 6;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: #111;
+    color: #fff;
+    font-size: 1.15rem;
+    cursor: pointer;
+}
+.kobka__cela:hover, .kobka__zavrit:hover { border-color: #e0b040; }
+.kobka:fullscreen { background: #060509; }
+@media (max-width: 800px) {
+    .kobka__hud { padding: 8px 100px 8px 10px; }
+    .kobka__okno { grid-template-rows: auto auto auto; overflow-y: auto; }
+    .kobka__plocha { min-height: 0; height: 56.25vw; }
+    .kobka__panel { max-height: none; overflow: visible; border-radius: 0; }
+}

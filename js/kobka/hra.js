@@ -14,7 +14,7 @@ import {
 } from "./data.js";
 import { vytvorSouboj, dalsiTah, tahHrace, tahNepritele, dostupneAkce, zacatekSouboje, statyHrace } from "./souboj.js";
 import { novyNepritel, novyBoss, novaVec, nazevVeci, nahodne, vahy, noveId } from "./generator.js";
-import { kresliScenu, W, H } from "./scena.js";
+import { kresliScenu, W, H, SK } from "./scena.js";
 import { ikonaVeci } from "./vzhled.js";
 import { portret, BARVY_KAMENU } from "./sprity.js";
 import { nactiPostup, ulozPostup, pripisOdmenu, vyzvedniNevyzvednute, jePrihlaseny } from "./ulozeni.js";
@@ -25,11 +25,11 @@ const pauza = ms => new Promise(r => setTimeout(r, ms));
 export function vytvorKobku(koren) {
     koren.innerHTML = `
         <div class="kobka__hud" data-hud></div>
-        <div class="kobka__scena">
-            <canvas class="kobka__platno" data-platno width="${W}" height="${H}"></canvas>
+        <div class="kobka__plocha" data-plocha><div class="kobka__scena" data-scena>
+            <canvas class="kobka__platno" data-platno width="${W * SK}" height="${H * SK}"></canvas>
             <button class="kobka__slabina" data-slabina hidden aria-label="Slabé místo"></button>
             <div class="kobka__poradi" data-poradi hidden></div>
-        </div>
+        </div></div>
         <div class="kobka__panel" data-panel aria-live="polite"></div>
         <div class="kobka__modal" data-modal hidden></div>`;
     const platno = koren.querySelector("[data-platno]");
@@ -39,6 +39,18 @@ export function vytvorKobku(koren) {
     const modal = koren.querySelector("[data-modal]");
     const slabina = koren.querySelector("[data-slabina]");
     const poradi = koren.querySelector("[data-poradi]");
+
+    // Scéna vyplní celý volný prostor a drží poměr 16 : 9
+    const plocha = koren.querySelector("[data-plocha]");
+    const scena = koren.querySelector("[data-scena]");
+    function prizpusobScenu() {
+        const w = plocha.clientWidth, h = plocha.clientHeight;
+        if (!w || !h) return;
+        const sirka = Math.min(w, h * W / H);
+        scena.style.width = `${Math.floor(sirka)}px`;
+        scena.style.height = `${Math.floor(sirka * H / W)}px`;
+    }
+    new ResizeObserver(prizpusobScenu).observe(plocha);
 
     let postup = null;
     let v = null;         // výprava

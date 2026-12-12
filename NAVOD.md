@@ -118,6 +118,7 @@ Svět Loupežnický les funguje jako původní RATALARP portál. Ostatní světy
 - **Souboj je na tahy** (inspirace Darkest Dungeon): pořadí určuje rychlost, každá zbraň má své útoky, rytíř svou dovednost postoje a relikvie se dá použít 1× za souboj. Klávesy 1–6 = útoky, B = batoh.
 - **Zkušenosti a strom dovedností:** za poražené nepřátele hráč dostává XP (každý rytíř zvlášť). Každá úroveň = 1 bod do stromu dovedností, který má pro každý postoj 3 větve po 3 dovednostech.
 - **Bossové** se neobjevují hned: cesta k bossovi se nabídne až od 2. výpravy a ve větší hloubce.
+- **Grafika:** chodba používá textury `img/kobka/zed.jpg`, `podlaha.jpg` a `strop.jpg` (vygenerované skriptem `nastroje/kobka_textury.py`, žádné cizí licence). Textury jde nahradit vlastními obrázky 512 × 512 px, které na sebe navazují. Tlačítko ⛶ nebo klávesa F přepne hru na celou obrazovku.
 - **Batoh:** vybavení lze vyměnit a nepotřebné věci prodat za zlato (mimo souboj).
 - **Po smrti** zůstává vybavení, zlato, XP a strom dovedností. Klíče, kameny a trofeje se ztratí. Postup se ukládá do `kobka/{uid}`.
 - **Ladění obtížnosti a odměn:** soubor `js/kobka/data.js` (rytíři, zbraně a jejich útoky, nepřátelé, bossové, obchodník, XP, stromy dovedností). Souboj počítá `js/kobka/souboj.js`, vzhled předmětů `js/kobka/vzhled.js`, scénu `js/kobka/scena.js`. **Když změníte výši slevy u bosse, musíte ji změnit i ve `firestore.rules` (funkce `odmenyHry`) a pravidla znovu vložit do Firebase.**
