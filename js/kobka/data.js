@@ -61,13 +61,13 @@ export const ZBRANE = {
     "kratky-mec": { nazev: "Krátký meč", trida: "lehka", dmg: [4, 7], iniciativa: 2, krit: 7, dovednosti: ["sek", "dvojity", "bodnuti"] },
     "rapir": { nazev: "Rapír", trida: "lehka", dmg: [5, 7], iniciativa: 3, krit: 12, dovednosti: ["bodnuti", "vypad", "slabina"] },
     "savle": { nazev: "Šavle", trida: "lehka", dmg: [5, 8], iniciativa: 2, krit: 8, dovednosti: ["sek", "krvavy-rez", "dvojity"] },
-    "dlouhy-mec": { nazev: "Dlouhý meč", trida: "stredni", dmg: [6, 10], iniciativa: 1, krit: 6, dovednosti: ["sek", "bodnuti", "pruraz"] },
+    "dlouhy-mec": { nazev: "Dlouhý meč", trida: "stredni", dmg: [6, 10], iniciativa: 1, krit: 6, dovednosti: ["sek", "bodnuti", "pruraz", "siroky-sek"] },
     "sekera": { nazev: "Sekera", trida: "stredni", dmg: [7, 10], iniciativa: 0, krit: 6, dovednosti: ["sek", "krvavy-rez", "drtivy"] },
     "palcat": { nazev: "Palcát", trida: "stredni", dmg: [6, 10], iniciativa: 0, krit: 5, dovednosti: ["drtivy", "omraceni", "pruraz"] },
-    "kopi": { nazev: "Kopí", trida: "stredni", dmg: [6, 9], iniciativa: 1, krit: 6, dovednosti: ["bodnuti", "vypad", "pruraz"] },
+    "kopi": { nazev: "Kopí", trida: "stredni", dmg: [6, 9], iniciativa: 1, krit: 6, dovednosti: ["bodnuti", "vypad", "pruraz", "zametani"] },
     "obourucni-mec": { nazev: "Obouruční meč", trida: "tezka", dmg: [8, 12], iniciativa: -1, krit: 6, dovednosti: ["mocny", "rozmach", "sek"] },
     "valecna-sekera": { nazev: "Válečná sekera", trida: "tezka", dmg: [9, 13], iniciativa: -2, krit: 7, dovednosti: ["mocny", "krvavy-rez", "rozmach"] },
-    "kladivo": { nazev: "Válečné kladivo", trida: "tezka", dmg: [9, 14], iniciativa: -2, krit: 5, dovednosti: ["mocny", "omraceni", "drtivy"] },
+    "kladivo": { nazev: "Válečné kladivo", trida: "tezka", dmg: [9, 14], iniciativa: -2, krit: 5, dovednosti: ["mocny", "omraceni", "drtivy", "otres-zeme"] },
     "remdih": { nazev: "Řemdih", trida: "tezka", dmg: [8, 13], iniciativa: -1, krit: 8, dovednosti: ["rozmach", "omraceni", "mocny"] },
     "halapartna": { nazev: "Halapartna", trida: "tezka", dmg: [8, 11], iniciativa: -1, krit: 6, dovednosti: ["vypad", "rozmach", "pruraz"] }
 };
@@ -87,6 +87,9 @@ export const DOVEDNOSTI = {
     "omraceni": { nazev: "Omračující rána", popis: "Šance, že cíl vynechá tah.", nasobek: 0.7, omraceni: 45 },
     "mocny": { nazev: "Mocný úder", popis: "Obrovská rána, ale snadno mine.", nasobek: 1.55, presnost: -15 },
     "rozmach": { nazev: "Rozmach", popis: "Zasáhne všechny nepřátele.", nasobek: 0.7, vsichni: true },
+    "siroky-sek": { nazev: "Široký sek", popis: "Dlouhá čepel zasáhne všechny nepřátele.", nasobek: 0.62, vsichni: true },
+    "zametani": { nazev: "Zametení", popis: "Švih ratištěm přes všechny nepřátele.", nasobek: 0.58, presnost: 5, vsichni: true },
+    "otres-zeme": { nazev: "Otřes země", popis: "Úder do země zasáhne všechny, 20% šance omráčit.", nasobek: 0.52, omraceni: 20, vsichni: true },
     // dovednosti postojů (neútočí, chrání nebo posilují)
     "uskok": { nazev: "Úskok", popis: "Do tvého dalšího tahu +45 % úhyb.", postoj: true },
     "kryt": { nazev: "Kryt", popis: "Do tvého dalšího tahu o 60 % menší poškození.", postoj: true },
