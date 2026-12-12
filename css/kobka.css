@@ -760,7 +760,9 @@ body.kobka-otevrena { overflow: hidden; }
         overflow: visible;
     }
     .kobka__okno[data-faze="souboj"] .kobka__panel::before { display: none; }
-    .kobka__okno[data-faze="souboj"] .kobka-boj { grid-template-columns: 240px minmax(0, 1fr); align-items: end; gap: 12px; }
+    .kobka__okno[data-faze="souboj"] .kobka-boj { grid-template-columns: minmax(0, 1fr); align-items: end; gap: 8px; max-width: 900px; margin: 0 auto; }
+    /* životy a jména jsou nad nepřáteli ve scéně, cíl se vybírá kliknutím na nepřítele */
+    .kobka__okno[data-faze="souboj"] .kobka-boj__nepratele { display: none; }
     .kobka__okno[data-faze="souboj"] .kobka-boj__nepratele { gap: 5px; min-width: 0; }
     .kobka__okno[data-faze="souboj"] .kobka-nepritel { grid-template-columns: 1fr; min-width: 0; margin: 0; padding: 5px 9px; gap: 3px; }
     .kobka__okno[data-faze="souboj"] .kobka-boj__akce { min-width: 0; }
@@ -786,4 +788,10 @@ body.kobka-otevrena { overflow: hidden; }
         text-shadow: 0 1px 2px #000;
         color: #d8ccb4;
     }
+}
+
+.kobka-boj__cil { display: none; margin: 0 0 4px; color: #e8c8b8; font-size: 0.85rem; }
+.kobka-boj__cil strong { color: #ff9a8a; }
+@media (min-width: 801px) {
+    .kobka__okno[data-faze="souboj"] .kobka-boj__cil { display: block; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 }

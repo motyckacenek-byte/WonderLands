@@ -731,8 +731,34 @@ function kresliRovne(g, o, cas) {
 }
 
 // ---------- POSTAVY A PŘEDMĚTY V CHODBĚ ----------
+// Jméno a ukazatel životů nad nepřítelem (v logických pixelech, plátno je 3× ostřejší)
+function ukazatelZivotu(g, n, p) {
+    const bw = Math.max(34, Math.min(62, p.w * 0.75)), bx = p.x - bw / 2, by = Math.max(14, p.vrsek - 9);
+    const podil = Math.max(0, Math.min(1, n.hp / n.maxhp));
+    g.save();
+    g.textAlign = "center";
+    g.font = "bold 6.2px Arial, sans-serif";
+    const stavy = `${n.omracen ? " 💫" : ""}${n.dot?.krvaceni ? " 🩸" : ""}`;
+    g.fillStyle = "rgba(0,0,0,0.85)";
+    g.fillText(n.nazev + stavy, p.x + 0.4, by - 2.6);
+    g.fillStyle = n.vybrany ? "#ffb0a4" : "#f0e2c4";
+    g.fillText(n.nazev + stavy, p.x, by - 3);
+    g.fillStyle = "rgba(0,0,0,0.7)";
+    g.fillRect(bx - 0.8, by - 0.8, bw + 1.6, 6.1);
+    const gr = g.createLinearGradient(0, by, 0, by + 4.5);
+    gr.addColorStop(0, "#e85a4c"); gr.addColorStop(0.6, "#a3191d"); gr.addColorStop(1, "#6d0b10");
+    g.fillStyle = gr;
+    g.fillRect(bx, by, bw * podil, 4.5);
+    g.strokeStyle = n.vybrany ? "rgba(255,90,70,0.9)" : "rgba(120,90,50,0.9)";
+    g.lineWidth = 0.5;
+    g.strokeRect(bx - 0.5, by - 0.5, bw + 1, 5.5);
+    g.font = "bold 3.9px Arial, sans-serif";
+    g.fillStyle = "#fff";
+    g.fillText(`${Math.ceil(n.hp)} / ${n.maxhp}`, p.x, by + 3.5);
+    g.restore();
+}
 // Kreslená příšera (obrázek z img/kobka/prisery) s animací; vrací stejné údaje jako pixelová postava
-function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, cas = 0, seme = 0, utok = 0, smrt = 1 }) {
+function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, cas = 0, seme = 0, utok = 0, smrt = 1, aura = null }) {
     const img = obrazekPrisery(id);
     if (!img) return null;
     const info = PRISERY[id];
@@ -760,7 +786,14 @@ function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, po
     // nasvícení: dál od lucerny a hlouběji v kobce je postava tmavší, teplý nádech světla
     const jas = Math.max(0.45, Math.min(1.05, 1.2 - z * 0.17)) * (1 - tmaPatra * 0.25) + (info.pohyb === "duch" ? 0.15 : 0);
     if ("filter" in g) g.filter = `brightness(${jas.toFixed(2)}) sepia(0.14) saturate(0.92)`;
-    if (obrys || info.zare) {
+    if (aura) {
+        // aura kolem vybraného cíle (červená) nebo postavy pod myší (světlá) – pulzuje
+        const puls = 1 + Math.sin(cas / 170) * 0.25;
+        g.shadowColor = `rgba(${aura},0.95)`;
+        g.shadowBlur = Math.max(10, vyska * 0.14 * puls);
+        g.drawImage(img, -sirka / 2, -vyska, sirka, vyska);
+        g.shadowBlur = Math.max(6, vyska * 0.06 * puls);
+    } else if (obrys || info.zare) {
         g.shadowColor = obrys || info.zare;
         g.shadowBlur = info.zare ? Math.max(10, vyska * (0.25 + Math.sin(cas / 300) * 0.08)) : Math.max(8, vyska * 0.07);
     } else if (info.pohyb === "stin") {
@@ -779,14 +812,15 @@ function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, po
     return { x, y: spodek - vyska * 0.55, w: sirka, h: vyska, m: vyska / 12, vrsek: spodek - vyska, hd: true };
 }
 
-function kresliPostavu(g, jmeno, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, prebarvit = null, zalozni = null, cas = 0, seme = 0, utok = 0, smrt = 1 } = {}) {
+function kresliPostavu(g, jmeno, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, prebarvit = null, zalozni = null, cas = 0, seme = 0, utok = 0, smrt = 1, aura = null } = {}) {
     // kreslená příšera (boss podle ID, jinak podle druhu); dokud se obrázek načítá, pixelová postava
     for (const id of [jmeno, zalozni]) {
         if (id && PRISERY[id]) {
-            const p = kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa, bily, posunY, cas, seme, utok, smrt });
+            const p = kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa, bily, posunY, cas, seme, utok, smrt, aura });
             if (p) return p;
         }
     }
+    if (aura) obrys = `rgb(${aura})`;
     const img = obrazek(jmeno, null, prebarvit) || (zalozni && obrazek(zalozni, null, prebarvit));
     if (!img) return null;
     const vyska = vyskaSveta * F / z;
@@ -1157,7 +1191,7 @@ function kresliLucernu(g, lx, ly, cas) {
 function kresliRuce(g, stav, cas) {
     // kreslené ruce (img/kobka/ruce): levá s relikvií, pravá se zbraní; jinak původní kreslené ruce
     const jdeSe = stav.faze === "chuze" || stav.pohled?.svet?.anim?.typ === "krok";
-    const levaObr = obrazekLeve(stav.relikvie?.typ);
+    const levaObr = obrazekLeve(stav.relikvie?.typ, stav.zbran?.typ);
     const pravaObr = obrazekPrave(stav.zbran?.typ, stav.relikvie?.typ);
     const jde = stav.faze === "chuze";
     const kyv = jde ? Math.sin(cas / 140) * 3 : Math.sin(cas / 600) * 1.2;
@@ -1165,7 +1199,7 @@ function kresliRuce(g, stav, cas) {
     const m = 2.2;
     // --- levá ruka: relikvie nebo pochodeň ---
     const lx = 78, ly = H - 34 + kyv2;
-    if (levaObr) kresliLevouRuku(g, levaObr, stav, cas, H, jdeSe);
+    if (levaObr) kresliLevouRuku(g, levaObr, stav, cas, H, jdeSe, W);
     else if (stav.relikvie) {
         const img = obrazekVeci(stav.relikvie);
         const puls = 0.6 + Math.sin(cas / 250) * 0.25 + (stav.animRelikvie > 0 ? 0.8 : 0);
@@ -1265,28 +1299,26 @@ export function kresliScenu(g, stav, cas) {
             const utok = n.animUtok > 0 ? Math.sin(n.animUtok * Math.PI) : 0;
             const hloubkaK = Math.min(1, Math.max(0.45, (volno3D - 0.35) / 3.4));
             const z = ((dveRady ? [2.2, 2.85, 2.85, 2.2, 3.3][Math.min(i, 4)] : (boss ? 2.05 : 1.85) + (pocet - 1) * 0.25) - utok * 0.7) * hloubkaK;
-            const obrys = boss ? "#e0b040" : n.varianta === "killer" ? "#d22" : n.varianta === "demon" ? "#8b2fc9" : null;
+            // obrys podle varianty (červená je vyhrazená pro auru vybraného cíle)
+            const obrys = boss ? "#e0b040" : n.varianta === "killer" ? "#a8551a" : n.varianta === "demon" ? "#8b2fc9" : null;
             const alfa = n.hp <= 0 ? Math.max(0, n.animSmrt ?? 0) : n.klon ? 0.7 : 1;
             if (alfa <= 0) { polohy[puvodni] = null; return; }
+            // červená aura = cíl útoku, světlá = nepřítel pod myší
+            const aura = n.hp > 0 && n.vybrany ? "255,40,30" : n.hp > 0 && stav.najeto === puvodni ? "255,225,170" : null;
             const p = kresliPostavu(g, n.sprite, wx, z, boss ? 1.25 : 0.85, {
-                obrys, alfa, bily: n.animZasah > 0 ? n.animZasah : 0, posunY: dech + (n.hp <= 0 ? (1 - alfa) * 20 : 0),
+                obrys, alfa, aura, bily: n.animZasah > 0 ? n.animZasah : 0, posunY: dech + (n.hp <= 0 ? (1 - alfa) * 20 : 0),
                 zalozni: n.druh, cas, seme: i + (n.id ? String(n.id).length : 0), utok: n.animUtok || 0, smrt: n.hp <= 0 ? alfa : 1
             });
             if (p) {
                 // koruna a rohy jen u pixelových postav (kreslené příšery je mají v obrázku / svítí)
                 if (!p.hd && boss) korunaNa(g, p.x, p.vrsek + p.m, p.m * 0.8);
                 else if (!p.hd && n.varianta === "demon") rohyNa(g, p.x, p.vrsek + p.m, p.m * 0.6);
+                if (n.hp > 0 && alfa > 0.5) ukazatelZivotu(g, n, p);
                 if (n.naTahu) {
                     g.fillStyle = "#e0b040";
                     g.beginPath();
-                    g.moveTo(p.x - 5, p.vrsek - 12); g.lineTo(p.x + 5, p.vrsek - 12); g.lineTo(p.x, p.vrsek - 5);
+                    g.moveTo(p.x - 4, p.vrsek - 26); g.lineTo(p.x + 4, p.vrsek - 26); g.lineTo(p.x, p.vrsek - 20);
                     g.fill();
-                }
-                if (n.vybrany && n.hp > 0) {
-                    g.strokeStyle = "rgba(224,176,64,0.8)";
-                    g.setLineDash([3, 3]);
-                    g.strokeRect(p.x - p.w / 2, p.vrsek - 2, p.w, p.h);
-                    g.setLineDash([]);
                 }
             }
             polohy[puvodni] = p;
