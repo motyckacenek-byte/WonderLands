@@ -276,6 +276,74 @@ const S = {
             "............"
         ]
     },
+    obchodnik: {
+        paleta: { h: "#5a3a6a", d: "#3a2448", s: "#e0b090", k: "#1a1010", b: "#7a5030", g: "#e0b040", w: "#d8d0c0" },
+        px: [
+            "....hhhh....",
+            "...hhhhhh...",
+            "..hhdddddh..",
+            "..hdskksdh..",
+            "..hdssssdh..",
+            "...dwwwwd...",
+            ".bbhhhhhhh..",
+            "bbbhhhghhhh.",
+            "bbbhhhhhhhs.",
+            ".bbhhhhhhh..",
+            "...hh..hh...",
+            "...kk..kk..."
+        ]
+    },
+    "rytir-lehky": {
+        paleta: { a: "#c8d4e0", d: "#6a7a8a", v: "#15151c", p: "#4ab0ff", l: "#7a5030" },
+        px: [
+            ".....pp.....",
+            "....pp......",
+            "...aaaa.....",
+            "..aaaaaa....",
+            "..avvvva....",
+            "..aaaaaa....",
+            "...daad.....",
+            "..llaall....",
+            "..l.aa.l....",
+            "....aa......",
+            "...a..a.....",
+            "...d..d....."
+        ]
+    },
+    "rytir-standardni": {
+        paleta: { a: "#b8c0cc", d: "#5a6270", v: "#15151c", r: "#c0392b", t: "#8a1c1c" },
+        px: [
+            ".....rr.....",
+            "....aaaa....",
+            "...aaaaaa...",
+            "...avvvva...",
+            "...aaaaaa...",
+            "....aaaa....",
+            "..ddtttdd...",
+            ".dd.tttt.dd.",
+            "....tttt....",
+            "....d..d....",
+            "....a..a....",
+            "...dd..dd..."
+        ]
+    },
+    "rytir-silny": {
+        paleta: { a: "#8a929e", d: "#3c424c", v: "#0d0d12", g: "#d4a83a", h: "#5a3a22" },
+        px: [
+            "...g....g...",
+            "..aaaaaaaa..",
+            "..aaaaaaaa..",
+            "..avvvvvva..",
+            "..aaaaaaaa..",
+            "ddddaaaadddd",
+            "dddaaaaaaddd",
+            ".dhaaaaaahd.",
+            "...aaaaaa...",
+            "...aa..aa...",
+            "...aa..aa...",
+            "..ddd..ddd.."
+        ]
+    },
     dvere: {
         paleta: { s: "#4a4a58", d: "#2a2a34", g: "#e0b040", r: "#a855f7" },
         px: [
@@ -406,4 +474,21 @@ export function kresliChodbu(g, W, H, posun, cas) {
     g.fillStyle = vinet;
     g.fillRect(0, 0, W, H);
     return podlaha;
+}
+
+/** Obrázek postavy jako data URL (pro výběr rytíře) */
+export function portret(jmeno, meritko = 8) {
+    const c = predkresli(jmeno, null, null);
+    const v = document.createElement("canvas");
+    v.width = c.width * meritko;
+    v.height = c.height * meritko;
+    const g = v.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.drawImage(c, 0, 0, v.width, v.height);
+    return v.toDataURL();
+}
+
+/** Předkreslený obrázek (plátno 14×14) – pro scénu z první osoby */
+export function obrazek(jmeno, obrys = null, prebarvit = null) {
+    return S[jmeno] ? predkresli(jmeno, obrys, prebarvit) : null;
 }

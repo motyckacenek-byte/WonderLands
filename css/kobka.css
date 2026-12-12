@@ -208,3 +208,205 @@ body.kobka-otevrena { overflow: hidden; }
     .kobka-zivoty { width: 140px; }
     .kobka-kameny { margin-left: 0; }
 }
+
+/* ==========================================
+   KOBKA 2 – první osoba, tahový souboj, batoh, obchodník, rytíři
+   ========================================== */
+.kobka__okno { position: relative; width: min(1040px, 100%); }
+.kobka__nazev { color: #e0b040; letter-spacing: 3px; }
+.kobka__scena { max-height: 56vh; }
+.kobka-stav { padding: 2px 8px; border-radius: 10px; background: rgba(168, 85, 247, 0.18); color: #e9d5ff; font: bold 0.75rem Arial, sans-serif; letter-spacing: 0; }
+
+/* Tlačítko batohu – na počítači výrazné */
+.kobka-batoh-tlacitko {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid #e0b040;
+    border-radius: 8px;
+    background: rgba(224, 176, 64, 0.12);
+    color: #f5d98a;
+    font: bold 0.9rem 'Arial Black', Arial, sans-serif;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+.kobka-batoh-tlacitko:hover { background: rgba(224, 176, 64, 0.25); }
+
+/* Pořadí tahů nad scénou */
+.kobka__poradi {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    font: bold 0.72rem Arial, sans-serif;
+}
+.kobka__poradi[hidden] { display: none; }
+.kobka__poradi small { color: #888; margin-right: 4px; text-transform: uppercase; letter-spacing: 1px; }
+.kobka__poradi span { padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); color: #ccc; white-space: nowrap; }
+.kobka__poradi span.hrac { color: #8fd3ff; }
+.kobka__poradi span.na-tahu { background: #e0b040; color: #15110a; }
+
+/* Souboj */
+.kobka-boj { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 14px; }
+.kobka-boj__nepratele { display: grid; gap: 8px; align-content: start; }
+.kobka-nepritel {
+    display: grid;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: #15151c;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.kobka-nepritel.vybrany { border-color: #e0b040; }
+.kobka-nepritel__jmeno { font-weight: bold; color: #fff; }
+.kobka-zivoty--nepritel { height: 14px; position: relative; }
+.kobka-zivoty--nepritel span { font-size: 10px; line-height: 14px; }
+.kobka-boj__kdo { margin: 0 0 8px; color: #ccc; }
+.kobka-boj__kdo strong { color: #e0b040; }
+.kobka-dovednosti { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.kobka-dovednost {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px 10px 30px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: #1b1b24;
+    color: #eee;
+    font: bold 0.92rem Arial, sans-serif;
+    text-align: left;
+    cursor: pointer;
+}
+.kobka-dovednost small { font-weight: normal; color: #9a9a9a; font-size: 0.78rem; }
+.kobka-dovednost kbd { position: absolute; left: 8px; top: 10px; color: #777; font: bold 0.75rem monospace; }
+.kobka-dovednost:hover:not(:disabled) { border-color: #e0b040; background: #23232e; }
+.kobka-dovednost:disabled { opacity: 0.4; cursor: default; }
+.kobka-dovednost--postoj { border-color: rgba(96, 165, 250, 0.45); }
+.kobka-dovednost--relikvie { border-color: rgba(244, 114, 182, 0.5); }
+.kobka-boj__log { grid-column: 1 / -1; display: grid; gap: 2px; font-size: 0.85rem; color: #aaa; }
+.kobka-boj__log p { margin: 0; }
+.kobka-boj__log p:first-child { color: #eee; }
+
+/* Předměty s ikonou */
+.kobka-vec { grid-template-columns: 52px 1fr auto; align-items: center; }
+.kobka-vec__ikona { width: 48px; height: 48px; image-rendering: pixelated; border-radius: 6px; background: radial-gradient(rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.3)); }
+.kobka-vec__ikona--znak { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+.kobka-vec__text { display: grid; gap: 1px; min-width: 0; }
+.kobka-vec__text small { grid-column: auto; }
+.kobka-vec__dov { color: #7f7f8a !important; font-size: 0.75rem; }
+.kobka-vec .kobka-vec__akce { grid-column: 3; grid-row: 1; }
+.kobka-zdatnost { justify-self: start; margin-top: 2px; padding: 1px 7px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: #bbb; font-size: 0.72rem; }
+.kobka-zdatnost--ano { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+.kobka-zdatnost--ne { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+
+/* Výběr rytíře */
+.kobka-rytiri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.kobka-rytir {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 16px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    background: linear-gradient(#1a1824, #101016);
+    color: #ddd;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+.kobka-rytir:hover, .kobka-rytir.vybrany { border-color: #e0b040; }
+.kobka-rytir img { width: 96px; height: 96px; image-rendering: pixelated; }
+.kobka-rytir strong { color: #fff; font-size: 1.05rem; }
+.kobka-rytir__postoj { color: #e0b040; font: bold 0.8rem 'Arial Black', Arial, sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.kobka-rytir small { color: #aaa; }
+.kobka-rytir__staty { font-size: 0.78rem; color: #8a8a96; }
+.kobka-tabor__rytir { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.kobka-tabor__rytir img { width: 60px; height: 60px; image-rendering: pixelated; }
+.kobka-tabor__rytir strong { display: block; color: #fff; }
+.kobka-tabor__rytir small { display: block; color: #999; }
+.kobka-tabor .kobka-tlacitko { width: 100%; margin-top: 8px; text-align: center; }
+.kobka-odkaz { padding: 0; border: none; background: none; color: #c084fc; font: inherit; font-size: 0.85rem; cursor: pointer; text-decoration: underline; }
+
+/* Okno batohu */
+.kobka__modal {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px 10px;
+    background: rgba(3, 3, 6, 0.82);
+    overflow-y: auto;
+}
+.kobka__modal[hidden] { display: none; }
+.kobka-okno { width: min(900px, 100%); padding: 16px 18px; border: 1px solid rgba(224, 176, 64, 0.4); border-radius: 12px; background: #101016; }
+.kobka-okno header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.kobka-okno h3, .kobka-okno h4 { margin: 0 0 10px; color: #e0b040; font-family: 'Arial Black', Arial, sans-serif; letter-spacing: 1px; }
+.kobka-okno h4 { font-size: 0.85rem; text-transform: uppercase; }
+.kobka-okno__mrizka { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+.kobka__zavrit-modal { width: 34px; height: 34px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50%; background: #1b1b24; color: #fff; cursor: pointer; }
+.kobka-okno .kobka-batoh { max-height: 60vh; }
+
+/* Obchodník */
+.kobka-zlato { margin-left: 8px; color: #fbbf24; font-weight: bold; }
+.kobka-zalozky { display: flex; gap: 6px; margin-bottom: 10px; }
+.kobka-zalozky button { padding: 7px 14px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; background: #1b1b24; color: #ccc; font: bold 0.85rem Arial, sans-serif; cursor: pointer; }
+.kobka-zalozky button.aktivni { border-color: #e0b040; color: #fff; }
+.kobka-zalozky button:last-child { margin-left: auto; }
+.kobka-obchod { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; }
+.kobka-vec__akce button:disabled { opacity: 0.4; cursor: default; }
+
+@media (max-width: 800px) {
+    .kobka-boj { grid-template-columns: 1fr; }
+    .kobka-rytiri { grid-template-columns: 1fr; }
+    .kobka-rytir { grid-template-columns: 72px 1fr; justify-items: start; text-align: left; }
+    .kobka-rytir img { width: 72px; height: 72px; grid-row: span 6; }
+    .kobka-okno__mrizka { grid-template-columns: 1fr; }
+    .kobka-batoh-tlacitko span { display: inline; }
+    .kobka__poradi { font-size: 0.62rem; }
+}
+
+/* XP a strom dovedností */
+.kobka-xp { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 6px 0 10px; font-size: 0.85rem; }
+.kobka-xp b { color: #fde047; }
+.kobka-xp span { height: 8px; border-radius: 4px; background: #24242e; overflow: hidden; }
+.kobka-xp i { display: block; height: 100%; background: linear-gradient(90deg, #3a8ad8, #8fd3ff); }
+.kobka-xp small { color: #888; }
+.kobka-zprava--uroven { color: #fde047; }
+.kobka-strom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.kobka-vetev { display: grid; justify-items: stretch; align-content: start; }
+.kobka-vetev h4 { text-align: center; }
+.kobka-vetev__cara { justify-self: center; width: 2px; height: 14px; background: rgba(224, 176, 64, 0.35); }
+.kobka-uzel {
+    display: grid;
+    gap: 3px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: #15151c;
+    color: #888;
+    font: inherit;
+    text-align: left;
+    cursor: default;
+}
+.kobka-uzel strong { color: #aaa; }
+.kobka-uzel small { font-size: 0.78rem; }
+.kobka-uzel.dostupny { border-color: #e0b040; color: #ccc; cursor: pointer; }
+.kobka-uzel.dostupny strong { color: #fff; }
+.kobka-uzel.dostupny:hover { background: #23232e; }
+.kobka-uzel.naucen { border-color: #4ade80; background: rgba(74, 222, 128, 0.08); color: #bde8c8; }
+.kobka-uzel.naucen strong { color: #4ade80; }
+.kobka-okno header .kobka-odkaz { margin-left: auto; margin-right: 12px; }
+@media (max-width: 800px) { .kobka-strom { grid-template-columns: 1fr; } }

@@ -113,9 +113,12 @@ Svět Loupežnický les funguje jako původní RATALARP portál. Ostatní světy
 ## Tajná hra: Kobka VONDRLANDS (111 úkolů)
 
 - **Spuštění:** na stránce `111-ukolu.html` klikněte na slovo **„kde“** v nadpisu „Kdy a kde“.
-- **Hra:** hráč jde kobkou sám a vybírá jen směr na křižovatkách. Cestou potkává nepřátele, truhly, klíče, kameny, tajné dveře a bosse. Souboj běží sám podle vybavení. Kliknutím na zlaté kolečko na nepříteli (slabé místo) hráč udělí kritický zásah.
-- **Po smrti** zůstává vybavení. Klíče, kameny a trofeje se ztratí. Postup se ukládá do `kobka/{uid}`.
-- **Bossové:** každý jen jednou na účet. Dávají slevu do obchodu nebo unikátní předmět. Tajné dveře dávají tajný dárek. Vše se zapisuje do `odmeny/{uid}_{zdroj}`. Slevové kódy (začínají „KB“) se zadávají v košíku stejně jako kód z Věže a hráč je vidí v Můj účet.
-- **Administrace → Odměny ze her:** přehled všech kódů a odměn. Unikátní předměty a dárky je potřeba vyřídit ručně, pak je označte jako vyřízené.
-- **Ladění obtížnosti a odměn:** soubor `js/kobka/data.js` (životy, zbraně, nepřátelé, bossové). **Když změníte výši slevy u bosse, musíte ji změnit i ve `firestore.rules` (funkce `odmenyHry`) a pravidla znovu vložit do Firebase.**
+- **Začátek:** hráč si vybere rytíře – lehký, standardní nebo silný postoj. Postoj určuje, které zbraně mu sedí (lehké / střední / těžké) a jakou má vlastní dovednost (Úskok / Kryt / Bojový pokřik). Rytíře jde v táboře kdykoli vyměnit.
+- **Hra:** pohled z první osoby – v pravé ruce zbraň, v levé vybavená relikvie (bez ní pochodeň). Hráč volí směr na křižovatkách, potkává nepřátele, truhly, klíče, kameny, tajné dveře a od 3. patra i obchodníka (Kramář Vendelín – nákup i prodej za zlato).
+- **Souboj je na tahy** (inspirace Darkest Dungeon): pořadí určuje rychlost, každá zbraň má své útoky, rytíř svou dovednost postoje a relikvie se dá použít 1× za souboj. Klávesy 1–6 = útoky, B = batoh.
+- **Zkušenosti a strom dovedností:** za poražené nepřátele hráč dostává XP (každý rytíř zvlášť). Každá úroveň = 1 bod do stromu dovedností, který má pro každý postoj 3 větve po 3 dovednostech.
+- **Bossové** se neobjevují hned: cesta k bossovi se nabídne až od 2. výpravy a ve větší hloubce.
+- **Batoh:** vybavení lze vyměnit a nepotřebné věci prodat za zlato (mimo souboj).
+- **Po smrti** zůstává vybavení, zlato, XP a strom dovedností. Klíče, kameny a trofeje se ztratí. Postup se ukládá do `kobka/{uid}`.
+- **Ladění obtížnosti a odměn:** soubor `js/kobka/data.js` (rytíři, zbraně a jejich útoky, nepřátelé, bossové, obchodník, XP, stromy dovedností). Souboj počítá `js/kobka/souboj.js`, vzhled předmětů `js/kobka/vzhled.js`, scénu `js/kobka/scena.js`. **Když změníte výši slevy u bosse, musíte ji změnit i ve `firestore.rules` (funkce `odmenyHry`) a pravidla znovu vložit do Firebase.**
 - **Pozor:** hra běží v prohlížeči, takže zkušený člověk ji může obejít. Každou odměnu jde ale získat jen jednou na účet a slevu lze použít jen jednou.
