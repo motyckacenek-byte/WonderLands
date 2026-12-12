@@ -118,6 +118,9 @@ export const RELIKVIE = {
     "stin": { nazev: "Stínový plášť", popis: "+6 % úhyb. V souboji: na 2 kola tě nepřátelé skoro nevidí.", aktivni: "Splynout se stíny" },
     "zlato": { nazev: "Hrabivá mince", popis: "+40 % zlata. V souboji: podplatíš jednoho nepřítele (ne bosse) a odejde.", aktivni: "Úplatek" },
     "lebka": { nazev: "Lebka nekromanta", popis: "Každé zabití tě vyléčí o 4 % životů. V souboji: prokletí – cíl na 3 kola útočí o 40 % slaběji.", aktivni: "Kletba" },
+    // Řádové relikvie – dostane je rytíř řádu, nejdou odložit, spálit ani prodat
+    "cerna-ruze": { nazev: "Černá růže", radova: "tichy", popis: "Jednou za výpravu tě zachrání před smrtí (vrátí 30 % životů). V souboji: šepot růže – další útok je jistý kritický zásah a projde zbrojí.", aktivni: "Šepot růže" },
+    "krvavy-koral": { nazev: "Krvavý korál", radova: "vrany", popis: "Zásahy mají 20% šanci způsobit krvácení. V souboji: krvavá ocel – na 3 kola +25 % poškození a každý zásah krvácí.", aktivni: "Krvavá ocel" },
     "roh": { nazev: "Válečný roh", popis: "+2 rychlost. V souboji: zatroubíš a všichni panoši zaútočí najednou.", aktivni: "Zatroubit" }
 };
 // Relikvie mají vždy úroveň Epic, Legendary nebo God's – vyšší úroveň = silnější účinek.
@@ -335,15 +338,16 @@ export const STROMY = {
 };
 
 // Sečte účinky vybraných dovedností ze stromu
-export function efektyStromu(rytir, vybrane = []) {
-    const ef = { dmgTrida: {} };
-    for (const vetev of STROMY[rytir] || []) for (const u of vetev.uzly) {
-        if (!vybrane.includes(u.id)) continue;
-        for (const [k, hodnota] of Object.entries(u.ef)) {
-            if (k === "dmgTrida") for (const [t, x] of Object.entries(hodnota)) ef.dmgTrida[t] = (ef.dmgTrida[t] || 0) + x;
+export function efektyStromu(rytir, vybrane = [], rad = null) {
+    const ef = { dmgTrida: {}, zbrane: {} };
+    const pridej = zdroj => {
+        for (const [k, hodnota] of Object.entries(zdroj)) {
+            if (k === "dmgTrida" || k === "zbrane") for (const [t, x] of Object.entries(hodnota)) ef[k][t] = (ef[k][t] || 0) + x;
             else ef[k] = (ef[k] || 0) + hodnota;
         }
-    }
+    };
+    for (const vetev of stromRytire(rytir, rad)) for (const u of vetev.uzly) if (vybrane.includes(u.id)) pridej(u.ef);
+    if (rad && RADY[rad]) pridej(RADY[rad].ef);
     return ef;
 }
 export function urovenZXp(xp) {
@@ -384,6 +388,8 @@ export const SYNERGIE = [
     { id: "tanec-casu", nazev: "Tanec času", zbrane: ["rapir", "savle", "dyka"], relikvie: "rychlost", popis: "20% šance zaútočit ještě jednou.", ef: { dalsiUtok: 20 } },
     { id: "sermirska-obrana", nazev: "Šermířská obrana", zbrane: ["kratky-mec", "dlouhy-mec", "rapir"], relikvie: "autokryt", popis: "+12 % šance vykrýt útok.", ef: { blok: 12 } },
     { id: "upiri-cepel", nazev: "Upíří čepel", zbrane: ["savle", "dyka", "sekera"], relikvie: "lifesteal", popis: "Vysávání života dvakrát častější.", ef: { vampir: 0.08 } },
+    { id: "tichy-trn", nazev: "Tichý trn", zbrane: ["dyka", "rapir", "kratky-mec"], relikvie: "cerna-ruze", popis: "+10 % kritický zásah, kritické zásahy silnější.", ef: { krit: 10 } },
+    { id: "krvava-ocel", nazev: "Zbraň z krvavé oceli", zbrane: ["sekera", "valecna-sekera", "obourucni-mec", "dlouhy-mec"], relikvie: "krvavy-koral", popis: "+15 % poškození, krvácení silnější.", ef: { dmg: 0.15, krvaceniSila: 0.5 } },
     { id: "kostilam", nazev: "Kostilam", zbrane: ["palcat", "kladivo", "remdih"], relikvie: "lebka", popis: "+25 % poškození proti nepříteli pod 30 % životů.", ef: { poprava: 0.25 } }
 ];
 // síla relikvie podle úrovně (Epic, Legendary, God's)
@@ -394,4 +400,120 @@ export function aktivniSynergie(zbran, relikvie = []) {
     return SYNERGIE.filter(x => x.zbrane.includes(zbran.typ))
         .map(x => ({ ...x, rel: relikvie.find(r => r.typ === x.relikvie) }))
         .filter(x => x.rel);
+}
+
+// ==========================================
+// ŘÁDY – lore a schopnosti
+// Svět: rytíři slouží Bohu války. Většina ozbrojených sil federace je náboženského založení,
+// na severu u města Železná koruna se válčí o horské průsmyky s kočičím lidem.
+// Kobka je „Zkouška 111 úkolů“ – kdo chce poklesnout v katedrále války, musí sestoupit až na dno.
+// ==========================================
+export const LORE_UVOD = [
+    "Pod katedrálou války leží kobka, kterou rytíři nazývají prostě Zkouška. Říká se, že ji vyhloubil sám Bůh války, aby poznal, kdo z lidí je hoden nosit meč v jeho jménu.",
+    "Kdo chce vstoupit do Řádu svatých rytířů, musí projít 111 úkoly. Starší rytíři tvrdí, že každé patro kobky je jedním z nich – a na posledním čeká ten nejtěžší soupeř: ty sám.",
+    "Do Zkoušky ale nesestupují jen svatí. Bloudiví rytíři sem chodí hledat novou cestu, tiší rytíři střeží v hlubinách svá tajemství, krvavé vrány sbírají krev pro svou ocel a Vševidoucí meče tu čtou nitě osudu."
+];
+
+// ef: stejné klíče jako strom dovedností + navíc:
+//   protiZlu (navíc poškození proti démonům, zabijákům a bossům) · zbrane: { typ: podíl } · tezkaZbroj (těžká zbroj bez postihu)
+//   krvaveOstri (každé zabití v souboji +podíl poškození, max. 25 %) · slabina (častější slabé místo) · sleva (u obchodníka)
+// skin: barvy rukavic a znak na pěsti
+export const RADY = {
+    bloudivy: {
+        nazev: "Bloudiví rytíři", kratce: "Kdo hledá novou cestu",
+        lore: "Největší a nejméně spořádané sdružení rytířů. Přijmou každého, kdo hledá novou cestu – a mladí bojovníci to často považují za snadnější volbu. Zasvěcení přísahají chránit nevinné a bojovat proti všemu zlu. Řád jim dá základní výzbroj a postará se o ni, jinak ale žijí ze svých skutků nebo z peněz svých rodin.",
+        schopnosti: ["Proti všemu zlu: +15 % poškození proti démonům, zabijákům a bossům.", "Ze svých skutků: +10 % zlata."],
+        ef: { protiZlu: 0.15, zlato: 0.1 },
+        setkani: "U ohniště sedí otrhaný rytíř bez erbu a hřeje si ruce.",
+        skin: { plat: ["#9aa2ad", "#6b727e", "#30343c"], pest: ["#b8c0cb", "#5b626e"], klouby: "#d3dae3", manzeta: ["#3c414b", "#a9b1bc"], retez: "#2c2f37", remen: "#6a4426", prezka: "#b08a3a", nyty: "#c9a24a", znak: null }
+    },
+    svaty: {
+        nazev: "Řád svatých rytířů", kratce: "111 úkolů a katedrála války",
+        lore: "Největší náboženské uskupení kontinentu. Jejich kancelář je skoro v každém větším městě a říká se, že kdyby se všichni svatí rytíři sjednotili, žádné z království federace by je nezastavilo. Každý adept musí projít 111 úkoly a pak poklekne v katedrále války v hlavním městě, kde složí přísahu a vzdá se všech pozemských majetků. Obvyklou výzbrojí je halapartna, krátký meč a plátová zbroj. Erbem jsou dva zkřížené meče, barvy podle řádové školy.",
+        schopnosti: ["Halapartna a krátký meč: +15 % poškození.", "Plátová zbroj: těžká zbroj tě nezpomaluje.", "Víra: +10 % životů.", "Přísaha chudoby: o 30 % méně zlata."],
+        ef: { zbrane: { halapartna: 0.15, "kratky-mec": 0.15 }, tezkaZbroj: 1, zivoty: 0.1, zlato: -0.3 },
+        setkani: "U zdi leží zraněná rytířka s erbem dvou zkřížených mečů. Šeptá, že plní svůj 87. úkol.",
+        dar: "Vděčně ti dá kámen zdraví ze své brašny.",
+        skin: { plat: ["#eef2f7", "#aab4c2", "#4a5466"], pest: ["#f4f7fb", "#8592a6"], klouby: "#ffffff", manzeta: ["#1e3a8a", "#e0b040"], retez: "#3a4252", remen: "#1e3a8a", prezka: "#e0b040", nyty: "#e0b040", znak: "mece", barvaZnaku: "#e0b040" }
+    },
+    tichy: {
+        nazev: "Řád tichých rytířů", kratce: "Strážci peněz a tajemství",
+        lore: "Malý řád, který přesto vládne jedné věci: bezpečným pevnostem, kam se dají uložit nebo vybrat peníze. Jsou strážci peněz i tajemství, komu patří. Pevnosti opouštějí jen zřídka – a pokud ano, je i jediný tichý rytíř ve družině důkazem velkého bohatství. Mají špičkové vybavení a bojem převyšují mnohé. Každý nosí černou růži. Její ztráta je horší než smrt, ale málokdo ví proč.",
+        schopnosti: ["Strážci pokladů: +40 % zlata.", "Obchodníci jim dávají o 20 % lepší ceny.", "Černá růže: řádová relikvie, která nejde odložit."],
+        ef: { zlato: 0.4, sleva: 0.2 },
+        relikvie: "cerna-ruze",
+        setkani: "Ve stínu stojí muž v černém plášti. Na prsou mu vadne černá růže a z boku mu teče krev.",
+        dar: "Beze slova ti vtiskne do dlaně měšec se 60 zlaťáky.",
+        skin: { plat: ["#4a4652", "#24222a", "#0c0b10"], pest: ["#55505e", "#16151b"], klouby: "#8a8494", manzeta: ["#121116", "#b9bcc6"], retez: "#141318", remen: "#2a1a22", prezka: "#b9bcc6", nyty: "#b9bcc6", znak: "ruze", barvaZnaku: "#8a1424" }
+    },
+    vrany: {
+        nazev: "Řád krvavých vran", kratce: "Zbraně z krvavé oceli",
+        lore: "Bojovníci cvičení od útlého věku. Jejich prvním a jediným úkolem je nasbírat dost krve pro zrození zbraně hodné jejich moci – zbraně z krvavé oceli s temným žilkováním, která ve správném světle rudě září. Postup kování si řád úzkostlivě střeží a do čepelí přidává magické a neobvyklé kovy z cest. Řád založili váleční bratři z rodů Bjolfürgů, Dražiců a Reců a jejich potomci ho po generace udržují a financují.",
+        schopnosti: ["Krev pro ocel: každé zabití v souboji +5 % poškození (max. 25 %).", "Krvácení, které způsobíš, je o 50 % silnější.", "Krvavý korál: řádová relikvie, která nejde odložit."],
+        ef: { krvaveOstri: 0.05, krvaceniSila: 0.5 },
+        relikvie: "krvavy-koral",
+        setkani: "Na hromadě mrtvých goblinů klečí válečník v černé zbroji s rudými žilkami a stírá krev z čepele do kamenné misky.",
+        dar: "Kývne a nechá tě napít z misky. Krev tě zahřeje (+30 % životů).",
+        skin: { plat: ["#5a2228", "#2a0e12", "#0e0405"], pest: ["#6a2a30", "#1a0809"], klouby: "#a33a40", manzeta: ["#160708", "#c0392b"], retez: "#1a0c0e", remen: "#3a1a14", prezka: "#7a1a1a", nyty: "#c0392b", znak: "vrana", barvaZnaku: "#120606", zilky: "#ff3b3b" }
+    },
+    vsevidouci: {
+        nazev: "Vševidoucí meče", kratce: "Čtou nitě osudu",
+        lore: "Nejvíce magický řád ve službách Boha války, působící napříč královstvími. Spojuje kouzla s bojovým uměním. Nejvýš stojí ti, kdo čtou nitě osudu: do boje vstupují v transu a meč nechávají zcela v rukou instinktu. Řád založil slepý Bojechtíč, který i bez zraku neprohrál jedinou bitvu svého života. Jeho rytíře najímají jako prvotřídní ochránce i jako rádce.",
+        schopnosti: ["Trans: +10 % přesnost a +6 % úhyb.", "Čtení nití: slabé místo nepřítele se ukáže častěji."],
+        ef: { presnost: 10, uhyb: 6, slabina: 0.3 },
+        setkani: "Uprostřed chodby sedí se zavřenýma očima žena s mečem v klíně. Promluví dřív, než stihneš cokoliv říct: „Čekala jsem tě.“",
+        dar: "Dotkne se tvého čela a ukáže ti útržky budoucích bojů (+XP).",
+        skin: { plat: ["#5a6a9a", "#2a3460", "#0e1430"], pest: ["#6a7aaa", "#1e2648"], klouby: "#9fb3ff", manzeta: ["#141a3a", "#7dd3fc"], retez: "#161c38", remen: "#2a2440", prezka: "#7dd3fc", nyty: "#7dd3fc", znak: "oko", barvaZnaku: "#7dd3fc", runy: "#7dd3fc" }
+    },
+    vez: {
+        nazev: "Řád Staré věže", kratce: "Malý řád blízký svému bohu",
+        lore: "Jeden z mnoha malých řádů, které drží jedinou starou pevnost – tenhle hlídá rozpadlou věž nad brodem. Jeho rytíři nejsou nijak slavní a jejich výzbroj pamatuje lepší časy. O to víc se ale svému bohu přibližují: modlí se před každým bojem a věří, že Bůh války je silou, ne krutostí.",
+        schopnosti: ["Modlitba: na začátku každého tahu si vyléčíš 2 % životů.", "Dovednost postoje je silnější (úskok a kryt +15 %).", "V každé místnosti se vyléčíš o 2 % víc."],
+        ef: { leceniTah: 0.02, uskok: 15, kryt: 15, odpocinek: 0.02 },
+        setkani: "Ve výklenku se modlí starý rytíř v záplatované zbroji. Na štítu má vybledlou věž.",
+        dar: "Pomodlí se za tebe. Cítíš, jak se ti rány zavírají (plné životy).",
+        skin: { plat: ["#b08a5a", "#7a5a32", "#3a2814"], pest: ["#c09a6a", "#6a4a26"], klouby: "#e0c090", manzeta: ["#4a3420", "#c8a870"], retez: "#3a3024", remen: "#5a3a1e", prezka: "#8a7a5a", nyty: "#6a5a3a", znak: "vez", barvaZnaku: "#3a2814" }
+    }
+};
+export const VYCHOZI_RAD = "bloudivy";
+
+// Řádové větve stromu dovedností (nahradí větev „Velitel“)
+export const STROMY_RADU = {
+    svaty: { nazev: "Přísaha 111 úkolů", uzly: [
+        { id: "svaty-1", nazev: "Pokora", popis: "+8 % životů.", ef: { zivoty: 0.08 } },
+        { id: "svaty-2", nazev: "Halapartník", popis: "+15 % poškození halapartnou.", ef: { zbrane: { halapartna: 0.15 } } },
+        { id: "svaty-3", nazev: "Plátová víra", popis: "+3 obrana.", ef: { obrana: 3 } },
+        { id: "svaty-4", nazev: "Katedrála války", popis: "+10 % poškození proti zlu (démoni, zabijáci, bossové).", ef: { protiZlu: 0.1 } },
+        { id: "svaty-5", nazev: "Svatá přísaha", popis: "Jednou za výpravu přežiješ smrtelnou ránu s 1 životem.", ef: { posledniDech: 1 } },
+        { id: "svaty-6", nazev: "Zkřížené meče", popis: "+10 % poškození, +5 % kritický zásah.", ef: { dmg: 0.1, krit: 5 } }
+    ] },
+    tichy: { nazev: "Strážci tajemství", uzly: [
+        { id: "tichy-1", nazev: "Pokladník", popis: "+20 % zlata.", ef: { zlato: 0.2 } },
+        { id: "tichy-2", nazev: "Tichý krok", popis: "+5 % úhyb.", ef: { uhyb: 5 } },
+        { id: "tichy-3", nazev: "Smlouvání", popis: "U obchodníka o dalších 10 % levněji.", ef: { sleva: 0.1 } },
+        { id: "tichy-4", nazev: "Tajemství", popis: "+6 % kritický zásah.", ef: { krit: 6 } },
+        { id: "tichy-5", nazev: "Trn růže", popis: "Kritické zásahy o 35 % silnější.", ef: { kritNasobek: 0.35 } },
+        { id: "tichy-6", nazev: "Bezpečná pevnost", popis: "+3 obrana, +10 % životů.", ef: { obrana: 3, zivoty: 0.1 } }
+    ] },
+    vrany: { nazev: "Krvavá ocel", uzly: [
+        { id: "vrany-1", nazev: "Krev pro ocel", popis: "Krvácení o 40 % silnější.", ef: { krvaceniSila: 0.4 } },
+        { id: "vrany-2", nazev: "Temné žilkování", popis: "+8 % poškození.", ef: { dmg: 0.08 } },
+        { id: "vrany-3", nazev: "Rod Bjolfürgů", popis: "+10 % životů.", ef: { zivoty: 0.1 } },
+        { id: "vrany-4", nazev: "Rudý lesk", popis: "Každý zásah má 15% šanci způsobit krvácení.", ef: { krvaceniSance: 15 } },
+        { id: "vrany-5", nazev: "Rod Dražiců", popis: "Krev pro ocel: +3 % za zabití navíc.", ef: { krvaveOstri: 0.03 } },
+        { id: "vrany-6", nazev: "Rod Reců", popis: "6 % způsobeného poškození tě vyléčí.", ef: { vampir: 0.06 } }
+    ] },
+    vsevidouci: { nazev: "Nitě osudu", uzly: [
+        { id: "vsevidouci-1", nazev: "Trans", popis: "+6 % přesnost.", ef: { presnost: 6 } },
+        { id: "vsevidouci-2", nazev: "Slepý instinkt", popis: "+6 % úhyb. Bojechtíč neviděl, a přesto neprohrál.", ef: { uhyb: 6 } },
+        { id: "vsevidouci-3", nazev: "Čtení nití", popis: "Slabé místo se ukáže ještě častěji.", ef: { slabina: 0.2 } },
+        { id: "vsevidouci-4", nazev: "Rádce", popis: "+15 % XP.", ef: { xp: 0.15 } },
+        { id: "vsevidouci-5", nazev: "Předtucha", popis: "Po úhybu 25% šance na protiútok.", ef: { protiutok: 25 } },
+        { id: "vsevidouci-6", nazev: "Neporažený", popis: "+8 % kritický zásah, +4 % úhyb.", ef: { krit: 8, uhyb: 4 } }
+    ] }
+};
+// Strom konkrétního rytíře: 3 větve postoje + řádová větev (nebo Velitel)
+export function stromRytire(rytir, rad) {
+    const zaklad = STROMY[rytir] || [];
+    return STROMY_RADU[rad] ? [...zaklad.slice(0, 3), STROMY_RADU[rad]] : zaklad;
 }

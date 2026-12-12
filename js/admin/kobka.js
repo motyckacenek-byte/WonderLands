@@ -7,7 +7,7 @@
 
 import { db, collection, getDocs, doc, setDoc, serverTimestamp } from "../firebase.js";
 import { formatDatum, escapeHtml, oznameni, prelozChybu } from "../utils.js";
-import { ZBRANE, ZBROJE, RELIKVIE, UROVNE, RYTIRI, BOSSOVE } from "../kobka/data.js";
+import { ZBRANE, ZBROJE, RELIKVIE, UROVNE, RYTIRI, BOSSOVE, RADY } from "../kobka/data.js";
 import { prazdnyPostup } from "../kobka/ulozeni.js";
 import { urovenZXp } from "../kobka/data.js";
 
@@ -59,7 +59,7 @@ function vykresli() {
             const xp = p.xp?.[p.rytir] || 0;
             return `<tr>
                 <td><strong>${escapeHtml(h.email || "(bez e-mailu)")}</strong><small>${casUpravy(h) ? "hráno " + formatDatum(p.upraveno) : ""}</small></td>
-                <td>${p.rytir ? escapeHtml(RYTIRI[p.rytir]?.nazev || p.rytir) : "—"}</td>
+                <td>${p.rytir ? escapeHtml(RYTIRI[p.rytir]?.nazev || p.rytir) : "—"}<small>${escapeHtml(RADY[p.rad]?.nazev || "")}${(p.sloty || []).length ? ` · uložené hry: ${p.sloty.length}` : ""}</small></td>
                 <td>${p.rytir ? urovenZXp(xp) : "—"}</td>
                 <td>${p.zlato || 0}</td>
                 <td>${p.nejhlubsiPatro || 1}${p.dohrano ? " 🏆" : ""}</td>

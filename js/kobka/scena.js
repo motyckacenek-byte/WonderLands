@@ -7,6 +7,7 @@
 import { obrazek, BARVY_KAMENU } from "./sprity.js";
 import { obrazekVeci, obrazekZbraneHD } from "./vzhled.js";
 import { nasvit } from "./material.js";
+import { RADY, VYCHOZI_RAD } from "./data.js";
 
 export const W = 400, H = 225;
 // Plátno má 3× vyšší rozlišení než logické souřadnice – textury jsou ostré, postavy zůstávají pixelové.
@@ -539,8 +540,9 @@ function rohyNa(g, x, y, m) {
 }
 
 // ---------- RUCE ----------
-function kresliRukaviciNa(g, x, y, m, zrcadlit) {
-    // Kovová rukavice zezadu: předloktí rozšiřující se k okraji obrazovky, manžeta, sevřená pěst s palcem
+function kresliRukaviciNa(g, x, y, m, zrcadlit, K) {
+    // Kovová rukavice zezadu: předloktí rozšiřující se k okraji obrazovky, manžeta, sevřená pěst s palcem.
+    // K = vzhled podle řádu (barvy plátů, manžety, řemínku a znak na pěsti)
     const s = zrcadlit ? -1 : 1;
     const X = dx => x + s * dx * m, Y = dy => y + dy * m;
     const tvar = (body, barva) => {
@@ -551,65 +553,159 @@ function kresliRukaviciNa(g, x, y, m, zrcadlit) {
         g.fill();
     };
     // předloktí (kroužková košile pod plátem)
-    tvar([[-7, 4], [7, 4], [11, 40], [-11, 40]], "#2c2f37");
+    tvar([[-7, 4], [7, 4], [11, 40], [-11, 40]], K.retez);
     const plat = g.createLinearGradient(X(-9), 0, X(9), 0);
-    plat.addColorStop(0, "#9aa2ad"); plat.addColorStop(0.35, "#6b727e"); plat.addColorStop(1, "#30343c");
+    plat.addColorStop(0, K.plat[0]); plat.addColorStop(0.35, K.plat[1]); plat.addColorStop(1, K.plat[2]);
     tvar([[-6, 6], [6, 6], [9, 40], [-9, 40]], plat);
-    tvar([[-5, 6], [-3.5, 6], [-5, 40], [-7.5, 40]], "rgba(230,236,244,0.35)");
+    tvar([[-5, 6], [-3.5, 6], [-5, 40], [-7.5, 40]], "rgba(230,236,244,0.3)");
+    // krvavé žilkování (krvavé vrány)
+    if (K.zilky) {
+        g.strokeStyle = K.zilky;
+        g.globalAlpha = 0.55;
+        g.lineWidth = 0.35 * m;
+        for (let i = 0; i < 6; i++) {
+            g.beginPath();
+            let px = -5 + i * 2, py = 8;
+            g.moveTo(X(px), Y(py));
+            for (let k = 0; k < 6; k++) { px += Math.sin(i * 3.1 + k * 1.7) * 1.2; py += 5; g.lineTo(X(px), Y(py)); }
+            g.stroke();
+        }
+        g.globalAlpha = 1;
+    }
     // nýty a lem plátů
     g.fillStyle = "rgba(0,0,0,0.35)";
     for (const dy of [16, 28]) g.fillRect(Math.min(X(-8), X(8)), Y(dy), 16 * m, 0.7 * m);
-    g.fillStyle = "#c9a24a";
+    g.fillStyle = K.nyty;
     for (const dx of [-5, 5]) { g.beginPath(); g.arc(X(dx), Y(13), 0.9 * m, 0, Math.PI * 2); g.fill(); }
     // manžeta
-    tvar([[-9, 2], [9, 2], [10, 9], [-10, 9]], "#3c414b");
-    tvar([[-9, 2], [9, 2], [9, 4], [-9, 4]], "#a9b1bc");
+    tvar([[-9, 2], [9, 2], [10, 9], [-10, 9]], K.manzeta[0]);
+    tvar([[-9, 2], [9, 2], [9, 4], [-9, 4]], K.manzeta[1]);
     // pěst
     const pest = g.createLinearGradient(X(-8), Y(-10), X(8), Y(3));
-    pest.addColorStop(0, "#b8c0cb");
-    pest.addColorStop(1, "#5b626e");
+    pest.addColorStop(0, K.pest[0]);
+    pest.addColorStop(1, K.pest[1]);
     g.fillStyle = pest;
     g.beginPath();
     g.roundRect(Math.min(X(-8), X(8)), Y(-10), 16 * m, 13 * m, 3 * m);
     g.fill();
     // klouby prstů
     for (let i = 0; i < 4; i++) {
-        g.fillStyle = "#d3dae3";
+        g.fillStyle = K.klouby;
         g.beginPath();
         g.roundRect(Math.min(X(-7 + i * 3.6), X(-7 + i * 3.6 + 3)), Y(-11), 3 * m, 3 * m, m);
         g.fill();
-        g.fillStyle = "#3c414b";
+        g.fillStyle = K.manzeta[0];
         g.fillRect(Math.min(X(-7 + i * 3.6), X(-7 + i * 3.6 + 3)), Y(-6), 3 * m, 0.6 * m);
     }
     // palec přes rukojeť
-    tvar([[-8, -4], [-3, -7], [-1, -5], [-6, -1]], "#8e96a2");
+    tvar([[-8, -4], [-3, -7], [-1, -5], [-6, -1]], K.pest[1]);
     g.fillStyle = "rgba(0,0,0,0.35)";
     g.fillRect(Math.min(X(-8), X(8)), Y(2), 16 * m, m);
+    // řádový znak na hřbetu předloktí
+    if (K.znak) kresliZnakRadu(g, X(0), Y(22), m * 3.2, K.znak, K.barvaZnaku);
 }
 
-// Rukavice ve vysokém rozlišení (nasvícený kov a kožené řemínky), kreslí se jen jednou
-const rukaviceHD = {};
-const jeHneda = (r, g, b) => r > b + 25 && r > 70 && g < r;
-function rukavice(g, x, y, m, zrcadlit) {
-    const klic = `${zrcadlit}|${m}`;
-    if (!rukaviceHD[klic]) {
-        const S = SK * 1.5;
-        const c = document.createElement("canvas");
-        c.width = Math.ceil(28 * m * S); c.height = Math.ceil(56 * m * S);
-        const og = c.getContext("2d", { willReadFrequently: true });
-        const ox = 14 * m, oy = 13 * m;
-        kresliRukaviciNa(og, ox * S, oy * S, m * S, zrcadlit);
-        // kožený řemínek přes zápěstí
-        og.fillStyle = "#6a4426";
-        og.fillRect(ox * S - 9.5 * m * S, oy * S + 11 * m * S, 19 * m * S, 2.4 * m * S);
-        og.fillStyle = "#b08a3a";
-        og.fillRect(ox * S + (zrcadlit ? -6 : 4) * m * S, oy * S + 10.6 * m * S, 2.4 * m * S, 3.2 * m * S);
-        nasvit(c, (r, gg, b) => jeHneda(r, gg, b) ? "kuze" : "kov", { zaobleni: 2, relief: 9, smerVlaken: "svisle", seed: zrcadlit ? 3 : 4, brouseni: 0.08, lesklost: 0.55 });
-        rukaviceHD[klic] = { c, ox, oy, w: c.width / S, h: c.height / S };
+// Znaky řádů: zkřížené meče, černá růže, vrána, vševidoucí oko, věž
+function kresliZnakRadu(g, x, y, r, znak, barva) {
+    g.save();
+    g.translate(x, y);
+    g.fillStyle = barva;
+    g.strokeStyle = barva;
+    g.lineCap = "round";
+    if (znak === "mece") {
+        g.lineWidth = r * 0.16;
+        for (const u of [-1, 1]) {
+            g.save(); g.rotate(u * 0.7);
+            g.beginPath(); g.moveTo(0, -r); g.lineTo(0, r * 0.8); g.stroke();
+            g.beginPath(); g.moveTo(-r * 0.35, r * 0.45); g.lineTo(r * 0.35, r * 0.45); g.stroke();
+            g.restore();
+        }
+    } else if (znak === "ruze") {
+        for (let i = 0; i < 5; i++) {
+            const a = i / 5 * Math.PI * 2;
+            g.beginPath(); g.ellipse(Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.35 - r * 0.2, r * 0.32, r * 0.22, a, 0, Math.PI * 2); g.fill();
+        }
+        g.fillStyle = "#0a0a0c";
+        g.beginPath(); g.arc(0, -r * 0.2, r * 0.18, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#1a3a1a"; g.lineWidth = r * 0.1;
+        g.beginPath(); g.moveTo(0, r * 0.15); g.lineTo(0, r); g.stroke();
+    } else if (znak === "vrana") {
+        g.beginPath();
+        g.moveTo(-r, -r * 0.1); g.quadraticCurveTo(-r * 0.4, -r * 0.6, 0, -r * 0.15);
+        g.quadraticCurveTo(r * 0.4, -r * 0.6, r, -r * 0.1);
+        g.quadraticCurveTo(r * 0.3, r * 0.1, r * 0.12, r * 0.7);
+        g.lineTo(-r * 0.12, r * 0.7);
+        g.quadraticCurveTo(-r * 0.3, r * 0.1, -r, -r * 0.1);
+        g.fill();
+        g.fillStyle = "#c0392b";
+        g.beginPath(); g.arc(r * 0.05, -r * 0.05, r * 0.07, 0, Math.PI * 2); g.fill();
+    } else if (znak === "oko") {
+        g.lineWidth = r * 0.12;
+        g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 0.8, r, 0); g.quadraticCurveTo(0, r * 0.8, -r, 0); g.stroke();
+        g.beginPath(); g.arc(0, 0, r * 0.28, 0, Math.PI * 2); g.fill();
+    } else if (znak === "vez") {
+        g.fillRect(-r * 0.4, -r * 0.5, r * 0.8, r * 1.3);
+        for (const dx of [-0.4, -0.05, 0.3]) g.fillRect(dx * r, -r * 0.8, r * 0.18, r * 0.32);
     }
+    g.restore();
+}
+
+// Rukavice ve vysokém rozlišení (nasvícený kov a kožené řemínky), kreslí se jen jednou pro každý řád
+const rukaviceHD = {};
+function skinRadu(rad) { return (RADY[rad] || RADY[VYCHOZI_RAD]).skin; }
+function vytvorRukavici(m, zrcadlit, rad) {
+    const K = skinRadu(rad);
+    const S = SK * 1.5;
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(28 * m * S); c.height = Math.ceil(56 * m * S);
+    const og = c.getContext("2d", { willReadFrequently: true });
+    const ox = 14 * m, oy = 13 * m;
+    kresliRukaviciNa(og, ox * S, oy * S, m * S, zrcadlit, K);
+    // kožený řemínek přes zápěstí
+    og.fillStyle = K.remen;
+    og.fillRect(ox * S - 9.5 * m * S, oy * S + 11 * m * S, 19 * m * S, 2.4 * m * S);
+    og.fillStyle = K.prezka;
+    og.fillRect(ox * S + (zrcadlit ? -6 : 4) * m * S, oy * S + 10.6 * m * S, 2.4 * m * S, 3.2 * m * S);
+    const kuze = new Set([K.remen].map(x => x.toLowerCase()));
+    const hex = (r, g, b) => "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+    nasvit(c, (r, gg, b) => kuze.has(hex(r, gg, b)) ? "kuze" : "kov", { zaobleni: 2, relief: 9, smerVlaken: "svisle", seed: zrcadlit ? 3 : 4, brouseni: 0.08, lesklost: 0.55 });
+    // zářící runy (Vševidoucí meče) se kreslí až po nasvícení
+    if (K.runy) {
+        og.save();
+        og.globalCompositeOperation = "lighter";
+        og.strokeStyle = K.runy;
+        og.shadowColor = K.runy;
+        og.shadowBlur = 6 * S;
+        og.lineWidth = 0.4 * m * S;
+        const sx = zrcadlit ? -1 : 1;
+        for (let i = 0; i < 4; i++) {
+            const yy = (oy + 16 + i * 6) * S, xx = (ox + sx * (-3 + (i % 2) * 2)) * S;
+            og.beginPath();
+            og.moveTo(xx, yy); og.lineTo(xx + sx * 2 * m * S, yy - 1.5 * m * S); og.lineTo(xx + sx * 3 * m * S, yy + 1 * m * S);
+            og.stroke();
+        }
+        og.restore();
+    }
+    return { c, ox, oy, w: c.width / S, h: c.height / S };
+}
+function rukavice(g, x, y, m, zrcadlit, rad) {
+    const klic = `${zrcadlit}|${m}|${rad}`;
+    rukaviceHD[klic] ||= vytvorRukavici(m, zrcadlit, rad);
     const r = rukaviceHD[klic];
     g.imageSmoothingEnabled = true;
     g.drawImage(r.c, x - r.ox, y - r.oy, r.w, r.h);
+}
+// Náhled rukavice řádu pro výběr řádu a lore (data URL)
+const nahledy = {};
+export function obrazekRukavice(rad) {
+    if (nahledy[rad]) return nahledy[rad];
+    const r = vytvorRukavici(2.2, false, rad);
+    const c = document.createElement("canvas");
+    c.width = 96; c.height = 96;
+    const g = c.getContext("2d");
+    const meritko = 96 / r.c.height * 1.6;
+    g.drawImage(r.c, 48 - r.c.width * meritko / 2, 4, r.c.width * meritko, r.c.height * meritko);
+    return (nahledy[rad] = c.toDataURL());
 }
 
 // Násada pochodně (dřevo s ovinutím), kreslí se jen jednou
@@ -711,7 +807,7 @@ function kresliRuce(g, stav, cas) {
         g.drawImage(nasadaPochodne(), lx - 7, ly - 48, 14, 44);
         plamen(g, lx, ly - 46, 7.5, cas, 1);
     }
-    rukavice(g, lx, ly - 4, m, true);
+    rukavice(g, lx, ly - 4, m, true, stav.rad);
 
     // --- pravá ruka: zbraň ---
     const rx = W - 82, ry = H - 30 + kyv;
@@ -734,7 +830,7 @@ function kresliRuce(g, stav, cas) {
         g.shadowBlur = 0;
     }
     g.restore();
-    rukavice(g, rx - svih * 60, ry - svih * 30 + 4, m, false);
+    rukavice(g, rx - svih * 60, ry - svih * 30 + 4, m, false, stav.rad);
 }
 
 // ---------- CELÁ SCÉNA ----------

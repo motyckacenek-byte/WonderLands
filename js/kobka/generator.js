@@ -110,7 +110,8 @@ export function urovenRelikvie(hloubka, bonus = 0, r = Math.random) {
 
 export function novaVec(hloubka, { bonus = 0, druh = null, minUroven = 0 } = {}, r = Math.random) {
     druh ||= vahy({ zbran: 47, zbroj: 40, relikvie: 13 }, r);
-    const typ = nahodne(Object.keys(druh === "zbran" ? ZBRANE : druh === "zbroj" ? ZBROJE : RELIKVIE), r);
+    // řádové relikvie (Černá růže, Krvavý korál) se nenacházejí, dostane je jen rytíř řádu
+    const typ = nahodne(Object.keys(druh === "zbran" ? ZBRANE : druh === "zbroj" ? ZBROJE : RELIKVIE).filter(k => druh !== "relikvie" || !RELIKVIE[k].radova), r);
     return {
         id: noveId(), druh, typ,
         // relikvie jsou vždy Epic (4), Legendary (5) nebo God's (6) – vyšší jsou vzácnější a hlouběji
