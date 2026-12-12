@@ -698,3 +698,92 @@ body.kobka-otevrena { overflow: hidden; }
 .kobka-kameny button .kobka-ikona { width: 1.5em; height: 1.5em; filter: drop-shadow(0 0 4px var(--barva, #fff)); }
 .kobka-kameny button:disabled .kobka-ikona { filter: grayscale(0.8) brightness(0.6); }
 .kobka-vec__ikona--znak .kobka-ikona { width: 2.2em; height: 2.2em; vertical-align: middle; }
+
+/* ==========================================
+   POČÍTAČ – scéna přes celou obrazovku, ovládací panel dole přes hru
+   (průzkum klávesami W S A D, v souboji průhledná tlačítka)
+   ========================================== */
+.kobka-pohyb kbd, .kobka-klavesy kbd {
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 1px 5px;
+    border: 1px solid #6a4c24;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.45);
+    color: var(--kb-zlato-svetle);
+    font: bold 0.75rem monospace;
+    text-align: center;
+}
+.kobka-klavesy { display: none; margin: 0; font-size: 0.8rem; color: var(--kb-tlumeny); }
+.kobka-pohyb .kobka-tlacitko { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.kobka-pohyb .kobka-tlacitko kbd { flex: none; width: auto; }
+@media (max-width: 800px) { .kobka-pohyb kbd { display: none; } }
+@media (min-width: 801px) {
+    .kobka__okno { grid-template-rows: auto 1fr; }
+    .kobka__plocha { grid-row: 2; }
+    .kobka__panel {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        z-index: 3;
+        width: min(1100px, 88vw);
+        max-height: 62vh;
+        border: 1px solid #4a3418;
+        border-radius: 10px;
+        background: linear-gradient(rgba(16, 12, 9, 0.88), rgba(10, 8, 7, 0.94));
+        backdrop-filter: blur(6px);
+    }
+    /* průzkum: malý poloprůhledný panel, chodí se klávesami */
+    .kobka__okno[data-faze="pruzkum"] .kobka__panel {
+        width: min(760px, 54vw);
+        min-height: 0;
+        padding: 10px 14px;
+        background: rgba(12, 9, 7, 0.55);
+        backdrop-filter: blur(3px);
+    }
+    .kobka__okno[data-faze="pruzkum"] .kobka-zprava { margin-bottom: 6px; text-shadow: 0 1px 3px #000; }
+    .kobka__okno[data-faze="pruzkum"] .kobka-pruzkum { gap: 6px; }
+    .kobka__okno[data-faze="pruzkum"] .kobka-pohyb { max-width: none; gap: 6px; }
+    .kobka__okno[data-faze="pruzkum"] .kobka-pohyb .kobka-tlacitko { padding: 6px 8px; font-size: 0.85rem; background: rgba(30, 22, 15, 0.6); }
+    .kobka-klavesy { display: block; }
+    /* souboj: panel neviditelný, tlačítka a karty průhledné přes hru */
+    .kobka__okno[data-faze="souboj"] .kobka__panel {
+        width: min(1200px, 94vw);
+        min-height: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        overflow: visible;
+    }
+    .kobka__okno[data-faze="souboj"] .kobka__panel::before { display: none; }
+    .kobka__okno[data-faze="souboj"] .kobka-boj { grid-template-columns: 240px minmax(0, 1fr); align-items: end; gap: 12px; }
+    .kobka__okno[data-faze="souboj"] .kobka-boj__nepratele { gap: 5px; min-width: 0; }
+    .kobka__okno[data-faze="souboj"] .kobka-nepritel { grid-template-columns: 1fr; min-width: 0; margin: 0; padding: 5px 9px; gap: 3px; }
+    .kobka__okno[data-faze="souboj"] .kobka-boj__akce { min-width: 0; }
+    .kobka__okno[data-faze="souboj"] .kobka-nepritel,
+    .kobka__okno[data-faze="souboj"] .kobka-dovednost {
+        background: rgba(18, 13, 9, 0.42);
+        border-color: rgba(217, 164, 65, 0.35);
+        backdrop-filter: blur(3px);
+        text-shadow: 0 1px 2px #000;
+    }
+    .kobka__okno[data-faze="souboj"] .kobka-nepritel:hover,
+    .kobka__okno[data-faze="souboj"] .kobka-dovednost:hover:not(:disabled) { background: rgba(42, 30, 18, 0.8); border-color: var(--kb-zlato); }
+    .kobka__okno[data-faze="souboj"] .kobka-nepritel.vybrany { background: rgba(60, 42, 16, 0.55); }
+    .kobka__okno[data-faze="souboj"] .kobka-dovednosti { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+    .kobka__okno[data-faze="souboj"] .kobka-dovednost { padding: 7px 10px 7px 28px; }
+    .kobka__okno[data-faze="souboj"] .kobka-boj__kdo,
+    .kobka__okno[data-faze="souboj"] .kobka-pozn { text-shadow: 0 1px 3px #000, 0 0 8px #000; margin: 0 0 4px; }
+    .kobka__okno[data-faze="souboj"] .kobka-boj__log {
+        justify-self: center;
+        padding: 4px 12px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.35);
+        text-shadow: 0 1px 2px #000;
+        color: #d8ccb4;
+    }
+}
