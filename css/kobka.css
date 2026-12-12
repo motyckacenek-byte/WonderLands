@@ -666,3 +666,27 @@ body.kobka-otevrena { overflow: hidden; }
 .kobka-tabor__rad { color: var(--kb-zlato, #d9a441) !important; }
 .kobka-radova { font-size: 0.75rem; color: #f472b6; white-space: nowrap; }
 @media (max-width: 800px) { .kobka-rytiri--rady { grid-template-columns: 1fr; } }
+
+/* Bludiště: ovládání pohybu a mapa */
+.kobka-pruzkum { display: grid; gap: 10px; }
+.kobka-pohyb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 640px; }
+.kobka-pohyb .kobka-tlacitko { text-align: center; padding: 12px 8px; font-weight: bold; }
+.kobka__mapa {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: auto;
+    height: 26%;
+    image-rendering: pixelated;
+    border: 1px solid #5a4020;
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px #120c08, 0 6px 16px rgba(0, 0, 0, 0.6);
+    opacity: 0.92;
+    pointer-events: none;
+}
+.kobka__mapa[hidden] { display: none; }
+@media (max-width: 800px) {
+    .kobka-pohyb { grid-template-columns: repeat(4, 1fr); }
+    .kobka-pohyb .kobka-tlacitko { padding: 14px 4px; font-size: 0.85rem; }
+    .kobka__mapa { height: 34%; }
+}
