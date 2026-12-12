@@ -19,6 +19,9 @@ import { vytvorPatro, soused, pohled, dvereMezi, otevreno } from "./bludiste.js"
 import { novyNepritel, novyBoss, novyStrazce, novyPrivolany, novaVec, nazevVeci, nahodne, vahy, noveId } from "./generator.js";
 import { kresliScenu, obrazekRukavice, W, H, SK, pripoj3D, je3D } from "./scena.js";
 import { ikonaVeci } from "./vzhled.js";
+import { ikonaPredmetu } from "./prisery.js";
+// malé kreslené ikony v HUD, batohu a obchodě (img/kobka/predmety)
+const ikona = (id, alt = "") => `<img class="kobka-ikona" src="${ikonaPredmetu(id)}" alt="${alt}">`;
 import { portret, BARVY_KAMENU } from "./sprity.js";
 import { nactiPostup, ulozPostup, pripisOdmenu, vyzvedniNevyzvednute, jePrihlaseny } from "./ulozeni.js";
 import { escapeHtml, udalost } from "../utils.js";
@@ -235,7 +238,7 @@ export function vytvorKobku(koren) {
         if (!v) {
             hud.innerHTML = `<strong class="kobka__nazev">KOBKA VONDRLANDS</strong>
                 ${postup?.rytir ? `<span title="Úroveň">⭐ Úr. ${uroven()}</span>` : ""}
-                <span title="Zlato">🪙 ${postup?.zlato || 0}</span>
+                <span title="Zlato">${ikona("zlato", "Zlato")} ${postup?.zlato || 0}</span>
                 <span>Nejhlouběji: ${postup?.nejhlubsiPatro || 1}. patro</span>
                 ${postup ? `<button class="kobka-batoh-tlacitko kobka-menu-tlacitko" data-akce="menu" title="Menu (klávesa M)">☰ <span>Menu</span></button>` : ""}`;
             return;
@@ -249,13 +252,13 @@ export function vytvorKobku(koren) {
         hud.innerHTML = `
             <div class="kobka-zivoty" title="Životy"><i style="width:${Math.max(0, hp / v.maxhp * 100)}%"></i><span>${Math.max(0, Math.ceil(hp))} / ${v.maxhp}</span></div>
             <span title="Úroveň">⭐ ${uroven()}</span>
-            <span title="Zlato">🪙 ${postup.zlato}</span>
+            <span title="Zlato">${ikona("zlato", "Zlato")} ${postup.zlato}</span>
             <span class="kobka-patro" title="Patro a postup k dalšímu patru">⬇ ${v.patro || 1}/${POSLEDNI_PATRO} <i class="kobka-patro__dvere">${Array.from({ length: 10 }, (_, i) => `<b class="${i < v.dvere ? "hotovo" : ""}"></b>`).join("")}</i>${v.mapa ? `<small class="${naTrase(v.pos) ? "" : "ztracen"}">${["S", "V", "J", "Z"][v.smer]} · ${naTrase(v.pos) ? "hlavní trasa" : "mimo trasu"}</small>` : ""}</span>
-            <span title="Klíče">🗝 ${v.klice}</span>
+            <span title="Klíče">${ikona("klic", "Klíče")} ${v.klice}</span>
             <span title="Trofeje">🏆 ${v.trofeje}</span>
             ${stavy.map(x => `<b class="kobka-stav">${x}</b>`).join("")}
             <span class="kobka-kameny">${Object.entries(v.kameny).map(([k, n]) =>
-                `<button data-akce="kamen" data-kamen="${k}" ${n ? "" : "disabled"} title="${KAMENY[k].nazev}: ${KAMENY[k].popis}" style="--barva:${BARVY_KAMENU[k]}">◆<b>${n}</b></button>`).join("")}</span>
+                `<button data-akce="kamen" data-kamen="${k}" ${n ? "" : "disabled"} title="${KAMENY[k].nazev}: ${KAMENY[k].popis}" style="--barva:${BARVY_KAMENU[k]}">${ikona(`kamen-${k}`)}<b>${n}</b></button>`).join("")}</span>
             <button class="kobka-batoh-tlacitko" data-akce="batoh" title="Batoh a vybavení (klávesa B)">🎒 <span>Batoh</span></button>
             <button class="kobka-batoh-tlacitko kobka-menu-tlacitko" data-akce="menu" title="Menu (klávesa M)">☰</button>`;
     }
@@ -562,7 +565,7 @@ export function vytvorKobku(koren) {
                         <p class="kobka-pozn">První relikvie je v levé ruce. Max. ${MAX_RELIKVII} relikvie.</p>
                     </section>
                     <section>
-                        <h4>Batoh (${postup.batoh.length}/${kapacita()}) · 🪙 ${postup.zlato}</h4>
+                        <h4>Batoh (${postup.batoh.length}/${kapacita()}) · ${ikona("zlato", "Zlato")} ${postup.zlato}</h4>
                         <div class="kobka-batoh">
                             ${serazene.map(x => kartaVeci(x, vSouboji ? "" : `
                                 ${x.radova ? `<span class="kobka-radova" title="Řádová relikvie nejde odložit">🔒 řádová</span>` : `<button data-akce="vybavit" data-vec="${x.id}">${vyb.has(x.id) ? "Sundat" : "Vybavit"}</button>`}
@@ -897,6 +900,7 @@ export function vytvorKobku(koren) {
                 const zlato = 4 + Math.round(Math.random() * 8 + v.hloubka * 0.4);
                 postup.zlato += zlato;
                 nalez = ` V rohu se ale něco třpytí: 🪙 ${zlato}.`;
+                sc.objekt = { typ: "zlato" };
             }
             panel.innerHTML = `<p class="kobka-zprava"><strong>Slepá ulička.</strong>${nalez}</p>${tl("dal", "Pokračovat", true)}`;
         } else if (cil === "pokladnice") {
@@ -961,7 +965,7 @@ export function vytvorKobku(koren) {
                 <button class="kobka-tlacitko" data-akce="dal">Pokračovat</button>`;
         } else {
             const druh = vahy({ zdravi: 40, sila: 20, rychlost: 20, obrana: 20 });
-            sc.objekt = { typ: "kamen", barva: BARVY_KAMENU[druh] };
+            sc.objekt = { typ: "kamen", barva: BARVY_KAMENU[druh], druh };
             v.kameny[druh]++;
             panel.innerHTML = `<p class="kobka-zprava">Našel/a jsi <strong>${KAMENY[druh].nazev}</strong>. ${KAMENY[druh].popis} Použiješ ho kliknutím nahoře (i v souboji, nestojí tah).</p>
                 <button class="kobka-tlacitko" data-akce="dal">Pokračovat</button>`;
@@ -978,6 +982,7 @@ export function vytvorKobku(koren) {
     }
     function ukazKorist(vec, uvod, dalsi = "dal") {
         faze = "udalost";
+        sc.objekt = { typ: "korist" };   // obrázek kořisti v chodbě (jen vzhled)
         doBatohu(vec);
         panel.innerHTML = `<p class="kobka-zprava">${uvod}</p>
             ${kartaVeci(vec)}
@@ -1017,7 +1022,7 @@ export function vytvorKobku(koren) {
         const vyb = vybaveneId();
         const naProdej = postup.batoh.filter(x => !vyb.has(x.id) && !x.radova);
         panel.innerHTML = `
-            <p class="kobka-zprava"><strong>${OBCHODNIK.jmeno}:</strong> ${zprava || "„Á, poutník! Kup si něco, ať se tu nezdržuju.“"} <span class="kobka-zlato">🪙 ${postup.zlato}</span></p>
+            <p class="kobka-zprava"><strong>${OBCHODNIK.jmeno}:</strong> ${zprava || "„Á, poutník! Kup si něco, ať se tu nezdržuju.“"} <span class="kobka-zlato">${ikona("zlato", "Zlato")} ${postup.zlato}</span></p>
             <div class="kobka-zalozky">
                 <button class="${obchod.zalozka === "koupit" ? "aktivni" : ""}" data-akce="obchod-zalozka" data-z="koupit">Koupit</button>
                 <button class="${obchod.zalozka === "prodat" ? "aktivni" : ""}" data-akce="obchod-zalozka" data-z="prodat">Prodat (${naProdej.length})</button>
@@ -1030,7 +1035,7 @@ export function vytvorKobku(koren) {
                             : `<button data-akce="koupit" data-id="${o.id}" ${postup.zlato < cenaPo(o) ? "disabled" : ""}>🪙 ${cenaPo(o)}</button>`;
                         return o.typ === "vec" ? kartaVeci(o.vec, tl)
                             : `<div class="kobka-vec" style="--barva:${o.typ === "kamen" ? BARVY_KAMENU[o.kamen] : "#e0b040"}">
-                                <span class="kobka-vec__ikona kobka-vec__ikona--znak" style="color:${o.typ === "kamen" ? BARVY_KAMENU[o.kamen] : "#e0b040"}">${o.typ === "kamen" ? "◆" : "🗝"}</span>
+                                <span class="kobka-vec__ikona kobka-vec__ikona--znak" style="color:${o.typ === "kamen" ? BARVY_KAMENU[o.kamen] : "#e0b040"}">${o.typ === "kamen" ? ikona(`kamen-${o.kamen}`) : ikona("klic")}</span>
                                 <div class="kobka-vec__text"><strong>${o.nazev}</strong><small>${o.popis}</small></div>
                                 <div class="kobka-vec__akce">${tl}</div></div>`;
                     }).join("") : `<p class="kobka-pozn">Vykoupeno.</p>`)
@@ -1669,7 +1674,7 @@ export function vytvorKobku(koren) {
         },
         // Jen pro testy na localhostu
         _test: {
-            get postup() { return postup; }, get v() { return v; }, get s() { return s; }, get faze() { return faze; },
+            get postup() { return postup; }, get v() { return v; }, get sc() { return sc; }, get s() { return s; }, get faze() { return faze; },
             zacniSouboj, vstoupit, tabor, tajneDvere, obchodnik, otevriBatoh, mistoUdalost, finale, schody, otevriStrom, krok, otoc, pruzkum, vstupDoBunky,
             novyBoss: (id, h = 20) => novyBoss(id, h, postup.bossove.length), novyNepritel: h => novyNepritel(h ?? v.hloubka)
         }

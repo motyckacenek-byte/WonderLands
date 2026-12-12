@@ -10,6 +10,7 @@ import { obrazekVeci, obrazekZbraneHD } from "./vzhled.js";
 import { nasvit } from "./material.js";
 import { RADY, VYCHOZI_RAD } from "./data.js";
 import { PRISERY, obrazekPrisery, pohybPrisery, nactiPrisery } from "./prisery.js";
+import { obrazekRuci, kresliRuceObrazek } from "./ruce.js";
 
 export const W = 400, H = 225;
 // Plátno má 3× vyšší rozlišení než logické souřadnice – textury jsou ostré, postavy zůstávají pixelové.
@@ -735,7 +736,7 @@ function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, po
     const img = obrazekPrisery(id);
     if (!img) return null;
     const info = PRISERY[id];
-    const k = vyskaSveta >= 1.2 ? 1.3 : vyskaSveta / 0.85;       // bossové jsou větší
+    const k = info.pevna ? 1 : vyskaSveta >= 1.2 ? 1.3 : vyskaSveta / 0.85;       // bossové jsou větší
     const vyska = info.vyska * k * F / z;
     const sirka = vyska * img.width / img.height;
     const a = pohybPrisery(info.pohyb, cas, seme, utok, bily, smrt);
@@ -759,9 +760,9 @@ function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, po
     // nasvícení: dál od lucerny a hlouběji v kobce je postava tmavší, teplý nádech světla
     const jas = Math.max(0.45, Math.min(1.05, 1.2 - z * 0.17)) * (1 - tmaPatra * 0.25) + (info.pohyb === "duch" ? 0.15 : 0);
     if ("filter" in g) g.filter = `brightness(${jas.toFixed(2)}) sepia(0.14) saturate(0.92)`;
-    if (obrys) {
-        g.shadowColor = obrys;
-        g.shadowBlur = Math.max(8, vyska * 0.07);
+    if (obrys || info.zare) {
+        g.shadowColor = obrys || info.zare;
+        g.shadowBlur = info.zare ? Math.max(10, vyska * (0.25 + Math.sin(cas / 300) * 0.08)) : Math.max(8, vyska * 0.07);
     } else if (info.pohyb === "stin") {
         g.shadowColor = "rgba(20,10,40,0.9)";
         g.shadowBlur = Math.max(10, vyska * 0.1);
@@ -1154,6 +1155,12 @@ function kresliLucernu(g, lx, ly, cas) {
 }
 
 function kresliRuce(g, stav, cas) {
+    // kreslená kombinace zbraň + relikvie (img/kobka/ruce), když existuje
+    const obrRuci = obrazekRuci(stav.zbran?.typ, stav.relikvie?.typ);
+    if (obrRuci) {
+        const jdeSe = stav.faze === "chuze" || stav.pohled?.svet?.anim?.typ === "krok";
+        return kresliRuceObrazek(g, obrRuci, stav, cas, W, H, jdeSe);
+    }
     const jde = stav.faze === "chuze";
     const kyv = jde ? Math.sin(cas / 140) * 3 : Math.sin(cas / 600) * 1.2;
     const kyv2 = jde ? Math.cos(cas / 140) * 2 : 0;
@@ -1310,7 +1317,8 @@ export function kresliScenu(g, stav, cas) {
                 g.fillRect(xL(z) + 48 + i * 15, yB(z) - 24, 7, 7);
             }
         } else {
-            kresliPostavu(g, o.typ, 0, Math.min(1.9, Math.max(0.95, volno3D - 0.2)), o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") || o.typ === "cerny-rytir" ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, cas, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
+            const idObjektu = o.typ === "kamen" && o.druh ? `kamen-${o.druh}` : o.typ;
+            kresliPostavu(g, idObjektu, 0, Math.min(1.9, Math.max(0.95, volno3D - 0.2)), o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") || o.typ === "cerny-rytir" ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, zalozni: o.typ, cas, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
         }
     }
 

@@ -34,8 +34,19 @@ export const PRISERY = {
     lich: { vyska: 1.05, pohyb: "duch" },
     // zvláštní bossové
     "bezejmenny-rytir": { vyska: 1.05, pohyb: "chuze" },
-    "cerny-rytir": { vyska: 1.05, pohyb: "stin" }
+    "cerny-rytir": { vyska: 1.05, pohyb: "stin" },
+    // předměty v chodbě (img/kobka/predmety) – pevná velikost, nezvětšují se jako bossové
+    truhla: { vyska: 0.52, pohyb: "predmet", slozka: "predmety", pevna: true },
+    klic: { vyska: 0.34, pohyb: "predmet", slozka: "predmety", pevna: true },
+    korist: { vyska: 0.46, pohyb: "predmet", slozka: "predmety", pevna: true },
+    zlato: { vyska: 0.3, pohyb: "predmet", slozka: "predmety", pevna: true },
+    "kamen-zdravi": { vyska: 0.32, pohyb: "krystal", slozka: "predmety", pevna: true, zare: "#ff5a6e" },
+    "kamen-sila": { vyska: 0.32, pohyb: "krystal", slozka: "predmety", pevna: true, zare: "#ff9a3c" },
+    "kamen-rychlost": { vyska: 0.32, pohyb: "krystal", slozka: "predmety", pevna: true, zare: "#5fd0ff" },
+    "kamen-obrana": { vyska: 0.32, pohyb: "krystal", slozka: "predmety", pevna: true, zare: "#9be15d" }
 };
+/** Adresa obrázku předmětu pro HTML ikony (zlato, klíč, kameny) */
+export const ikonaPredmetu = id => new URL(`../../img/kobka/predmety/${id}.webp`, import.meta.url).href;
 
 const obrazky = {};
 function nacti(id) {
@@ -43,7 +54,7 @@ function nacti(id) {
     const o = obrazky[id] = { img: new Image(), hotovo: false };
     o.img.decoding = "async";
     o.img.onload = () => { o.hotovo = true; };
-    o.img.src = new URL(`../../img/kobka/prisery/${id}.webp`, import.meta.url).href;
+    o.img.src = new URL(`../../img/kobka/${PRISERY[id].slozka || "prisery"}/${id}.webp`, import.meta.url).href;
     return o;
 }
 /** Načte všechny obrázky dopředu (při otevření hry) */
@@ -82,6 +93,13 @@ export function pohybPrisery(pohyb, cas, seme, utok = 0, zasah = 0, smrt = 1) {
         sy = 1 + Math.sin(t * 9) * 0.025;
         sx = 1 - Math.sin(t * 9) * 0.012;
         dx = Math.sin(t * 2.2) * 0.04 + (Math.sin(t * 23) > 0.7 ? 0.01 : 0);
+    } else if (pohyb === "krystal") {
+        // kámen se vznáší a pomalu se kývá
+        nadZemi = 0.25 + Math.sin(t * 2) * 0.08;
+        rot = Math.sin(t * 1.3) * 0.08;
+        sx = 1 + Math.sin(t * 3.1) * 0.03;
+    } else if (pohyb === "predmet") {
+        sy = 1 + Math.sin(t * 1.8) * 0.006;
     } else if (pohyb === "stin") {
         sy = 1 + Math.sin(t * 2.2) * 0.02;
         rot = Math.sin(t * 0.9) * 0.02;
