@@ -17,6 +17,7 @@ import { spustLegendy } from "./legendy.js";
 import { spustAnalytiku } from "./analytika.js";
 import { spustZajemce, spocitejNoveZajemce } from "./zajemci.js";
 import { spustOdmeny, spocitejNevyrizeneOdmeny } from "./odmeny.js";
+import { spustKobku } from "./kobka.js";
 import { spustNastaveni } from "./nastaveni.js";
 import { spustAdminy } from "./admini.js";
 import { nactiObjednavky } from "./data.js";
@@ -51,6 +52,7 @@ if (!jeAdmin) {
         legendy: "LARPy – legendy hráčů",
         zajemci: "Zájemci – tým a dobrovolníci",
         odmeny: "Odměny ze her",
+        kobka: "Kobka – hráči",
         nastaveni: "Nastavení",
         admini: "Admini"
     };
@@ -69,6 +71,7 @@ if (!jeAdmin) {
         legendy: () => spustLegendy(),
         zajemci: () => spustZajemce(),
         odmeny: () => spustOdmeny(),
+        kobka: () => spustKobku(),
         nastaveni: () => spustNastaveni(),
         admini: () => spustAdminy(user)
     };
