@@ -1295,7 +1295,7 @@ export function vytvorKobku(koren) {
         const naTahuHrac = s.naTahu === "hrac" && !hracHraje;
         const zivi = s.nepratele.filter(n => n.hp > 0);
         if (!zivi.some(n => n.id === cil)) cil = zivi[0]?.id;
-        for (const n of s.nepratele) n.vybrany = n.id === cil && zivi.length > 1;
+        for (const n of s.nepratele) n.vybrany = n.id === cil;
         const akce = dostupneAkce(s);
         const st = statyHrace(s);
         const cilovy = s.nepratele.find(n => n.id === cil);
@@ -1314,6 +1314,7 @@ export function vytvorKobku(koren) {
                         </button>`).join("")}
                 </div>
                 <div class="kobka-boj__akce">
+                    ${(() => { const c = s.nepratele.find(n => n.id === cil && n.hp > 0); return c ? `<p class="kobka-boj__cil">Cíl: <strong>${escapeHtml(c.nazev)}</strong>${c.schopnosti.length ? ` · ${c.schopnosti.map(x => SCHOPNOSTI[x].nazev).join(", ")}` : ""}</p>` : ""; })()}
                     <p class="kobka-boj__kdo">${naTahuHrac ? `<strong>Tvůj tah</strong>${zivi.length > 1 ? " · cíl vyber kliknutím na nepřítele" : ""}` : (s.naTahu && s.naTahu !== "hrac" ? `Na tahu: <strong>${escapeHtml(jmeno(s.naTahu))}</strong>` : "Chvilku…")}</p>
                     <div class="kobka-dovednosti">
                         ${akce.map((a, i) => {
@@ -1610,16 +1611,31 @@ export function vytvorKobku(koren) {
             return otevriBatoh();
         }
     });
-    // klik na nepřítele ve scéně = výběr cíle
-    platno.addEventListener("click", e => {
-        if (!s) return;
+    // klik na nepřítele ve scéně = výběr cíle (i na jeho jméno a ukazatel životů nad ním)
+    function nepritelNaMiste(e) {
+        if (!s) return -1;
         const r = platno.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+        let nej = -1;
         s.nepratele.forEach((n, i) => {
             const p = polohy[i];
-            if (p && n.hp > 0 && Math.abs(x - p.x) < p.w / 2 && y > p.vrsek && y < p.vrsek + p.h) { cil = n.id; vykresliSouboj(); }
+            if (!p || n.hp <= 0) return;
+            if (Math.abs(x - p.x) < Math.max(p.w / 2, 18) && y > p.vrsek - 24 && y < p.vrsek + p.h) {
+                if (nej < 0 || p.h > polohy[nej].h) nej = i;   // přednější (větší) má přednost
+            }
         });
+        return nej;
+    }
+    platno.addEventListener("click", e => {
+        const i = nepritelNaMiste(e);
+        if (i >= 0) { cil = s.nepratele[i].id; vykresliSouboj(); }
     });
+    platno.addEventListener("mousemove", e => {
+        const i = nepritelNaMiste(e);
+        sc.najeto = i;
+        platno.style.cursor = i >= 0 ? "pointer" : "";
+    });
+    platno.addEventListener("mouseleave", () => { sc.najeto = -1; platno.style.cursor = ""; });
     slabina.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!s) return;

@@ -39,10 +39,18 @@ const VSECHNY = ["zivot", "rychlost", "ohen", "krvaceni", "otrava", "kyselina", 
     "hrom", "led", "trn", "krev", "stin", "zlato", "lebka", "roh", "cerna-ruze", "krvavy-koral", "mapa", "prazdna"];
 const LEVE = VSECHNY;
 // zbraň → relikvie, ke kterým má variantu (prazdna = bez relikvie)
-const PRAVE = { dyka: VSECHNY };
+const PRAVE = { dyka: VSECHNY, savle: ["krvavy-koral"] };
+// levá ruka nakreslená přímo k určité zbrani (leva/<zbraň>/<relikvie>.webp), jinak obecná leva/<relikvie>.webp
+const LEVE_KE_ZBRANI = { savle: ["krvavy-koral"] };
+// Obrázky vyříznuté z celé kompozice (obě ruce na jednom obrázku 16:9) jsou vyšší než 400 px
+// a kreslí se v měřítku kompozice (její šířka 1546 px = šířka scény), zmenšené na 80 %.
+const SIRKA_KOMPOZICE = 1546;
+const MERITKO_KOMPOZICE = 0.8;   // trochu menší než na obrázku, ať ruce nezakrývají nepřátele
+const vyskaRuky = (img, W, vychozi) => (img.height > 400 ? img.height * W / SIRKA_KOMPOZICE * MERITKO_KOMPOZICE : vychozi);
 /** Levá ruka s relikvií; bez relikvie prázdná ruka (nebo null, když obrázek není / se načítá) */
-export const obrazekLeve = relikvie => {
+export const obrazekLeve = (relikvie, zbran) => {
     const r = relikvie || "prazdna";
+    if (LEVE_KE_ZBRANI[zbran]?.includes(r)) return nacti(`leva/${zbran}/${r}`);
     return LEVE.includes(r) ? nacti(`leva/${r}`) : null;
 };
 /** Pravá ruka se zbraní ve variantě k relikvii v levé ruce (nebo null) */
@@ -54,8 +62,8 @@ export const obrazekPrave = (zbran, relikvie) => {
 const otres = (z, sila) => (z > 0 ? (Math.random() - 0.5) * sila * z : 0);
 
 /** Levá ruka s relikvií – vlevo dole. Pivot = předloktí v levém dolním rohu obrázku. */
-export function kresliLevouRuku(g, img, stav, cas, H, jdeSe) {
-    const vyska = 112, sirka = vyska * img.width / img.height;
+export function kresliLevouRuku(g, img, stav, cas, H, jdeSe, W = 400) {
+    const vyska = vyskaRuky(img, W, 112), sirka = vyska * img.width / img.height;
     const r = stav.animRelikvie || 0;
     let x = 6, y = H + 6;
     y += jdeSe ? Math.abs(Math.cos(cas / 140)) * 4 : Math.sin(cas / 700) * 1.5;
@@ -98,7 +106,7 @@ export function kresliLevouRuku(g, img, stav, cas, H, jdeSe) {
 
 /** Pravá ruka se zbraní – vpravo dole. Pivot = předloktí v pravém dolním rohu obrázku. */
 export function kresliPravouRuku(g, img, stav, cas, W, H, jdeSe) {
-    const vyska = 160, sirka = vyska * img.width / img.height;
+    const vyska = vyskaRuky(img, W, 160), sirka = vyska * img.width / img.height;
     let x = W - 4, y = H + 6, rot = Math.sin(cas / 1100) * 0.012, sk = 1;
     y += jdeSe ? Math.abs(Math.sin(cas / 140)) * 4 : Math.sin(cas / 650) * 1.6;
     x += jdeSe ? Math.sin(cas / 280) * 3 : 0;
