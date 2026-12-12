@@ -692,3 +692,9 @@ body.kobka-otevrena { overflow: hidden; }
     .kobka-pohyb .kobka-tlacitko { padding: 14px 4px; font-size: 0.85rem; }
     .kobka__mapa { height: 34%; }
 }
+
+/* Kreslené ikony předmětů (zlato, klíč, kameny) */
+.kobka-ikona { width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -0.32em; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); }
+.kobka-kameny button .kobka-ikona { width: 1.5em; height: 1.5em; filter: drop-shadow(0 0 4px var(--barva, #fff)); }
+.kobka-kameny button:disabled .kobka-ikona { filter: grayscale(0.8) brightness(0.6); }
+.kobka-vec__ikona--znak .kobka-ikona { width: 2.2em; height: 2.2em; vertical-align: middle; }

@@ -17,6 +17,7 @@ import {
     AdditiveBlending, ACESFilmicToneMapping, Vector2
 } from "../vendor/three.min.js";
 import { DX, DY, otevreno, idx, klicHrany } from "./bludiste.js";
+import { BARVA_RELIKVIE } from "./ruce.js";
 
 // Rozměry světa v metrech – shodné s 2D projekcí (scena.js: SIRKA, STROP, PODLAHA, hra.js: BUNKA)
 const B = 2.1;            // velikost políčka
@@ -660,7 +661,8 @@ export function vytvorSvet3D(platno) {
         // --- lucerna (nebo záře relikvie) ---
         const mihot = 0.9 + Math.sin(cas / 97) * 0.05 + Math.sin(cas / 41) * 0.03 + Math.sin(cas / 13.7) * 0.02;
         if (stav?.relikvie) {
-            lucerna.color.setHex(0xe8a0ff).lerp(lucerna.userData.barva || new Color(0xffb46a), 0.45);
+            // světlo relikvie: teplé světlo s nádechem její barvy
+            lucerna.color.copy(lucerna.userData.barva || new Color(0xffb46a)).lerp(new Color(`rgb(${BARVA_RELIKVIE[stav.relikvie.typ] || "255,200,140"})`), 0.3);
             lucerna.intensity = (3.2 - tma * 0.8) * mihot;
         } else {
             lucerna.color.copy(lucerna.userData.barva || new Color(0xffb46a));
