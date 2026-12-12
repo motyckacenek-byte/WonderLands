@@ -388,6 +388,108 @@ function kresliKonec(g, z, volby, cas) {
     });
 }
 
+// ---------- ODBOČKY V BOČNÍCH STĚNÁCH ----------
+// o: { strana: -1 vlevo / 1 vpravo, z: vzdálenost začátku průchodu, cislo, druh: cesta / znacka / zasla / klam / dvere, hotovo }
+function kresliOdbocku(g, o, cas) {
+    const z0 = Math.max(0.3, o.z), z1 = z0 + 0.55;
+    if (z0 >= DALKA - 1) return;
+    const x = o.strana < 0 ? xL : xR;
+    const vyskaPruchodu = 0.82;
+    const horni = z => yB(z) - (yB(z) - yT(z)) * vyskaPruchodu;
+    const s = svetlo((z0 + z1) / 2, cas);
+    // tmavý otvor s náznakem chodby za ním
+    const gr = g.createLinearGradient(x(z0), 0, x(z1), 0);
+    const tint = o.druh === "dvere" ? "40,18,70" : o.druh === "znacka" ? "10,24,40" : "14,11,9";
+    gr.addColorStop(0, `rgba(${tint},${o.hotovo ? 0.75 : 0.98})`);
+    gr.addColorStop(1, "rgba(0,0,0,0.98)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(x(z0), horni(z0)); g.lineTo(x(z1), horni(z1)); g.lineTo(x(z1), yB(z1)); g.lineTo(x(z0), yB(z0));
+    g.closePath();
+    g.fill();
+    // podlaha boční chodby (světlejší pruh u spodku)
+    g.fillStyle = `rgba(70,55,40,${0.35 * s})`;
+    g.beginPath();
+    g.moveTo(x(z0), yB(z0)); g.lineTo(x(z1), yB(z1));
+    g.lineTo(x(z1) + (o.strana < 0 ? -1 : 1) * 4 / z1, yB(z1) - 3 / z1); g.lineTo(x(z0) + (o.strana < 0 ? -1 : 1) * 10 / z0, yB(z0) - 8 / z0);
+    g.closePath(); g.fill();
+    // kamenné ostění: svislé sloupky a nadpraží
+    g.strokeStyle = barva(120, 104, 88, s);
+    g.lineWidth = 3 / z0;
+    g.beginPath();
+    g.moveTo(x(z0), yB(z0)); g.lineTo(x(z0), horni(z0)); g.lineTo(x(z1), horni(z1)); g.lineTo(x(z1), yB(z1));
+    g.stroke();
+    g.strokeStyle = "rgba(0,0,0,0.5)";
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x(z0), horni(z0) + 2 / z0); g.lineTo(x(z1), horni(z1) + 2 / z1); g.stroke();
+    // číslo volby nad průchodem
+    const cx = (x(z0) + x(z1)) / 2, cy = (horni(z0) + horni(z1)) / 2;
+    g.fillStyle = o.hotovo ? "rgba(255,255,255,0.3)" : "rgba(255,240,200,0.85)";
+    g.font = `bold ${Math.round(Math.max(8, 14 / z0))}px monospace`;
+    g.textAlign = "center";
+    g.fillText(String(o.cislo), cx, cy - 4 / z0);
+    // značky hlavní cesty
+    if (o.druh === "znacka" || o.druh === "zasla" || o.druh === "klam") {
+        const zr = Math.max(2.5, 5 / z0);
+        const zy = cy + 8 / z0;
+        g.save();
+        g.globalAlpha = o.druh === "znacka" ? 1 : o.druh === "zasla" ? 0.35 : 0.22;
+        g.strokeStyle = o.druh === "znacka" ? "#7dd3fc" : "#c8bfa8";
+        g.lineWidth = 1.2;
+        g.beginPath();
+        if (o.druh === "klam") {
+            g.moveTo(cx - zr, zy - zr * 0.6); g.lineTo(cx + zr * 0.3, zy + zr * 0.5);
+            g.moveTo(cx - zr * 0.2, zy - zr); g.lineTo(cx + zr, zy + zr * 0.2);
+        } else {
+            g.moveTo(cx, zy - zr); g.lineTo(cx + zr, zy); g.lineTo(cx, zy + zr); g.lineTo(cx - zr, zy); g.closePath();
+            g.moveTo(cx - zr * 0.45, zy - zr * 0.35); g.lineTo(cx, zy + zr * 0.45); g.lineTo(cx + zr * 0.45, zy - zr * 0.35);
+        }
+        g.stroke();
+        g.restore();
+        if (o.druh === "znacka") {
+            for (const [zz, xx] of [[z0, x(z0)], [z1, x(z1)]]) {
+                const ty = CY - 0.2 * F / zz;
+                g.save();
+                g.globalCompositeOperation = "lighter";
+                const pl = g.createRadialGradient(xx, ty, 0, xx, ty, 10 / zz);
+                pl.addColorStop(0, "rgba(200,240,255,0.95)");
+                pl.addColorStop(0.35, "rgba(80,170,255,0.7)");
+                pl.addColorStop(1, "rgba(40,90,255,0)");
+                g.fillStyle = pl;
+                g.beginPath(); g.ellipse(xx, ty - Math.sin(cas / 90 + zz) * 0.6, 3 / zz, 6 / zz, 0, 0, Math.PI * 2); g.fill();
+                g.restore();
+            }
+        }
+    }
+    if (o.druh === "dvere") {
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        g.fillStyle = `rgba(168,85,247,${0.18 + Math.sin(cas / 300) * 0.08})`;
+        g.beginPath();
+        g.moveTo(x(z0), horni(z0)); g.lineTo(x(z1), horni(z1)); g.lineTo(x(z1), yB(z1)); g.lineTo(x(z0), yB(z0));
+        g.closePath(); g.fill();
+        g.restore();
+    }
+}
+// Číslo pro cestu rovně (hlavní chodba pokračuje dál)
+function kresliRovne(g, o, cas) {
+    const y = CY - 6 + Math.sin(cas / 400) * 1.5;
+    g.fillStyle = "rgba(255,240,200,0.85)";
+    g.font = "bold 11px monospace";
+    g.textAlign = "center";
+    g.fillText(`${o.cislo} ⬆`, CX, y);
+    if (o.znacka === "znacka") {
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        const pl = g.createRadialGradient(CX, CY + 4, 0, CX, CY + 4, 14);
+        pl.addColorStop(0, "rgba(120,190,255,0.55)");
+        pl.addColorStop(1, "rgba(40,90,255,0)");
+        g.fillStyle = pl;
+        g.fillRect(CX - 14, CY - 10, 28, 28);
+        g.restore();
+    }
+}
+
 // ---------- POSTAVY A PŘEDMĚTY V CHODBĚ ----------
 function kresliPostavu(g, jmeno, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, prebarvit = null } = {}) {
     const img = obrazek(jmeno, null, prebarvit);
@@ -646,9 +748,12 @@ export function kresliScenu(g, stav, cas) {
     g.setTransform(SK, 0, 0, SK, 0, 0);
     g.save();
     if (stav.otres > 0) g.translate((Math.random() - 0.5) * 6 * stav.otres, (Math.random() - 0.5) * 6 * stav.otres);
-    const konecZ = stav.faze === "krizovatka" ? 3 : DALKA;
+    // zeď na konci jen když jsou průchody na konci chodby (brána bosse, schody); odbočky jsou v bočních stěnách
+    const konecZ = stav.faze === "krizovatka" && stav.volby?.length ? 3 : DALKA;
     kresliChodbu(g, stav.posun, cas, konecZ);
-    if (stav.faze === "krizovatka" && stav.volby) kresliKonec(g, 3, stav.volby, cas);
+    if (stav.faze === "krizovatka" && stav.volby?.length) kresliKonec(g, 3, stav.volby, cas);
+    for (const o of stav.odbocky || []) kresliOdbocku(g, o, cas);
+    if (stav.rovne) kresliRovne(g, stav.rovne, cas);
 
     const polohy = [];
     if (stav.nepratele?.length) {

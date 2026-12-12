@@ -407,7 +407,7 @@ export function vytvorKobku(koren) {
         const plan = { bludiste: {} };
         const poradi = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
         const dvere = poradi.slice(0, 4 + Math.floor(Math.random() * 3));
-        for (const d of poradi.slice(dvere.length)) if (Math.random() < (patro >= 2 ? 0.45 : 0.2)) plan.bludiste[d] = true;
+        for (const d of poradi.slice(dvere.length)) if (Math.random() < (patro >= 2 ? 0.45 : 0.2)) plan.bludiste[d] = nahodneSmery();
         const vahyMist = Object.fromEntries(Object.entries(MISTA).map(([k, m]) => [k, k === "panos" && (postup.panosi?.length || 0) >= MAX_PANOSU ? 0 : m.vaha]));
         for (const d of dvere) {
             const smery = Math.random() < 0.35 ? ["Vlevo", "Vpravo"] : [nahodne(["Vlevo", "Vpravo"])];
@@ -424,6 +424,7 @@ export function vytvorKobku(koren) {
     const popisPatra = () => `Patro ${v.patro}/${POSLEDNI_PATRO} · dveře ${v.dvere}/10`;
 
     function dalsiMistnost() {
+        v.minuleOdbocky = null;
         v.hp = Math.min(v.maxhp, v.hp + v.maxhp * (HRAC.odpocinek + (tal().odpocinek || 0)));
         // --- v boční chodbě ---
         if (v.vetev) {
@@ -483,6 +484,58 @@ export function vytvorKobku(koren) {
         chuze(text);
     }
 
+    // ---------- ODBOČKY VE SCÉNĚ ----------
+    // Boční chodby se kreslí jako průchody v bočních stěnách. Během chůze k rozcestí se blíží.
+    const Z_ODBOCKY = 1.6, DELKA_MISTNOSTI = 0.9;
+    function pristiRozcesti() {
+        if (!v || v.vetev) return null;
+        if (v.ztracen) {
+            if ((v.ztracen.kroky + 1) % 2 !== 0) return null;
+            v.pristiSmery ||= nahodneSmery();
+            return v.pristiSmery.filter(x => x !== "Rovně");
+        }
+        if (v.dvere >= 10) return null;
+        const d = v.dvere + 1;
+        if (v.rozcesti[d]) return v.rozcesti[d].map(x => x.smer);
+        if (v.rozcesti.bludiste?.[d]) return v.rozcesti.bludiste[d].filter(x => x !== "Rovně");
+        return null;
+    }
+    function priblizOdbocky() {
+        const ujito = casChuze / HRAC.krokMs * DELKA_MISTNOSTI;
+        // odbočky, kolem kterých jsi právě prošel/prošla, ubíhají dozadu
+        const minule = (v?.minuleOdbocky || []).map(o => ({ ...o, z: o.z - ujito, cislo: "" })).filter(o => o.z > 0.3);
+        const smery = pristiRozcesti();
+        const z = Z_ODBOCKY + DELKA_MISTNOSTI - ujito;
+        const pristi = smery ? smery.map((smer, i) => ({ strana: smer === "Vlevo" ? -1 : 1, z: z + (smery.indexOf(smer) !== i ? 0.8 : 0), cislo: "", druh: "cesta" })) : [];
+        sc.odbocky = [...minule, ...pristi];
+        sc.rovne = null;
+    }
+    const nahodneSmery = () => nahodne([["Vlevo", "Rovně", "Vpravo"], ["Vlevo", "Vpravo"], ["Vlevo", "Rovně"], ["Rovně", "Vpravo"]]);
+    // rozdělí volby na: průchody v bočních stěnách, cestu rovně a průchody na konci chodby
+    function scenaRozcesti(volby) {
+        const odbocky = [], konec = [];
+        let rovne = null;
+        const obsazeno = { "-1": 0, "1": 0 };
+        volby.forEach((c, i) => {
+            const cislo = i + 1;
+            const znacka = c.znacka === "jasna" ? "znacka" : c.znacka === "zasla" ? "zasla" : c.znacka === "klam" ? "klam" : null;
+            if (c.smer === "Vlevo" || c.smer === "Vpravo") {
+                const strana = c.smer === "Vlevo" ? -1 : 1;
+                odbocky.push({ strana, z: Z_ODBOCKY + obsazeno[strana]++ * 0.8, cislo, druh: znacka || "cesta", hotovo: c.hotovo });
+            } else if (c.druh === "rovne" || c.smer === "Rovně") {
+                rovne = { cislo, znacka };
+            } else if (c.druh === "dvere") {
+                const strana = obsazeno["1"] <= obsazeno["-1"] ? 1 : -1;
+                odbocky.push({ strana, z: Z_ODBOCKY + obsazeno[strana]++ * 0.8, cislo, druh: "dvere" });
+            } else {
+                konec.push(c);
+            }
+        });
+        sc.odbocky = odbocky;
+        sc.rovne = rovne;
+        sc.volby = konec;
+    }
+
     // ---------- ROZCESTÍ ----------
     function krizovatka(uvod = "") {
         faze = "krizovatka";
@@ -505,7 +558,7 @@ export function vytvorKobku(koren) {
         }
         v.volby = volby;
         sc.faze = "krizovatka";
-        sc.volby = volby.map(x => ({ ...x, druh: x.druh === "vetev" || x.druh === "rovne" ? "cesta" : x.druh }));
+        scenaRozcesti(volby);
         sc.nepratele = null; sc.objekt = null;
         const ikona = c => c.druh === "dvere" ? "🗝 " : c.druh === "boss" ? "☠ " : c.druh === "schody" ? "⬇ " : c.druh === "rovne" ? "⬆ " : c.smer === "Vlevo" ? "⬅ " : "➡ ";
         panel.innerHTML = `
@@ -519,6 +572,8 @@ export function vytvorKobku(koren) {
     function zvolCestu(i) {
         const c = v?.volby?.[i];
         if (!c || faze !== "krizovatka" || c.hotovo) return;
+        // při cestě rovně ubíhají průchody kolem
+        if (c.druh === "rovne" || c.smer === "Rovně") v.minuleOdbocky = (sc.odbocky || []).map(o => ({ ...o }));
         v.volby = null;
         if (c.druh === "boss") return zacniSouboj([c.strazce ? novyStrazce(v.patro, v.hloubka) : novyBoss(c.boss, v.hloubka, postup.bossove.length)]);
         if (c.druh === "dvere") { v.dvereTuto = true; return tajneDvere(); }
@@ -568,7 +623,8 @@ export function vytvorKobku(koren) {
         faze = "krizovatka";
         poradi.hidden = true;
         slabina.hidden = true;
-        const smery = nahodne([["Vlevo", "Rovně", "Vpravo"], ["Vlevo", "Vpravo"], ["Vlevo", "Rovně"], ["Rovně", "Vpravo"]]);
+        const smery = (ztracen ? v.pristiSmery : v.rozcesti.bludiste?.[v.dvere]) || nahodneSmery();
+        v.pristiSmery = null;
         // když bloudíš, značená cesta zpět nemusí být vidět hned
         const jeZnacka = !ztracen || Math.random() < 0.7;
         const jasna = Math.random() < (ztracen ? 0.55 : 0.65);
@@ -584,7 +640,7 @@ export function vytvorKobku(koren) {
         }));
         v.volby = volby;
         sc.faze = "krizovatka";
-        sc.volby = volby.map(x => ({ ...x, druh: x.znacka === "jasna" ? "znacka" : x.znacka === "zasla" ? "zasla" : x.znacka === "klam" ? "klam" : "cesta" }));
+        scenaRozcesti(volby);
         sc.nepratele = null; sc.objekt = null;
         panel.innerHTML = `
             <p class="kobka-zprava">${ztracen ? "<strong>Bloudíš.</strong> Hledej značenou hlavní cestu." : "<strong>Neoznačené rozcestí.</strong> Hlavní cesta je značená znakem VONDRLANDS."}${!jeZnacka ? " Tady žádný znak nevidíš…" : ""}</p>
@@ -1179,6 +1235,8 @@ export function vytvorKobku(koren) {
             casChuze += dt * 1000;
             if (casChuze >= HRAC.krokMs) { casChuze = 0; dalsiMistnost(); }
         }
+        if (faze === "chuze") priblizOdbocky();
+        else if (faze !== "krizovatka") { sc.odbocky = null; sc.rovne = null; }
         if (sc.animUtok > 0) { sc.animUtok += dt * 3; if (sc.animUtok >= 1) sc.animUtok = 0; }
         for (const k of ["animRelikvie", "zasahHrac", "leceni", "otres"]) if (sc[k] > 0) sc[k] = Math.max(0, sc[k] - dt * 2.5);
         for (const n of sc.nepratele || []) {
