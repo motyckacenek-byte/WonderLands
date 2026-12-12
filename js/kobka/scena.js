@@ -1,7 +1,8 @@
 // ==========================================
 // KOBKA – scéna z první osoby
 // Chodba v perspektivě s pochodněmi, nepřátelé před hráčem,
-// dole ruce: v pravé zbraň, v levé relikvie (nebo pochodeň).
+// dole ruce: v pravé zbraň, v levé relikvie (nebo lucerna).
+// Chodbu kreslí 3D svět (scena3d.js); 2D chodba níže je záloha bez WebGL.
 // ==========================================
 
 import { obrazek, BARVY_KAMENU } from "./sprity.js";
@@ -51,6 +52,21 @@ export const SADY = [
     { nazev: "Obsidiánový chrám", ton: "rgb(230,200,255)", pochoden: [200, 140, 255] }
 ];
 export const sadaPatra = patro => Math.min(6, Math.floor(((patro || 1) - 1) / 20) + 1);
+
+// ---------- 3D SVĚT (Three.js) ----------
+// Skutečné 3D bludiště se kreslí na vlastní WebGL plátno pod tímto 2D plátnem (scena3d.js).
+// 2D plátno je pak průhledné a kreslí se na něj jen postavy, ruce, texty a efekty.
+// Když WebGL nebo Three.js nejde načíst, zůstává původní 2D chodba.
+let svet3D = null, stav3D = "zadny", posledni3D = false, volno3D = 99;
+export function pripoj3D(platno3d) {
+    if (stav3D !== "zadny" || !platno3d) return;
+    stav3D = "nacita";
+    import("./scena3d.js")
+        .then(m => { svet3D = m.vytvorSvet3D(platno3d); stav3D = svet3D ? "bezi" : "chyba"; })
+        .catch(e => { console.warn("Kobka: 3D se nepodařilo spustit, kreslím 2D.", e); stav3D = "chyba"; });
+}
+/** Kreslil se poslední snímek ve 3D? (hra.js podle toho vynechá 2D animaci otočení) */
+export const je3D = () => posledni3D;
 const TEXY = {};          // sada → { zed, podlaha, strop }
 let TEX = {};
 let texturyHotove = false;
@@ -1024,6 +1040,62 @@ function plamen(g, x, y, vel, cas, seme = 0, modra = false) {
     g.restore();
 }
 
+// Lucerna v levé ruce: dřevěná rukojeť v pěsti, železný koš se sklem a plamínkem uvnitř
+let lucernaHD = null;
+function kostraLucerny() {
+    if (lucernaHD) return lucernaHD;
+    const S = SK * 2;
+    const c = document.createElement("canvas");
+    c.width = 30 * S; c.height = 56 * S;
+    const og = c.getContext("2d", { willReadFrequently: true });
+    const X = v => (v + 15) * S, Y = v => v * S;
+    // rukojeť
+    og.fillStyle = "#6a4528";
+    og.fillRect(X(-2), Y(44), 4 * S, 12 * S);
+    // podstava
+    og.fillStyle = "#8a8f98";
+    og.beginPath(); og.roundRect(X(-10), Y(40), 20 * S, 5 * S, 1.5 * S); og.fill();
+    // svislé pruty koše
+    for (const dx of [-9, -3.2, 3.2, 9]) og.fillRect(X(dx - 0.9), Y(14), 1.8 * S, 27 * S);
+    // horní a dolní obruč
+    og.fillRect(X(-10), Y(13), 20 * S, 2.4 * S);
+    og.fillRect(X(-10), Y(37.5), 20 * S, 2.4 * S);
+    // stříška a kroužek
+    og.beginPath(); og.moveTo(X(-11), Y(14)); og.lineTo(X(11), Y(14)); og.lineTo(X(4), Y(5)); og.lineTo(X(-4), Y(5)); og.closePath(); og.fill();
+    og.fillRect(X(-2.5), Y(2.5), 5 * S, 3 * S);
+    og.lineWidth = 1.4 * S; og.strokeStyle = "#8a8f98";
+    og.beginPath(); og.arc(X(0), Y(1.6), 2.2 * S, Math.PI, 0); og.stroke();
+    nasvit(c, (r, g, b) => (Math.abs(r - b) < 20 && r > 100 ? "kov" : "drevo"), { zaobleni: 2, relief: 6, smerVlaken: "svisle", seed: 11, lesklost: 0.5 });
+    return (lucernaHD = c);
+}
+function kresliLucernu(g, lx, ly, cas) {
+    const mih = 1 + Math.sin(cas / 70) * 0.1 + Math.sin(cas / 31) * 0.05;
+    const top = ly - 60;          // horní okraj lucerny (logické px), výška 56
+    const sklo = { x: lx - 9, y: top + 15, w: 18, h: 23 };
+    // záře kolem lucerny
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    const zare = g.createRadialGradient(lx, top + 28, 0, lx, top + 28, 95);
+    zare.addColorStop(0, `rgba(255,170,80,${0.3 * mih})`);
+    zare.addColorStop(1, "rgba(255,160,70,0)");
+    g.fillStyle = zare;
+    g.fillRect(lx - 95, top - 67, 190, 190);
+    // rozžhavené sklo
+    const sv = g.createRadialGradient(lx, top + 30, 1, lx, top + 28, 14);
+    sv.addColorStop(0, `rgba(255,236,180,${0.85 * mih})`);
+    sv.addColorStop(0.5, `rgba(255,170,70,${0.45 * mih})`);
+    sv.addColorStop(1, "rgba(200,90,30,0.15)");
+    g.fillStyle = sv;
+    g.fillRect(sklo.x, sklo.y, sklo.w, sklo.h);
+    g.restore();
+    plamen(g, lx, top + 34, 3.2, cas, 2);
+    // odlesk na skle
+    g.fillStyle = "rgba(255,255,255,0.18)";
+    g.fillRect(sklo.x + 2, sklo.y + 2, 2, sklo.h - 5);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(kostraLucerny(), lx - 15, top, 30, 56);
+}
+
 function kresliRuce(g, stav, cas) {
     const jde = stav.faze === "chuze";
     const kyv = jde ? Math.sin(cas / 140) * 3 : Math.sin(cas / 600) * 1.2;
@@ -1045,19 +1117,7 @@ function kresliRuce(g, stav, cas) {
         g.imageSmoothingEnabled = false;
         g.drawImage(img, lx - 16, ly - 40 - (stav.animRelikvie > 0 ? 8 : 0), 32, 32);
     } else {
-        // pochodeň
-        const plamenK = 1 + Math.sin(cas / 70) * 0.12 + Math.sin(cas / 31) * 0.06;
-        g.save();
-        g.globalCompositeOperation = "lighter";
-        const zare = g.createRadialGradient(lx, ly - 46, 0, lx, ly - 46, 110);
-        zare.addColorStop(0, `rgba(255,160,70,${0.3 * plamenK})`);
-        zare.addColorStop(1, "rgba(255,160,70,0)");
-        g.fillStyle = zare;
-        g.fillRect(lx - 110, ly - 156, 220, 220);
-        g.restore();
-        g.imageSmoothingEnabled = true;
-        g.drawImage(nasadaPochodne(), lx - 7, ly - 48, 14, 44);
-        plamen(g, lx, ly - 46, 7.5, cas, 1);
+        kresliLucernu(g, lx, ly, cas);
     }
     rukavice(g, lx, ly - 4, m, true, stav.rad);
 
@@ -1094,20 +1154,31 @@ function kresliRuce(g, stav, cas) {
 export function kresliScenu(g, stav, cas) {
     if (!nacitani) { nacitani = true; nactiTextury(); }
     g.setTransform(SK, 0, 0, SK, 0, 0);
+    const pv = stav.pohled;
+    // 3D bludiště (když běží); 2D plátno je pak průhledná vrstva nad ním
+    const vysledek3D = svet3D && pv?.svet ? svet3D.kresli(pv, stav, cas) : false;
+    posledni3D = !!vysledek3D;
+    // ve 3D je před hráčem jen tolik místa, kolik je volno do zdi – postavy se posunou blíž
+    volno3D = vysledek3D ? vysledek3D.volno : 99;
+    if (!posledni3D) svet3D?.skryj();
+    if (posledni3D) g.clearRect(0, 0, W, H);
     g.save();
     if (stav.otres > 0) g.translate((Math.random() - 0.5) * 6 * stav.otres, (Math.random() - 0.5) * 6 * stav.otres);
-    const pv = stav.pohled;
-    zvolSadu(sadaPatra(pv?.patro || 1));
-    tmaPatra = Math.min(1, ((pv?.patro || 1) - 1) / 110);
-    // zeď na konci jen když jsou průchody na konci chodby (brána bosse, schody); odbočky jsou v bočních stěnách
-    const konecZ = pv ? Math.min(pv.konecZ, DALKA) : stav.faze === "krizovatka" && stav.volby?.length ? 3 : DALKA;
-    if (pv && texturyHotove) {
-        kresliChodbuTextury(g, stav.posun, cas, konecZ, pv.bunky);
-        kresliPohled(g, pv, cas, ["souboj", "udalost", "obchod", "odmena"].includes(stav.faze));
-    } else kresliChodbu(g, stav.posun, cas, konecZ);
-    if (stav.faze === "krizovatka" && stav.volby?.length) kresliKonec(g, 3, stav.volby, cas);
-    for (const o of stav.odbocky || []) kresliOdbocku(g, o, cas);
-    if (stav.rovne) kresliRovne(g, stav.rovne, cas);
+    if (!posledni3D) {
+        zvolSadu(sadaPatra(pv?.patro || 1));
+        tmaPatra = Math.min(1, ((pv?.patro || 1) - 1) / 110);
+        // zeď na konci jen když jsou průchody na konci chodby (brána bosse, schody); odbočky jsou v bočních stěnách
+        const konecZ = pv ? Math.min(pv.konecZ, DALKA) : stav.faze === "krizovatka" && stav.volby?.length ? 3 : DALKA;
+        if (pv && texturyHotove) {
+            kresliChodbuTextury(g, stav.posun, cas, konecZ, pv.bunky);
+            kresliPohled(g, pv, cas, ["souboj", "udalost", "obchod", "odmena"].includes(stav.faze));
+        } else kresliChodbu(g, stav.posun, cas, konecZ);
+        if (stav.faze === "krizovatka" && stav.volby?.length) kresliKonec(g, 3, stav.volby, cas);
+        for (const o of stav.odbocky || []) kresliOdbocku(g, o, cas);
+        if (stav.rovne) kresliRovne(g, stav.rovne, cas);
+    }
+    // při otáčení ve 3D postava / předmět před hráčem na chvíli zmizí (otáčí se celý svět)
+    const otaciSe = posledni3D && pv.svet.anim && pv.svet.anim.typ !== "krok";
 
     const polohy = [];
     if (stav.nepratele?.length) {
@@ -1128,7 +1199,8 @@ export function kresliScenu(g, stav, cas) {
             const boss = !!n.boss;
             const dech = Math.sin(cas / 380 + i) * 0.6;
             const utok = n.animUtok > 0 ? Math.sin(n.animUtok * Math.PI) : 0;
-            const z = (dveRady ? [2.4, 3.0, 3.0, 2.4, 3.4][Math.min(i, 4)] : (boss ? 2.4 : 2.1) + (pocet - 1) * 0.25) - utok * 0.7;
+            const hloubkaK = Math.min(1, Math.max(0.45, (volno3D - 0.35) / 3.4));
+            const z = ((dveRady ? [2.4, 3.0, 3.0, 2.4, 3.4][Math.min(i, 4)] : (boss ? 2.4 : 2.1) + (pocet - 1) * 0.25) - utok * 0.7) * hloubkaK;
             const obrys = boss ? "#e0b040" : n.varianta === "killer" ? "#d22" : n.varianta === "demon" ? "#8b2fc9" : null;
             const alfa = n.hp <= 0 ? Math.max(0, n.animSmrt ?? 0) : n.klon ? 0.7 : 1;
             if (alfa <= 0) { polohy[puvodni] = null; return; }
@@ -1153,10 +1225,10 @@ export function kresliScenu(g, stav, cas) {
             }
             polohy[puvodni] = p;
         });
-    } else if (stav.objekt) {
+    } else if (stav.objekt && !otaciSe) {
         const o = stav.objekt;
         if (o.typ === "obchodnik") {
-            const p = kresliPostavu(g, "obchodnik", 0.15, 2.2, 0.9);
+            const p = kresliPostavu(g, "obchodnik", 0.15, Math.min(2.2, Math.max(0.95, volno3D - 0.2)), 0.9);
             // lucerna
             g.save();
             g.globalCompositeOperation = "lighter";
@@ -1169,7 +1241,7 @@ export function kresliScenu(g, stav, cas) {
             g.fillStyle = "#e0b040";
             g.fillRect(p.x - 34, p.y - 4, 7, 9);
             // pult se zbožím
-            const z = 1.8;
+            const z = Math.min(1.8, Math.max(0.9, volno3D - 0.35));
             g.fillStyle = "#5a3a22";
             g.fillRect(xL(z) + 40, yB(z) - 18, 70, 18);
             g.fillStyle = "#3a2414";
@@ -1179,7 +1251,7 @@ export function kresliScenu(g, stav, cas) {
                 g.fillRect(xL(z) + 48 + i * 15, yB(z) - 24, 7, 7);
             }
         } else {
-            kresliPostavu(g, o.typ, 0, 1.9, o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
+            kresliPostavu(g, o.typ, 0, Math.min(1.9, Math.max(0.95, volno3D - 0.2)), o.typ === "dvere" ? 1.3 : o.typ.startsWith("rytir") ? 1.1 : o.typ === "oltar" || o.typ === "studna" ? 1 : o.typ === "truhla" || o.typ === "kniha" ? 0.7 : 0.6, { prebarvit: o.barva || null, posunY: o.typ === "klic" || o.typ === "kamen" ? Math.sin(cas / 300) * 3 - 4 : 0 });
         }
     }
 

@@ -17,7 +17,7 @@ import {
 import { vytvorSouboj, dalsiTah, tahHrace, tahNepritele, dostupneAkce, zacatekSouboje, statyHrace } from "./souboj.js";
 import { vytvorPatro, soused, pohled, dvereMezi, otevreno } from "./bludiste.js";
 import { novyNepritel, novyBoss, novyStrazce, novyPrivolany, novaVec, nazevVeci, nahodne, vahy, noveId } from "./generator.js";
-import { kresliScenu, obrazekRukavice, W, H, SK } from "./scena.js";
+import { kresliScenu, obrazekRukavice, W, H, SK, pripoj3D, je3D } from "./scena.js";
 import { ikonaVeci } from "./vzhled.js";
 import { portret, BARVY_KAMENU } from "./sprity.js";
 import { nactiPostup, ulozPostup, pripisOdmenu, vyzvedniNevyzvednute, jePrihlaseny } from "./ulozeni.js";
@@ -29,6 +29,7 @@ export function vytvorKobku(koren) {
     koren.innerHTML = `
         <div class="kobka__hud" data-hud></div>
         <div class="kobka__plocha" data-plocha><div class="kobka__scena" data-scena>
+            <canvas class="kobka__3d" data-platno3d hidden></canvas>
             <canvas class="kobka__platno" data-platno width="${W * SK}" height="${H * SK}"></canvas>
             <button class="kobka__slabina" data-slabina hidden aria-label="Slabé místo"></button>
             <div class="kobka__poradi" data-poradi hidden></div>
@@ -38,6 +39,11 @@ export function vytvorKobku(koren) {
         <div class="kobka__modal" data-modal hidden></div>`;
     const platno = koren.querySelector("[data-platno]");
     const g = platno.getContext("2d");
+    // 3D bludiště (Three.js) pod 2D vrstvou – načte se na pozadí, do té doby kreslí 2D
+    const platno3d = koren.querySelector("[data-platno3d]");
+    platno3d.hidden = false;
+    platno3d.style.visibility = "hidden";
+    pripoj3D(platno3d);
     const hud = koren.querySelector("[data-hud]");
     const panel = koren.querySelector("[data-panel]");
     const modal = koren.querySelector("[data-modal]");
@@ -839,7 +845,11 @@ export function vytvorKobku(koren) {
             const otevreni = a?.typ === "krok" && k === 0 ? hladce(Math.min(1, a.t * 1.6)) : v.prosleDvere.includes(b.dvereVpred) ? 0.85 : 0;
             dvere.push({ z: k * BUNKA + BUNKA / 2 - off, cislo: b.dvereVpred, otevreni });
         });
-        return { bunky, konecZ, dvere, posun: souradnice * BUNKA + off, patro: v.patro, tajneVpred: posledni && !posledni.vpred && v.mapa.mista[posledni.c] === "tajne" && !v.hotovo.includes(posledni.c) };
+        return {
+            bunky, konecZ, dvere, posun: souradnice * BUNKA + off, patro: v.patro, tajneVpred: posledni && !posledni.vpred && v.mapa.mista[posledni.c] === "tajne" && !v.hotovo.includes(posledni.c),
+            // pro 3D svět: celé bludiště a poloha hráče
+            svet: { mapa: v.mapa, pos: v.pos, smer: v.smer, anim: v.anim, prosleDvere: v.prosleDvere, hotovo: v.hotovo }
+        };
     }
 
     // ---------- FINÁLE: 111. PATRO ----------
@@ -1456,8 +1466,8 @@ export function vytvorKobku(koren) {
         for (const t of sc.texty) { t.zivot -= dt; t.y -= dt * 22; }
         sc.texty = sc.texty.filter(t => t.zivot > 0);
         polohy = kresliScenu(g, sc, cas);
-        // otočení: starý pohled odjede stranou a nový přijede z druhé strany
-        if (v?.anim && v.anim.typ !== "krok" && snimek) {
+        // otočení: starý pohled odjede stranou a nový přijede z druhé strany (ve 3D se otáčí kamera)
+        if (v?.anim && v.anim.typ !== "krok" && snimek && !je3D()) {
             const t = hladce(Math.min(1, v.anim.t));
             const sirka = platno.width;
             pomocne.width = sirka; pomocne.height = platno.height;
