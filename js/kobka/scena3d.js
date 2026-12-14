@@ -29,7 +29,7 @@ const ROVNE = 0.9;        // výška rovné části otvoru (pak oblouk)
 const TL_RAMU = 0.3;      // tloušťka kamenného rámu dveří
 
 // 2D projekce (scena.js): W × H logických pixelů, střed CX, CY, ohnisko F
-const W = 400, H = 225, CX = 200, CY = 98, F = 150;
+const W = 400, H = 225, CX = 200, CY = 98, F = 172;   // F = užší záběr, boční zdi se u okrajů neroztahují
 
 // Témata prostředí – mění se každých 10 pater (1–10, 11–20, …, 101–111).
 // Složka s ručně malovanými texturami, barva mlhy, odstín povrchů, barva pochodní, lucerny a okolního světla.
@@ -92,6 +92,19 @@ function slouc(casti) {
 function upravUV(geo, su, sv, ou = 0, ovv = 0) {
     const a = geo.attributes.uv.array;
     for (let i = 0; i < a.length; i += 2) { a[i] = a[i] * su + ou; a[i + 1] = a[i + 1] * sv + ovv; }
+    return geo;
+}
+// Souvislé souřadnice textury podle polohy ve světě: sousední úseky zdi a sloupy na sebe
+// navazují bez zlomů a pruhů (dřív měl každý úsek náhodný posun textury).
+function uvSvetove(geo) {
+    const p = geo.attributes.position.array, n = geo.attributes.normal.array, uv = geo.attributes.uv.array;
+    for (let i = 0, j = 0; i < p.length; i += 3, j += 2) {
+        const nx = n[i], ny = n[i + 1], nz = n[i + 2];
+        if (Math.abs(ny) > 0.5) continue;                      // horní/spodní stěny sloupů nejsou vidět
+        uv[j] = (p[i] * nz - p[i + 2] * nx) / B;               // tečna ve vodorovné rovině
+        uv[j + 1] = p[i + 1] / B;
+    }
+    geo.attributes.uv.needsUpdate = true;
     return geo;
 }
 // místní rovina „severní zdi“ → otočit na stranu s a posunout do políčka
@@ -237,7 +250,7 @@ export function vytvorSvet3D(platno) {
     renderer.toneMappingExposure = 1.15;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setPixelRatio(1);
-    const anizotropie = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const anizotropie = Math.min(16, renderer.capabilities.getMaxAnisotropy());
 
     const scena = new Scene();
     scena.fog = new FogExp2(0x000000, 0.12);
@@ -329,7 +342,8 @@ export function vytvorSvet3D(platno) {
                 const m = matPovrch[j];
                 m.map = s[`${j}_barva`] || null;
                 m.normalMap = s[`${j}_normala`] || null;
-                m.normalScale = new Vector2(1.4, 1.4);
+                // malované textury mají stíny už namalované – normála jen jemně dokresluje reliéf
+                m.normalScale = new Vector2(NALADA[sada].slozka.startsWith("tema") ? 0.45 : 1.2, NALADA[sada].slozka.startsWith("tema") ? 0.45 : 1.2);
                 m.color.setHex(n[j]);
                 m.needsUpdate = true;
             }
@@ -382,9 +396,9 @@ export function vytvorSvet3D(platno) {
             const [x, z] = stred(c);
             // zdi (každé políčko má své vlastní stěny směrem dovnitř)
             for (const s of zavreneStrany(c)) {
-                const g = upravUV(new PlaneGeometry(B, VYSKA), 1, VYSKA / B, ((c * 0.37) % 1), 0);
+                const g = new PlaneGeometry(B, VYSKA);
                 g.translate(0, VYSKA / 2, -B / 2);
-                zdi.push(naMisto(g, s, x, z));
+                zdi.push(uvSvetove(naMisto(g, s, x, z)));
             }
             // strop
             {
@@ -447,9 +461,9 @@ export function vytvorSvet3D(platno) {
         for (let j = 0; j <= mapa.h; j++) for (let i = 0; i <= mapa.w; i++) {
             const n = [zavrenaSvisla(i, j - 1), zavrenaSvisla(i, j), zavrenaVodorovna(i - 1, j), zavrenaVodorovna(i, j)].filter(Boolean).length;
             if (!n) continue;
-            const g = upravUV(new BoxGeometry(SLOUP, VYSKA, SLOUP), SLOUP / B, VYSKA / B, (i * 0.31) % 1, 0);
+            const g = new BoxGeometry(SLOUP, VYSKA, SLOUP);
             g.translate(i * B - B / 2, VYSKA / 2, j * B - B / 2);
-            zdi.push(g);
+            zdi.push(uvSvetove(g));
         }
 
         // dveře na hlavní trase: kamenný rám, dvě křídla, cedulky s číslem

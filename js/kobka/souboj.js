@@ -485,7 +485,7 @@ export function tahNepritele(s) {
                 dmg = Math.max(1, Math.round(dmg));
                 s.hrac.hp -= dmg;
                 udalosti.push({ typ: "text", text: "DRTIVÝ ÚDER!" });
-                udalosti.push({ typ: "zasah", cil: "hrac", dmg, kdo: n.id });
+                udalosti.push({ typ: "zasah", cil: "hrac", dmg, kdo: n.id, drtivy: true });
                 zkontrolujSmrtHrace(s, udalosti);
                 return udalosti;
             }

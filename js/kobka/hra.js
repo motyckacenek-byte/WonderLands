@@ -7,6 +7,7 @@
 // Při smrti zůstává vybavení a zlato, ztrácí se klíče, kameny a trofeje.
 // ==========================================
 
+import { druhUtoku } from "./ruce.js";
 import {
     HRAC, RYTIRI, UROVNE, ZBRANE, ZBROJE, TRIDY, DOVEDNOSTI, RELIKVIE, MAX_RELIKVII, KAMENY, SCHOPNOSTI,
     PROSTREDI, prostrediPatra, BOSSOVE, BOSS_OD_VYPRAVY, TAJNE_DVERE, OBCHODNIK, UDALOSTI, SANCE_TAJNYCH_DVERI, SANCE_KORISTI,
@@ -723,7 +724,8 @@ export function vytvorKobku(koren) {
         faze = "udalost";
         sc.faze = "udalost"; sc.objekt = null;
         sc.otres = 0.8;
-        text(W / 2, 46, "PŘEPADENÍ!", "#ff5a3a", true);
+        hlaska("PŘEPADENÍ!", "#ff5a3a");
+        sc.lekl = 1;
         panel.innerHTML = `<p class="kobka-zprava"><strong>Přepadení!</strong> Ze tmy na tebe vyrazili nepřátelé – útočí první.</p>`;
         otocitSe(smer, () => bojSeSkupinou(c, "nepratele"));
     }
@@ -865,6 +867,7 @@ export function vytvorKobku(koren) {
         }
     }
     let dalsiPohyb = null;
+    let prvniUderCeka = false;
     function provedPohyb(k) {
         if (k === "w") return krok();
         if (k === "a") return otoc(-1);
@@ -1313,11 +1316,18 @@ export function vytvorKobku(koren) {
     function text(x, y, t, barva, velky = false) {
         sc.texty.push({ x: x + (Math.random() - 0.5) * 14, y, t, barva, zivot: 1.2, velky });
     }
+    // Velká hláška (zuřivost, přivolání, první úder…) – lišta vlevo nahoře, nepřekrývá postavy
+    function hlaska(t, barva) {
+        sc.hlasky = (sc.hlasky || []).filter(h => h.t !== t);
+        sc.hlasky.push({ t, barva, zivot: 2.6 });
+        if (sc.hlasky.length > 3) sc.hlasky.shift();
+    }
     function polohaCile(idCile) {
         if (idCile === "hrac") return { x: W / 2, y: H - 70 };
         const i = s ? s.nepratele.findIndex(n => n.id === idCile) : -1;
         const p = polohy[i];
-        return p ? { x: p.x, y: p.vrsek + 10 } : { x: W / 2, y: 80 };
+        // čísla zásahů na těle nepřítele (ne přes jmenovku a ukazatel životů)
+        return p ? { x: p.x, y: p.vrsek + Math.max(26, p.h * 0.38) } : { x: W / 2, y: 100 };
     }
     function zapis(radek) {
         log.unshift(radek);
@@ -1353,7 +1363,10 @@ export function vytvorKobku(koren) {
         cil = s.nepratele[0].id;
         const prvni = s.nepratele[0];
         zapis(prvni.boss ? `<strong>${escapeHtml(prvni.nazev)}</strong> ti zastoupil cestu!` : `Pozor! <strong>${escapeHtml(prvni.nazev)}</strong>!`);
-        if (moznosti.prekvapeni === "hrac") { zapis("Zaútočil/a jsi první – <strong>první úder +50 %</strong>."); text(W / 2, 46, "PRVNÍ ÚDER!", "#ffd27a", true); }
+        prvniUderCeka = moznosti.prekvapeni === "hrac";
+        if (moznosti.prekvapeni === "hrac") { zapis("Zaútočil/a jsi první – <strong>první úder +50 %</strong>."); hlaska("PRVNÍ ÚDER! +50 %", "#ffd27a"); }
+        // synergie zbraně a relikvie: krátké rozzáření obou rukou
+        if (s.synergie?.length) { sc.synergie = 1; hlaska(`SYNERGIE: ${s.synergie.map(x => x.nazev).join(", ").toUpperCase()}`, "#f0c674"); }
         if (moznosti.prekvapeni === "nepratele") zapis("<strong>Přepadení!</strong> Nepřátelé jednají jako první.");
         if (prvni.boss) udalost("kobka-boss-souboj");
         vykresliSouboj();
@@ -1421,6 +1434,10 @@ export function vytvorKobku(koren) {
             if (u.typ === "utok") {
                 if (u.kdo === "hrac") {
                     sc.animUtok = 0.001;
+                    sc.druhUtoku = druhUtoku(sc.zbran?.typ, u.dovednost);
+                    // první úder ze zálohy: mohutnější výpad se zlatou stopou
+                    sc.silaUtoku = s.bonusPrvni > 0 || prvniUderCeka ? 1.35 : 1;
+                    prvniUderCeka = false;
                     zapis(`Použil/a jsi <strong>${DOVEDNOSTI[u.dovednost]?.nazev || "útok"}</strong>.`);
                 } else {
                     const n = s.nepratele.find(x => x.id === u.kdo);
@@ -1433,6 +1450,8 @@ export function vytvorKobku(koren) {
                 if (u.cil === "hrac") {
                     sc.zasahHrac = 1;
                     sc.otres = 0.6;
+                    // drtivý úder bosse: ruce odhodí dolů, obraz se otřese a zčervená
+                    if (u.drtivy) { sc.drtivyZasah = 1; sc.otres = 1.4; sc.cervena = 1; }
                     text(p.x, p.y, `-${u.dmg}`, "#ff6b6b", true);
                     if (u.vybuch) text(p.x, p.y - 18, "VÝBUCH!", "#fb923c", true);
                 } else {
@@ -1469,13 +1488,14 @@ export function vytvorKobku(koren) {
                 zapis(`Použil/a jsi relikvii: <strong>${RELIKVIE[u.relikvie].aktivni}</strong>.`);
                 await pauza(300);
             } else if (u.typ === "postoj") {
-                text(W / 2, H - 90, DOVEDNOSTI[u.dovednost].nazev.toUpperCase(), "#e0b040", true);
+                hlaska(DOVEDNOSTI[u.dovednost].nazev.toUpperCase(), "#e0b040");
+                await pauza(260);
                 zapis(`Použil/a jsi <strong>${DOVEDNOSTI[u.dovednost].nazev}</strong>.`);
             } else if (u.typ === "text") {
-                text(W / 2, H - 90, u.text, "#e0b040", true);
+                hlaska(u.text, "#e0b040");
             } else if (u.typ === "faze") {
                 // fáze bosse: zuřivost / poslední vzdor / nabíjení drtivého úderu
-                text(W / 2, 82, u.text, "#ff6a3a", true);
+                hlaska(u.text, "#ff6a3a");
                 zapis(u.zapis);
                 sc.otres = Math.max(sc.otres || 0, 0.6);
                 await pauza(600);
@@ -1485,7 +1505,7 @@ export function vytvorKobku(koren) {
                 zapis(`<strong>${escapeHtml(jmeno(u.kdo))}</strong> je omráčený/á a vynechává tah.`);
                 await pauza(400);
             } else if (u.typ === "fenix") {
-                text(W / 2, H / 2, "FÉNIXOVO PÍRKO!", "#f472b6", true);
+                hlaska("FÉNIXOVO PÍRKO!", "#f472b6");
                 zapis("Fénixovo pírko tě vrátilo do boje!");
                 sc.leceni = 1;
             } else if (u.typ === "rozbiti") {
@@ -1496,17 +1516,18 @@ export function vytvorKobku(koren) {
                 text(W / 2 + 60, 60, "KLON!", "#c084fc", true);
                 zapis("Nepřítel se rozdvojil!");
             } else if (u.typ === "kradez") {
-                text(W / 2, 60, "UKRADENO!", "#fbbf24", true);
+                hlaska("UKRADENO!", "#fbbf24");
                 zapis(`<strong>${escapeHtml(jmeno(u.kdo))}</strong> ti ukradl/a <strong>${escapeHtml(nazevVeci(u.vec))}</strong>! Poraz ho/ji a získáš ji zpět.`);
                 aktualizujRuce();
             } else if (u.typ === "privolani") {
                 const n = s.nepratele.find(x => x.id === u.novy);
-                text(W / 2, 50, "PŘIVOLÁNÍ!", "#c084fc", true);
+                hlaska("PŘIVOLÁNÍ!", "#c084fc");
                 zapis(`<strong>${escapeHtml(jmeno(u.kdo))}</strong> si přivolal/a pomoc: <strong>${escapeHtml(n?.nazev || "")}</strong>.`);
                 if (n) n.animZasah = 1;
                 await pauza(450);
             } else if (u.typ === "panos") {
                 sc.animUtok = 0.001;
+                sc.druhUtoku = null; sc.silaUtoku = 1;
                 zapis(`Panoš <strong>${escapeHtml(u.jmeno)}</strong>: ${escapeHtml(u.utok)}.`);
                 text(W / 2, H - 100, u.utok.toUpperCase(), "#8fd3ff", true);
                 await pauza(250);
@@ -1585,9 +1606,9 @@ export function vytvorKobku(koren) {
         const zaJednoho = n => n.uprchl || n.klon ? 0 : n.strazce ? XP.zaStrazce + XP.zaNepritele(v.hloubka) : n.boss ? XP.zaBosse : XP.zaNepritele(v.hloubka) * (XP.nasobek[n.varianta] ?? 1);
         const ziskaneXp = nepratele.reduce((a, n) => a + zaJednoho(n), 0) * (1 + (tal().xp || 0));
         const novaUroven = pridejXp(ziskaneXp);
-        text(W / 2, 60, `+${Math.round(ziskaneXp)} XP`, "#8fd3ff", true);
+        hlaska(`+${Math.round(ziskaneXp)} XP`, "#8fd3ff");
         if (novaUroven) {
-            text(W / 2, 40, `ÚROVEŇ ${uroven()}!`, "#fde047", true);
+            hlaska(`ÚROVEŇ ${uroven()}!`, "#fde047");
             setTimeout(() => panel.insertAdjacentHTML("afterbegin", `<p class="kobka-zprava kobka-zprava--uroven">⭐ Nová úroveň ${uroven()}! Bod do stromu dovedností utratíš v táboře (nebo hned v batohu).</p>`), 50);
         }
         sc.nepratele = null;
@@ -1705,12 +1726,18 @@ export function vytvorKobku(koren) {
         sc.odbocky = null; sc.rovne = null;
         if (sc.animUtok > 0) { sc.animUtok += dt * 3; if (sc.animUtok >= 1) sc.animUtok = 0; }
         for (const k of ["animRelikvie", "zasahHrac", "leceni", "otres"]) if (sc[k] > 0) sc[k] = Math.max(0, sc[k] - dt * 2.5);
+        // postoje rukou plynule dobíhají k cíli (Kryt, Úskok, Pokřik platí, dokud trvá jejich účinek)
+        const cilPozy = { pozaKryt: s?.ef?.kryt ? 1 : 0, pozaUskok: s?.ef?.uskok ? 1 : 0, pozaPokrik: s?.ef?.pokrik > 0 && faze === "souboj" ? 0.6 : 0 };
+        if (faze !== "souboj") cilPozy.pozaKryt = cilPozy.pozaUskok = 0;
+        for (const [k, cil] of Object.entries(cilPozy)) sc[k] = (sc[k] || 0) + (cil - (sc[k] || 0)) * Math.min(1, dt * 7);
+        for (const [k, rychl] of [["drtivyZasah", 0.9], ["lekl", 1.6], ["synergie", 0.8], ["cervena", 1.5]]) if (sc[k] > 0) sc[k] = Math.max(0, sc[k] - dt * rychl);
         for (const n of sc.nepratele || []) {
             if (n.animUtok > 0) { n.animUtok += dt * 3; if (n.animUtok >= 1) n.animUtok = 0; }
             if (n.animZasah > 0) n.animZasah = Math.max(0, n.animZasah - dt * 4);
             if (n.hp <= 0 && n.animSmrt > 0) n.animSmrt = Math.max(0, n.animSmrt - dt * 1.5);
         }
-        for (const t of sc.texty) { t.zivot -= dt; t.y -= dt * 22; }
+        for (const t of sc.texty) { t.zivot -= dt; t.y -= dt * 12; }
+        if (sc.hlasky?.length) { for (const h of sc.hlasky) h.zivot -= dt; sc.hlasky = sc.hlasky.filter(h => h.zivot > 0); }
         sc.texty = sc.texty.filter(t => t.zivot > 0);
         polohy = kresliScenu(g, sc, cas);
         // otočení: starý pohled odjede stranou a nový přijede z druhé strany (ve 3D se otáčí kamera)
