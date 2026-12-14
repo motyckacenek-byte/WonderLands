@@ -9,8 +9,8 @@
 
 import {
     HRAC, RYTIRI, UROVNE, ZBRANE, ZBROJE, TRIDY, DOVEDNOSTI, RELIKVIE, MAX_RELIKVII, KAMENY, SCHOPNOSTI,
-    BOSSOVE, BOSS_OD_VYPRAVY, TAJNE_DVERE, OBCHODNIK, UDALOSTI, SANCE_TAJNYCH_DVERI, SANCE_KORISTI,
-    XP, STROMY, efektyStromu, urovenZXp, POSLEDNI_PATRO, hloubkaPatra, bossPatra,
+    PROSTREDI, prostrediPatra, BOSSOVE, BOSS_OD_VYPRAVY, TAJNE_DVERE, OBCHODNIK, UDALOSTI, SANCE_TAJNYCH_DVERI, SANCE_KORISTI,
+    NEPRATELE, XP, STROMY, efektyStromu, urovenZXp, POSLEDNI_PATRO, hloubkaPatra, bossPatra,
     BATOH_ZAKLAD, MAX_PANOSU, PANOSI, JMENA_PANOSU, SYNERGIE, aktivniSynergie, silaRelikvie,
     RADY, VYCHOZI_RAD, LORE_UVOD, stromRytire
 } from "./data.js";
@@ -602,6 +602,7 @@ export function vytvorKobku(koren) {
         udalost("kobka-vyprava");
         if (patro > 1) postup.nejhlubsiPatro = Math.max(postup.nejhlubsiPatro || 0, patro);
         novePatro(patro);
+        oznamProstredi();
         pruzkum(patro > 1 ? `Sestupuješ rovnou do <strong>${patro}. patra</strong>. Pochodně praskají…` : "Vstupuješ do kobky. Pochodně praskají, někde v dálce kape voda… Hlavní trasu poznáš podle <strong>modrých pochodní a znaku VONDRLANDS</strong>.");
     }
 
@@ -633,8 +634,108 @@ export function vytvorKobku(koren) {
             mapa, pos: start, smer, navstiveno: [start], hotovo: [start], prosleDvere: [],
             obchodnikZde: patro % 3 === 0, anim: null
         });
+        rozmistiPatro(mapa);
         if (v.patro > (postup.nejhlubsiPatro || 0)) postup.nejhlubsiPatro = v.patro;
         ulozVypravu();
+    }
+    // Velký nápis s názvem prostředí (na začátku výpravy a každých 10 pater)
+    function oznamProstredi() {
+        const i = prostrediPatra(v.patro);
+        sc.oznameni = { horni: `${(i - 1) * 10 + 1}.–${i === PROSTREDI.length ? 111 : i * 10}. patro`, text: PROSTREDI[i - 1] };
+    }
+    // ---------- ROZMÍSTĚNÍ PŘEDMĚTŮ A NEPŘÁTEL ----------
+    // Truhly, klíče a kameny leží mimo hlavní trasu (ve slepých odbočkách, co nejdál od trasy).
+    // Skupiny nepřátel stojí v chodbách: viditelné můžeš napadnout první, skryté (záloha) tě přepadnou.
+    const sousede = (mapa, c) => [0, 1, 2, 3].map(sm => ({ sm, n: soused(mapa, c, sm) })).filter(x => x.n >= 0);
+    function vzdalenostOdTrasy(mapa) {
+        const d = new Array(mapa.w * mapa.h).fill(Infinity);
+        const fronta = [...mapa.trasa];
+        for (const c of fronta) d[c] = 0;
+        for (let i = 0; i < fronta.length; i++) {
+            for (const { n } of sousede(mapa, fronta[i])) if (d[n] === Infinity) { d[n] = d[fronta[i]] + 1; fronta.push(n); }
+        }
+        return d;
+    }
+    const velikostSkupiny = hloubka => Math.min(4, Number(vahy({ 1: 55, 2: 18 + hloubka * 0.8, 3: Math.max(0, (hloubka - 4) * 0.8), 4: Math.max(0, (hloubka - 10) * 0.5) })));
+    function rozmistiPatro(mapa) {
+        const r = Math.random;
+        const vse = [...Array(mapa.w * mapa.h).keys()];
+        const dist = vzdalenostOdTrasy(mapa);
+        const zamichat = pole => { for (let i = pole.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pole[i], pole[j]] = [pole[j], pole[i]]; } return pole; };
+        // --- předměty: jen mimo hlavní trasu, přednostně konce odboček ---
+        const mimoTrasu = vse.filter(c => dist[c] > 0 && dist[c] < Infinity && c !== mapa.start && c !== mapa.konec && !mapa.mista[c]);
+        const konceOdbocek = mimoTrasu.map(c => ({ c, w: dist[c] + (sousede(mapa, c).length === 1 ? 3 : 0) + r() * 3 })).sort((a, b) => b.w - a.w).map(x => x.c);
+        const predmety = {};
+        const truhly = 2 + (r() < 0.4 ? 1 : 0);
+        const klice = Math.max(1, truhly - 1);            // klíčů je méně než truhel – další koupíš u obchodníka
+        const kameny = 1 + (r() < 0.45 ? 1 : 0);
+        for (let i = 0; i < truhly && konceOdbocek.length; i++) predmety[konceOdbocek.shift()] = { typ: "truhla" };
+        const zbytek = zamichat(konceOdbocek);
+        for (let i = 0; i < klice && zbytek.length; i++) predmety[zbytek.shift()] = { typ: "klic" };
+        for (let i = 0; i < kameny && zbytek.length; i++) predmety[zbytek.shift()] = { typ: "kamen", druh: vahy({ zdravi: 40, sila: 20, rychlost: 20, obrana: 20 }) };
+        // --- skupiny nepřátel ---
+        const blizkoStartu = new Set([mapa.start, ...sousede(mapa, mapa.start).map(x => x.n)]);
+        for (const c of [...blizkoStartu]) for (const { n } of sousede(mapa, c)) blizkoStartu.add(n);
+        const kandidati = zamichat(vse.filter(c => !blizkoStartu.has(c) && c !== mapa.konec && !mapa.mista[c] && !predmety[c]));
+        const pocet = Math.max(3, Math.round(vse.length * 0.13));
+        const hloubka = hloubkaPatra(v.patro, 3);
+        const druhy = Object.entries(NEPRATELE).filter(([, x]) => x.od <= hloubka).map(([k]) => k);
+        const skupiny = {};
+        for (const c of kandidati) {
+            if (Object.keys(skupiny).length >= pocet) break;
+            if (sousede(mapa, c).some(({ n }) => skupiny[n])) continue;     // skupiny nestojí hned vedle sebe
+            const n = velikostSkupiny(hloubka);
+            // ve skupině bývá jeden druh, ve větších občas smíšené
+            const hlavni = nahodne(druhy);
+            skupiny[c] = { zaloha: r() < 0.3, druhy: Array.from({ length: n }, () => r() < 0.75 ? hlavni : nahodne(druhy)) };
+        }
+        v.predmety = predmety;
+        v.skupiny = skupiny;
+    }
+    // Dveře mezi dvěma políčky, kterými ještě neprošel – přes ně není vidět ani slyšet
+    const zavreneDvereMezi = (a, b) => { const d = dvereMezi(v.mapa, a, b); return d && !v.prosleDvere.includes(d); };
+    // Nepřítel číhající hned vedle hráče: záloha kdekoli, viditelná skupina jen z boku nebo zezadu
+    function najdiPrepadeni(c) {
+        for (const { sm, n } of sousede(v.mapa, c)) {
+            const sk = v.skupiny?.[n];
+            if (!sk || zavreneDvereMezi(c, n)) continue;
+            if (sk.zaloha || sm !== v.smer) return { c: n, smer: sm };
+        }
+        return null;
+    }
+    const nepratelSkupiny = sk => oslab(sk.druhy.map(d => novyNepritel(v.hloubka, Math.random, d)));
+    function bojSeSkupinou(c, prekvapeni) {
+        const sk = v.skupiny[c];
+        if (!sk) return;
+        delete v.skupiny[c];
+        ulozVypravu();
+        zacniSouboj(nepratelSkupiny(sk), { prekvapeni, bezOtoceni: true });
+    }
+    // Otočení hráče s animací; po dootočení se zavolá pak()
+    function otocitSe(smer, pak) {
+        const d = (smer - v.smer + 4) % 4;
+        if (!d) return pak();
+        sejmiSnimek();
+        v.smer = smer;
+        v.anim = { typ: d === 2 ? "zpet" : "otoceni", t: 0, d: d === 3 ? -1 : d, pak };
+    }
+    function prepadeni({ c, smer }) {
+        faze = "udalost";
+        sc.faze = "udalost"; sc.objekt = null;
+        sc.otres = 0.8;
+        text(W / 2, 46, "PŘEPADENÍ!", "#ff5a3a", true);
+        panel.innerHTML = `<p class="kobka-zprava"><strong>Přepadení!</strong> Ze tmy na tebe vyrazili nepřátelé – útočí první.</p>`;
+        otocitSe(smer, () => bojSeSkupinou(c, "nepratele"));
+    }
+    // Volno ve směru (počet políček do zdi / zavřených dveří, max. 2)
+    function volnoVeSmeru(sm) {
+        let c = v.pos, k = 0;
+        while (k < 2) {
+            const n = soused(v.mapa, c, sm);
+            if (n < 0 || zavreneDvereMezi(c, n)) break;
+            c = n; k++;
+        }
+        return k;
     }
     // Výprava se ukládá, aby hra po zavření pokračovala na stejném místě
     function ulozVypravu() {
@@ -667,9 +768,23 @@ export function vytvorKobku(koren) {
         }
         if (c === v.mapa.start && v.obchodnikZde) kontext.push(`<button class="kobka-tlacitko kobka-tlacitko--hlavni" data-akce="obchod-otevrit">🪙 Obchodovat s Vendelínem</button>`);
         if (v.mapa.mista[c] === "tajne" && !v.hotovo.includes(c)) kontext.push(`<button class="kobka-tlacitko kobka-tlacitko--zvlastni" data-akce="tajne-odemknout" ${v.klice > 0 ? "" : "disabled"}>🗝 Odemknout tajné dveře${v.klice > 0 ? "" : " (chybí klíč)"}</button>`);
+        if (v.predmety?.[c]?.typ === "truhla") kontext.push(`<button class="kobka-tlacitko kobka-tlacitko--zvlastni" data-akce="otevrit" ${v.klice > 0 ? "" : "disabled"}>🗝 Odemknout truhlu${v.klice > 0 ? "" : " (chybí klíč)"}</button>`);
+        // viditelní nepřátelé před tebou: kolik políček daleko
+        const nepritelVpred = (() => {
+            let a = c;
+            for (let k = 1; k <= 6; k++) {
+                const n = soused(v.mapa, a, v.smer);
+                if (n < 0 || zavreneDvereMezi(a, n)) return null;
+                if (v.skupiny?.[n] && !v.skupiny[n].zaloha) return { k, n, pocet: v.skupiny[n].druhy.length, druh: v.skupiny[n].druhy[0] };
+                a = n;
+            }
+            return null;
+        })();
+        if (nepritelVpred?.k === 1) kontext.unshift(`<button class="kobka-tlacitko kobka-tlacitko--zvlastni" data-akce="zautocit">⚔ Zaútočit první (+50 % první úder)</button>`);
+        const varovani = nepritelVpred ? `<p class="kobka-zprava kobka-varovani">⚔ ${nepritelVpred.k === 1 ? "Přímo před tebou" : `${nepritelVpred.k} políčka před tebou`} ${nepritelVpred.pocet > 1 ? `stojí skupina (${nepritelVpred.pocet})` : "stojí"}: <strong>${escapeHtml(NEPRATELE[nepritelVpred.druh]?.nazev || "nepřítel")}</strong>. Ještě tě nezaznamenali – zaútoč první (W)!</p>` : "";
         const stopa = jeZnacka(c) ? "Na zdi svítí modrá pochodeň a znak VONDRLANDS – jsi na hlavní trase." : naTrase(c) ? "Značka tu chybí, ale cesta vypadá schůdně." : "Žádnou značku tu nevidíš.";
         panel.innerHTML = `
-            ${text ? `<p class="kobka-zprava">${text}</p>` : ""}
+            ${text ? `<p class="kobka-zprava">${text}</p>` : ""}${varovani}
             <p class="kobka-pozn">${popisPatra()} · ${stopa}</p>
             <div class="kobka-pruzkum">
                 <div class="kobka-pohyb">
@@ -693,6 +808,7 @@ export function vytvorKobku(koren) {
         if (c === v.mapa.start && v.obchodnikZde) return { typ: "obchodnik" };
         if (c === v.mapa.konec && v.strazcePorazen) return null;
         if (v.mapa.mista[c] === "tajne" && !v.hotovo.includes(c)) return { typ: "dvere" };
+        if (v.predmety?.[c]?.typ === "truhla") return { typ: "truhla" };
         return null;
     }
 
@@ -701,7 +817,21 @@ export function vytvorKobku(koren) {
         if (faze !== "pruzkum" || v.anim || pozastaveno) return;
         const n = soused(v.mapa, v.pos, v.smer);
         if (n < 0) { text(W / 2, H / 2, "ZEĎ", "#aaaaaa"); return; }
+        if (v.skupiny?.[n]) return utokNaSkupinu(n);
+        sc.objekt = null;      // předmět z tohoto políčka zůstává na místě (kreslí se v dálce)
         v.anim = { typ: "krok", t: 0, cil: n, dvere: dvereMezi(v.mapa, v.pos, n) };
+    }
+    // Krok proti skupině nepřátel: když je vidíš, útočíš první (+50 % první úder).
+    // Za zavřenými dveřmi je nevidíš – dveře se otevřou a boj začne bez výhody.
+    function utokNaSkupinu(n) {
+        const dv = dvereMezi(v.mapa, v.pos, n);
+        let prekvapeni = "hrac";
+        if (dv && !v.prosleDvere.includes(dv)) {
+            v.prosleDvere.push(dv);
+            if (dv > v.dvere) { v.dvere = dv; v.hloubka = hloubkaPatra(v.patro, v.dvere); }
+            prekvapeni = v.skupiny[n].zaloha ? "nepratele" : null;
+        } else if (v.skupiny[n].zaloha) prekvapeni = "nepratele";
+        bojSeSkupinou(n, prekvapeni);
     }
     function otoc(d) {
         if (faze !== "pruzkum" || v.anim || pozastaveno) return;
@@ -722,9 +852,24 @@ export function vytvorKobku(koren) {
             }
             v.pos = a.cil;
             vstupDoBunky(noveDvere);
+        } else if (a.pak) {
+            a.pak();
         } else {
             pruzkum();
         }
+        // podržená / dopředu zmáčknutá klávesa: plynulá chůze bez zastavování
+        if (dalsiPohyb && faze === "pruzkum" && !v.anim) {
+            const k = dalsiPohyb;
+            dalsiPohyb = null;
+            provedPohyb(k);
+        }
+    }
+    let dalsiPohyb = null;
+    function provedPohyb(k) {
+        if (k === "w") return krok();
+        if (k === "a") return otoc(-1);
+        if (k === "d") return otoc(1);
+        if (k === "s") return otoc(2);
     }
     function vstupDoBunky(dvere = 0) {
         const c = v.pos;
@@ -732,29 +877,29 @@ export function vytvorKobku(koren) {
         const nove = !v.navstiveno.includes(c);
         if (nove) v.navstiveno.push(c);
         const uvod = dvere ? `Prošel/prošla jsi dveřmi ${dvere}/10. ` : "";
+        const prepad = najdiPrepadeni(c);
+        if (prepad) return prepadeni(prepad);
         if (c === v.mapa.konec) {
             if (v.strazcePorazen) return pruzkum(`${uvod}Schody dolů jsou volné.`);
             const boss = bossPatra(v.patro);
             sc.objekt = null;
             return pruzkum(`${uvod}<strong>${boss ? `${escapeHtml(boss.nazev)} hlídá schody dolů!` : "Schody dolů hlídá strážce patra."}</strong> ${boss ? (postup.bossove.includes(boss.id) ? "Znáš ho z dřívějška." : "Za jeho porážku čeká odměna do obchodu.") : "Bez boje dál nepůjdeš."}`);
         }
+        const predmet = v.predmety?.[c];
+        if (predmet) return predmetNaMiste(c, predmet, uvod);
         if (v.hotovo.includes(c)) return pruzkum(uvod);
         const misto = v.mapa.mista[c];
         if (misto) return mistoUdalost(misto);
         udalostMistnosti(uvod);
     }
+    // Nepřátelé a předměty jsou rozmístěné předem (rozmistiPatro) – prázdné políčko je jen chodba
     function udalostMistnosti(uvod = "") {
-        const typ = vahy({ nepritel: 26, truhla: 8, kamen: 6, klic: 4, nic: 56 });
-        if (typ === "nepritel") return zacniSouboj(skupina(v.hloubka));
-        if (typ === "truhla") return truhla();
-        if (typ === "kamen" || typ === "klic") return nalez(typ);
         v.hotovo.push(v.pos);
         pruzkum(uvod + nahodne(["Chodba se táhne dál…", "Pod nohama křupou kosti.", "Ze stěn kape voda.", "Ozvěna tvých kroků.", "Někde zapískala krysa.", ""]));
     }
     // Skupina nepřátel: čím hlouběji, tím častěji jich je víc (až 4). Ve skupině jsou jednotlivci slabší.
     function skupina(hloubka, max = 4) {
-        const n = Math.min(max, Number(vahy({ 1: 55, 2: 18 + hloubka * 0.8, 3: Math.max(0, (hloubka - 4) * 0.8), 4: Math.max(0, (hloubka - 10) * 0.5) })));
-        return oslab(Array.from({ length: n }, () => novyNepritel(hloubka)));
+        return oslab(Array.from({ length: Math.min(max, velikostSkupiny(hloubka)) }, () => novyNepritel(hloubka)));
     }
     // Ve skupině jsou nepřátelé slabší (ladění simulací): index = počet nepřátel
     const SKUPINA_ZIVOTY = [1, 1, 0.78, 0.62, 0.52];
@@ -787,7 +932,9 @@ export function vytvorKobku(koren) {
             return finale();
         }
         novePatro(v.patro + 1);
-        pruzkum(`⬇ Sestupuješ po točitých schodech do <strong>${v.patro}. patra</strong> (+25 % životů).${v.obchodnikZde ? " Hned u schodů má stánek <strong>Kramář Vendelín</strong>." : ""}${v.patro % 20 === 1 && v.patro > 1 ? " Kámen kolem tebe vypadá úplně jinak…" : ""}`);
+        const noveTema = v.patro % 10 === 1;
+        if (noveTema) oznamProstredi();
+        pruzkum(`⬇ Sestupuješ po točitých schodech do <strong>${v.patro}. patra</strong> (+25 % životů).${v.obchodnikZde ? " Hned u schodů má stánek <strong>Kramář Vendelín</strong>." : ""}${noveTema ? ` Vstupuješ do nového prostředí: <strong>${PROSTREDI[prostrediPatra(v.patro) - 1]}</strong>.` : ""}`);
     }
 
     // ---------- AUTOMAPA ----------
@@ -855,8 +1002,19 @@ export function vytvorKobku(koren) {
             const otevreni = v.prosleDvere.includes(b.dvereVpred) ? 0.85 : a?.typ === "krok" && k === 0 ? hladce(Math.min(1, a.t * 1.6)) * 0.85 : 0;
             dvere.push({ z: k * BUNKA + BUNKA / 2 - off, cislo: b.dvereVpred, otevreni });
         });
+        // nepřátelé a předměty v chodbě před hráčem (jen přímá linie, zavřené dveře zakryjí výhled)
+        const vzdalene = [];
+        for (let k = 1; k < seznam.length; k++) {
+            const dv = seznam[k - 1].dvereVpred;
+            if (dv && !v.prosleDvere.includes(dv) && !(a?.typ === "krok" && k === 1)) break;
+            const c = seznam[k].c, z = k * BUNKA - off;
+            const sk = v.skupiny?.[c];
+            if (sk && !sk.zaloha) vzdalene.push({ typ: "skupina", z, druhy: sk.druhy, c });
+            const pr = v.predmety?.[c];
+            if (pr) vzdalene.push({ typ: pr.typ === "kamen" ? `kamen-${pr.druh}` : pr.typ, z: Math.max(1.5, z), predmet: true });
+        }
         return {
-            bunky, konecZ, dvere, posun: souradnice * BUNKA + off, patro: v.patro, tajneVpred: posledni && !posledni.vpred && v.mapa.mista[posledni.c] === "tajne" && !v.hotovo.includes(posledni.c),
+            bunky, konecZ, dvere, vzdalene, posun: souradnice * BUNKA + off, patro: v.patro, tajneVpred: posledni && !posledni.vpred && v.mapa.mista[posledni.c] === "tajne" && !v.hotovo.includes(posledni.c),
             // pro 3D svět: celé bludiště a poloha hráče
             svet: { mapa: v.mapa, pos: v.pos, smer: v.smer, anim: v.anim, prosleDvere: v.prosleDvere, hotovo: v.hotovo }
         };
@@ -876,9 +1034,10 @@ export function vytvorKobku(koren) {
         return {
             druh: "rytir", sprite: "cerny-rytir", varianta: "boss", boss: b.id, finale: true,
             // odraz má tvé vybavení; aby šel porazit, má o něco víc životů, ale slabší ruku
-            nazev: "Tvůj odraz", hp: Math.round(v.maxhp * 1.4), maxhp: Math.round(v.maxhp * 1.4),
-            dmg: [st.dmg[0] * 0.6, st.dmg[1] * 0.6], iniciativa: st.iniciativa, uhyb: Math.min(30, st.uhyb), obrana: st.obrana,
-            schopnosti: ["krvaceni", "privolani"], zlato: 500
+            nazev: "Tvůj odraz", hp: Math.round(v.maxhp * 1.8), maxhp: Math.round(v.maxhp * 1.8),
+            dmg: [st.dmg[0] * 0.7, st.dmg[1] * 0.7], iniciativa: st.iniciativa, uhyb: Math.min(30, st.uhyb), obrana: st.obrana,
+            schopnosti: ["krvaceni", "privolani"], zlato: 500,
+            faze: 1, fazeMax: 3   // zuřivost a drtivé údery jako ostatní bossové
         };
     }
     function konecHry() {
@@ -958,7 +1117,12 @@ export function vytvorKobku(koren) {
     }
 
     // ---------- NÁLEZY ----------
-    function nalez(co) {
+    function predmetNaMiste(c, pr, uvod = "") {
+        if (pr.typ === "truhla") return truhla(uvod);
+        delete v.predmety[c];
+        nalez(pr.typ, pr.druh);
+    }
+    function nalez(co, druhKamene = null) {
         faze = "udalost";
         sc.faze = "udalost";
         if (co === "klic") {
@@ -967,7 +1131,7 @@ export function vytvorKobku(koren) {
             panel.innerHTML = `<p class="kobka-zprava">Na zemi leží rezavý <strong>klíč</strong>. Kdo ví, co odemyká…</p>
                 <button class="kobka-tlacitko" data-akce="dal">Pokračovat</button>`;
         } else {
-            const druh = vahy({ zdravi: 40, sila: 20, rychlost: 20, obrana: 20 });
+            const druh = druhKamene || vahy({ zdravi: 40, sila: 20, rychlost: 20, obrana: 20 });
             sc.objekt = { typ: "kamen", barva: BARVY_KAMENU[druh], druh };
             v.kameny[druh]++;
             panel.innerHTML = `<p class="kobka-zprava">Našel/a jsi <strong>${KAMENY[druh].nazev}</strong>. ${KAMENY[druh].popis} Použiješ ho kliknutím nahoře (i v souboji, nestojí tah).</p>
@@ -975,12 +1139,17 @@ export function vytvorKobku(koren) {
         }
         vykresliHud();
     }
-    function truhla() {
+    // Truhla jde otevřít jen klíčem; bez klíče zůstane na místě a můžeš se pro ni vrátit
+    function truhla(uvod = "") {
         faze = "udalost";
         sc.faze = "udalost";
         sc.objekt = { typ: "truhla" };
-        panel.innerHTML = `<p class="kobka-zprava">V koutě stojí <strong>truhla</strong>.</p>
-            <button class="kobka-tlacitko kobka-tlacitko--hlavni" data-akce="otevrit">Otevřít</button>`;
+        const poklad = v.predmety?.[v.pos]?.poklad;
+        panel.innerHTML = `<p class="kobka-zprava">${uvod}${poklad ? "Okovaná truhla pokladnice" : "V koutě stojí <strong>truhla</strong>"} – je zamčená. ${v.klice > 0 ? `Máš klíč (${v.klice}).` : "Nemáš klíč. Najdi ho v odbočkách nebo kup u obchodníka a vrať se."}</p>
+            <div class="kobka-volby">
+                <button class="kobka-tlacitko kobka-tlacitko--hlavni" data-akce="otevrit" ${v.klice > 0 ? "" : "disabled"}>🗝 Odemknout klíčem</button>
+                <button class="kobka-tlacitko" data-akce="dal">Nechat být</button>
+            </div>`;
         vykresliHud();
     }
     function ukazKorist(vec, uvod, dalsi = "dal") {
@@ -997,29 +1166,64 @@ export function vytvorKobku(koren) {
     }
 
     // ---------- OBCHODNÍK ----------
-    function obchodnik() {
-        faze = "obchod";
-        sc.faze = "udalost";
-        sc.objekt = { typ: "obchodnik" };
+    // Stav obchodníka v rámci výpravy: cena obměny (roll) a vylepšení se zdvojnásobuje
+    // a přenáší se k dalším obchodníkům až do konce výpravy.
+    function stavObchodu() {
+        if (!v.obchod) v.obchod = { roll: OBCHODNIK.roll, vylepseni: OBCHODNIK.vylepseni, uroven: 0 };
+        return v.obchod;
+    }
+    // Nabídka podle úrovně obchodníka: víc věcí, vyšší kvalita, častěji relikvie
+    function sestavNabidku() {
+        const ur = Math.min(OBCHODNIK.maxUroven, stavObchodu().uroven);
         const nabidka = [];
         for (const k of [vahy({ zdravi: 50, sila: 17, rychlost: 16, obrana: 17 }), vahy({ zdravi: 30, sila: 24, rychlost: 23, obrana: 23 })]) {
             nabidka.push({ id: noveId(), typ: "kamen", kamen: k, cena: OBCHODNIK.ceny.kamen, nazev: KAMENY[k].nazev, popis: KAMENY[k].popis });
         }
-        nabidka.push({ id: noveId(), typ: "klic", cena: OBCHODNIK.ceny.klic, nazev: "Rezavý klíč", popis: "Odemkne tajné dveře." });
-        for (let i = 0; i < 2; i++) {
-            const vec = novaVec(v.hloubka, { bonus: 8, druh: vahy({ zbran: 55, zbroj: 45 }) });
+        nabidka.push({ id: noveId(), typ: "klic", cena: OBCHODNIK.ceny.klic, nazev: "Rezavý klíč", popis: "Odemkne truhlu nebo tajné dveře." });
+        for (let i = 0; i < 2 + ur; i++) {
+            const vec = novaVec(v.hloubka, { bonus: 8 + ur * 8, druh: vahy({ zbran: 55, zbroj: 45 }), minUroven: Math.min(4, ur) });
             nabidka.push({ id: vec.id, typ: "vec", vec, cena: OBCHODNIK.cenaVeci(vec.uroven) });
         }
-        if (Math.random() < 0.3) {
+        if (Math.random() < 0.3 + ur * 0.15) {
             const vec = novaVec(v.hloubka, { druh: "relikvie" });
             nabidka.push({ id: vec.id, typ: "vec", vec, cena: OBCHODNIK.ceny.relikvie });
         }
         // Astroláb zeměměřiče (mapa) – u obchodníka vždy, za pevnou cenu
         const astrolab = { id: noveId(), druh: "relikvie", typ: "mapa", uroven: 4, vzhled: Math.floor(Math.random() * 1e9) };
         nabidka.push({ id: astrolab.id, typ: "vec", vec: astrolab, cena: OBCHODNIK.ceny.mapa, pevnaCena: true, mapa: true });
-        obchod = { nabidka, zalozka: "koupit" };
+        return nabidka;
+    }
+    function obchodnik() {
+        faze = "obchod";
+        sc.faze = "udalost";
+        sc.objekt = { typ: "obchodnik" };
+        stavObchodu();
+        // nabídka se pamatuje pro toto patro (znovuotevření obchodu ji neobmění zadarmo)
+        if (!v.nabidkaObchodu || v.nabidkaObchodu.patro !== v.patro) v.nabidkaObchodu = { patro: v.patro, polozky: sestavNabidku() };
+        obchod = { nabidka: v.nabidkaObchodu.polozky, zalozka: "koupit" };
         udalost("kobka-obchodnik");
         vykresliObchod();
+    }
+    function obmenitZbozi() {
+        const st = stavObchodu();
+        if (postup.zlato < st.roll) return;
+        postup.zlato -= st.roll;
+        st.roll *= 2;
+        v.nabidkaObchodu = { patro: v.patro, polozky: sestavNabidku() };
+        obchod.nabidka = v.nabidkaObchodu.polozky;
+        ulozPostup(postup); ulozVypravu();
+        vykresliObchod("„Tak se podívej, co mám ještě vzadu na voze…“");
+    }
+    function vylepsitObchodnika() {
+        const st = stavObchodu();
+        if (postup.zlato < st.vylepseni || st.uroven >= OBCHODNIK.maxUroven) return;
+        postup.zlato -= st.vylepseni;
+        st.vylepseni *= 2;
+        st.uroven++;
+        v.nabidkaObchodu = { patro: v.patro, polozky: sestavNabidku() };
+        obchod.nabidka = v.nabidkaObchodu.polozky;
+        ulozPostup(postup); ulozVypravu();
+        vykresliObchod(`„Díky za investici! Teď vozím lepší zboží (úroveň ${st.uroven}).“`);
     }
     function vykresliObchod(zprava = "") {
         const vyb = vybaveneId();
@@ -1031,6 +1235,11 @@ export function vytvorKobku(koren) {
                 <button class="${obchod.zalozka === "prodat" ? "aktivni" : ""}" data-akce="obchod-zalozka" data-z="prodat">Prodat (${naProdej.length})</button>
                 <button data-akce="dal">Odejít ›</button>
             </div>
+            ${(() => { const st = stavObchodu(); const max = st.uroven >= OBCHODNIK.maxUroven; return `<div class="kobka-obchod-sluzby">
+                <button class="kobka-tlacitko" data-akce="obchod-roll" ${postup.zlato < st.roll ? "disabled" : ""} title="Obmění zboží v nabídce. Každá další obměna stojí dvakrát víc (i u dalších obchodníků).">🎲 Obměnit zboží · ${ikona("zlato", "Zlato")} ${st.roll}</button>
+                <button class="kobka-tlacitko" data-akce="obchod-vylepsit" ${postup.zlato < st.vylepseni || max ? "disabled" : ""} title="Víc věcí v nabídce, lepší kvalita a častěji relikvie. Každé další vylepšení stojí dvakrát víc.">⬆ ${max ? "Obchodník je na nejvyšší úrovni" : `Vylepšit obchodníka (úr. ${st.uroven} → ${st.uroven + 1}) · ${ikona("zlato", "Zlato")} ${st.vylepseni}`}</button>
+                <span class="kobka-pozn">Úroveň obchodníka: <strong>${st.uroven}</strong>/${OBCHODNIK.maxUroven}</span>
+            </div>`; })()}
             <div class="kobka-obchod">
                 ${obchod.zalozka === "koupit"
                     ? (obchod.nabidka.length ? obchod.nabidka.map(o => {
@@ -1054,6 +1263,7 @@ export function vytvorKobku(koren) {
         postup.zlato -= cenaPo(o);
         // Astroláb zůstává v nabídce (dá se koupit znovu, když ho prodáš nebo spálíš)
         obchod.nabidka = o.mapa ? obchod.nabidka.map(x => x === o ? { ...o, id: noveId(), vec: { ...o.vec, id: noveId() } } : x) : obchod.nabidka.filter(x => x !== o);
+        if (v.nabidkaObchodu) v.nabidkaObchodu.polozky = obchod.nabidka;
         if (o.typ === "kamen") v.kameny[o.kamen]++;
         if (o.typ === "klic") v.klice++;
         if (o.typ === "vec") doBatohu(o.vec);
@@ -1124,16 +1334,27 @@ export function vytvorKobku(koren) {
         };
     }
 
-    async function zacniSouboj(nepratele) {
+    async function zacniSouboj(nepratele, moznosti = {}) {
+        // boj bez daného směru (strážce, doupě…): když stojíš čelem ke zdi, otoč se do volné chodby –
+        // natočení je skutečné, po boji už se nic samo nevrací
+        if (!moznosti.bezOtoceni && v?.mapa && !v.anim && volnoVeSmeru(v.smer) === 0) {
+            const nej = [1, 3, 2].map(d => (v.smer + d) % 4).sort((a, b) => volnoVeSmeru(b) - volnoVeSmeru(a))[0];
+            if (volnoVeSmeru(nej) > 0) {
+                faze = "udalost";
+                return otocitSe(nej, () => zacniSouboj(nepratele, { ...moznosti, bezOtoceni: true }));
+            }
+        }
         faze = "souboj";
         sc.faze = "souboj"; sc.objekt = null; sc.volby = null;
         log = [];
-        s = vytvorSouboj(hracDoSouboje(), nepratele, Math.random, n => novyPrivolany(n, v.hloubka));
+        s = vytvorSouboj(hracDoSouboje(), nepratele, Math.random, n => novyPrivolany(n, v.hloubka), { prekvapeni: moznosti.prekvapeni });
         const tento = s;
         sc.nepratele = s.nepratele;
         cil = s.nepratele[0].id;
         const prvni = s.nepratele[0];
         zapis(prvni.boss ? `<strong>${escapeHtml(prvni.nazev)}</strong> ti zastoupil cestu!` : `Pozor! <strong>${escapeHtml(prvni.nazev)}</strong>!`);
+        if (moznosti.prekvapeni === "hrac") { zapis("Zaútočil/a jsi první – <strong>první úder +50 %</strong>."); text(W / 2, 46, "PRVNÍ ÚDER!", "#ffd27a", true); }
+        if (moznosti.prekvapeni === "nepratele") zapis("<strong>Přepadení!</strong> Nepřátelé jednají jako první.");
         if (prvni.boss) udalost("kobka-boss-souboj");
         vykresliSouboj();
         await prehraj(zacatekSouboje(s));
@@ -1252,6 +1473,12 @@ export function vytvorKobku(koren) {
                 zapis(`Použil/a jsi <strong>${DOVEDNOSTI[u.dovednost].nazev}</strong>.`);
             } else if (u.typ === "text") {
                 text(W / 2, H - 90, u.text, "#e0b040", true);
+            } else if (u.typ === "faze") {
+                // fáze bosse: zuřivost / poslední vzdor / nabíjení drtivého úderu
+                text(W / 2, 82, u.text, "#ff6a3a", true);
+                zapis(u.zapis);
+                sc.otres = Math.max(sc.otres || 0, 0.6);
+                await pauza(600);
             } else if (u.typ === "omracen") {
                 const p = polohaCile(u.kdo);
                 text(p.x, p.y, "OMRÁČEN", "#c084fc");
@@ -1374,10 +1601,10 @@ export function vytvorKobku(koren) {
         if (hlavni.boss) { v.strazcePorazen = true; return vyhraNadBossem(hlavni, vraceni, zlato); }
         if (v.pokladStraz) {
             v.pokladStraz = false;
-            const extra = 25 + Math.round(Math.random() * 25 + v.hloubka * 1.5);
-            postup.zlato += extra;
-            sc.objekt = { typ: "truhla" };
-            return ukazKorist(novaVec(v.hloubka, { bonus: 18, minUroven: 2 }), `${vraceni}Stráž padla! V pokladnici je 🪙 ${zlato + extra} a:`);
+            v.predmety = v.predmety || {};
+            v.predmety[v.pos] = { typ: "truhla", poklad: true };
+            if (!v.hotovo.includes(v.pos)) v.hotovo.push(v.pos);
+            return truhla(`${vraceni}Stráž padla (+🪙 ${zlato}). `);
         }
         if (Math.random() < SANCE_KORISTI) {
             return ukazKorist(novaVec(v.hloubka), `${vraceni}<strong>${escapeHtml(hlavni.nazev)}</strong> padl/a. +🪙 ${zlato}. Něco upustil/a:`);
@@ -1582,10 +1809,20 @@ export function vytvorKobku(koren) {
         if (a === "tajne-odemknout") { if (v.klice > 0) return tajneDvere(); return; }
         if (a === "mapa") { ukazMapu = !ukazMapu; return vykresliMapu(); }
         if (a === "otevrit") {
-            const zlato = 5 + Math.round(Math.random() * 10 + v.hloubka * 0.5);
+            const pr = v.predmety?.[v.pos];
+            if (!pr || pr.typ !== "truhla" || v.klice <= 0) return;
+            v.klice--;
+            delete v.predmety[v.pos];
+            if (pr.poklad) {
+                const zlato = 30 + Math.round(Math.random() * 25 + v.hloubka * 1.5);
+                postup.zlato += zlato;
+                return ukazKorist(novaVec(v.hloubka, { bonus: 18, minUroven: 2 }), `Klíč cvakl a víko pokladnice se zvedá: 🪙 ${zlato} a:`);
+            }
+            const zlato = 8 + Math.round(Math.random() * 12 + v.hloubka * 0.6);
             postup.zlato += zlato;
-            return ukazKorist(novaVec(v.hloubka, { bonus: 4 }), `V truhle je 🪙 ${zlato} a:`);
+            return ukazKorist(novaVec(v.hloubka, { bonus: 8 }), `Klíč cvakl. V truhle je 🪙 ${zlato} a:`);
         }
+        if (a === "zautocit") { const n = soused(v.mapa, v.pos, v.smer); if (faze === "pruzkum" && v.skupiny?.[n]) utokNaSkupinu(n); return; }
         if (a === "po-dverich") return poDverich();
         if (a === "boss-za-dvermi") return zacniSouboj([novyBoss(v.bossZaDvermi, v.hloubka, postup.bossove.length)]);
         if (a === "kamen") return pouzijKamen(t.dataset.kamen);
@@ -1593,6 +1830,8 @@ export function vytvorKobku(koren) {
         if (a === "dovednost") return akceHrace(t.dataset.id);
         if (a === "obchod-zalozka") { obchod.zalozka = t.dataset.z; return vykresliObchod(); }
         if (a === "koupit") return koupit(t.dataset.id);
+        if (a === "obchod-roll") return obmenitZbozi();
+        if (a === "obchod-vylepsit") return vylepsitObchodnika();
         if (a === "prodat") return prodat(t.dataset.vec);
         if (a === "vybavit" || a === "vybavit-nove") {
             const vec = postup.batoh.find(x => x.id === t.dataset.vec);
@@ -1654,6 +1893,11 @@ export function vytvorKobku(koren) {
             if (!modal.hidden) return zavriBatoh();
             if (postup?.rytir && faze !== "vyber-rytire") return otevriBatoh();
             return;
+        }
+        if (faze === "pruzkum" && modal.hidden && v?.anim) {
+            // během kroku / otáčení si klávesu zapamatuj – provede se hned po dokončení animace
+            const k = { w: "w", arrowup: "w", a: "a", arrowleft: "a", d: "d", arrowright: "d", s: "s", arrowdown: "s" }[e.key.toLowerCase()];
+            if (k) { e.preventDefault(); dalsiPohyb = k; return; }
         }
         if (faze === "pruzkum" && modal.hidden) {
             const k = e.key.toLowerCase();

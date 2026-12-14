@@ -31,19 +31,27 @@ const TL_RAMU = 0.3;      // tloušťka kamenného rámu dveří
 // 2D projekce (scena.js): W × H logických pixelů, střed CX, CY, ohnisko F
 const W = 400, H = 225, CX = 200, CY = 98, F = 150;
 
-// Nálada prostředí podle sady (každých 20 pater): barva mlhy, odstín povrchů, barva pochodní a hustota mlhy
-const NALADA = [
+// Témata prostředí – mění se každých 10 pater (1–10, 11–20, …, 101–111).
+// Složka s ručně malovanými texturami, barva mlhy, odstín povrchů, barva pochodní, lucerny a okolního světla.
+export const TEMATA = [
     null,
-    { mlha: 0x07050a, zed: 0xffffff, podlaha: 0xf2e8dc, strop: 0xd8ccc0, pochoden: 0xff9a45, lucerna: 0xffb46a, okoli: 0x3a2a20 },
-    { mlha: 0x050806, zed: 0xe4ecd8, podlaha: 0xe0e6cc, strop: 0xc8d0b8, pochoden: 0xffa050, lucerna: 0xffbe78, okoli: 0x24301c },
-    { mlha: 0x05060a, zed: 0xc8cedc, podlaha: 0xc0c6d4, strop: 0xa8aebc, pochoden: 0xe8c890, lucerna: 0xf0d4a0, okoli: 0x1c2232 },
-    { mlha: 0x0c0403, zed: 0xffc8b0, podlaha: 0xffb898, strop: 0xd09080, pochoden: 0xff6a28, lucerna: 0xffa060, okoli: 0x401408 },
-    { mlha: 0x04070c, zed: 0x7f98c4, podlaha: 0xa4b8d8, strop: 0x7088b0, pochoden: 0x96c8ff, lucerna: 0xd8e8ff, okoli: 0x142640 },
-    { mlha: 0x07040c, zed: 0x9c88c0, podlaha: 0x9080b0, strop: 0x786890, pochoden: 0xc08cff, lucerna: 0xe0c0ff, okoli: 0x24123c }
+    { nazev: "Hradní sklepení",   slozka: "sada1",           mlha: 0x07050a, zed: 0xffffff, podlaha: 0xf2e8dc, strop: 0xd8ccc0, pochoden: 0xff9a45, lucerna: 0xffb46a, okoli: 0x3a2a20 },
+    { nazev: "Mechové jeskyně",   slozka: "tema02_mech",     mlha: 0x050806, zed: 0xf0f6e4, podlaha: 0xeef2dc, strop: 0xd8e0c8, pochoden: 0xffa050, lucerna: 0xffbe78, okoli: 0x24301c },
+    { nazev: "Krypta",            slozka: "tema03_krypta",   mlha: 0x05060a, zed: 0xd8deea, podlaha: 0xd0d6e2, strop: 0xb8bece, pochoden: 0xe8c890, lucerna: 0xf0d4a0, okoli: 0x1c2232 },
+    { nazev: "Stoky",             slozka: "tema04_stoky",    mlha: 0x050805, zed: 0xe0ead0, podlaha: 0xd8e4c4, strop: 0xc0ccb0, pochoden: 0xd8e070, lucerna: 0xf0e8a0, okoli: 0x1c2a14 },
+    { nazev: "Výhně",             slozka: "tema05_kovarny",  mlha: 0x0c0403, zed: 0xffe0d0, podlaha: 0xffffff, strop: 0xe0b0a0, pochoden: 0xff6a28, lucerna: 0xffa060, okoli: 0x401408 },
+    { nazev: "Opuštěné doly",     slozka: "tema06_doly",     mlha: 0x080604, zed: 0xf6eadc, podlaha: 0xf0e4d0, strop: 0xe0d0bc, pochoden: 0xffb060, lucerna: 0xffc080, okoli: 0x302214 },
+    { nazev: "Ledové síně",       slozka: "tema07_led",      mlha: 0x04070c, zed: 0xd8e8ff, podlaha: 0xe4eeff, strop: 0xc8dcf4, pochoden: 0x96c8ff, lucerna: 0xd8e8ff, okoli: 0x142640 },
+    { nazev: "Houbová hlubina",   slozka: "tema08_houby",    mlha: 0x06040a, zed: 0xf0e8ff, podlaha: 0xe8f4e8, strop: 0xe0d4f4, pochoden: 0x7ef0c8, lucerna: 0xc8ffe8, okoli: 0x1a2430 },
+    { nazev: "Písečná hrobka",    slozka: "tema09_hrobka",   mlha: 0x0a0704, zed: 0xf4e8d0, podlaha: 0xf0e4c8, strop: 0xe0d0b4, pochoden: 0xffb44a, lucerna: 0xffcc80, okoli: 0x3a2a14 },
+    { nazev: "Obsidiánový chrám", slozka: "tema10_obsidian", mlha: 0x05030a, zed: 0xe8e0ff, podlaha: 0xf0e8ff, strop: 0xf0e0ff, pochoden: 0xc08cff, lucerna: 0xe0c0ff, okoli: 0x24123c },
+    { nazev: "Propast",           slozka: "tema11_propast",  mlha: 0x04020a, zed: 0xe0d4ff, podlaha: 0xd8ccf4, strop: 0xf0e0ff, pochoden: 0xa070ff, lucerna: 0xd8b8ff, okoli: 0x1c0c34 }
 ];
+const NALADA = TEMATA;
+export const POCET_TEMAT = TEMATA.length - 1;
 
 const hladce = t => t * t * (3 - 2 * t);
-const sadaPatra = patro => Math.min(6, Math.floor(((patro || 1) - 1) / 20) + 1);
+export const sadaPatra = patro => Math.min(POCET_TEMAT, Math.floor(((patro || 1) - 1) / 10) + 1);
 
 // ---------- POMOCNÉ GEOMETRIE ----------
 // Sloučí geometrie (už posunuté na místo) do jedné – celé patro je pak jen pár vykreslení
@@ -266,6 +274,13 @@ export function vytvorSvet3D(platno) {
     const matDvere = new MeshStandardMaterial({ roughness: 0.8, metalness: 0, color: 0x6a4a30 });   // po načtení textury mírně ztlumená barva
     const matZelezo = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.7, color: 0x2c2824 });
     const matDrevo = new MeshStandardMaterial({ roughness: 0.9, metalness: 0, color: 0x4a3020 });
+    // ručně malované pochodně (oranžová = běžná, modrá = značka hlavní trasy); obrázek je zároveň jemně svítící
+    const malovanaPochoden = soubor => {
+        const tex = nacitac.load(`../../img/kobka/3d/${soubor}.webp`);
+        tex.colorSpace = SRGBColorSpace;
+        return new MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.3, transparent: true, alphaTest: 0.35, roughness: 0.85, metalness: 0 });
+    };
+    const matPochoden = malovanaPochoden("pochoden"), matPochodenModra = malovanaPochoden("pochoden-modra");
     const matTma = new MeshBasicMaterial({ color: 0x000000 });
     const matZnak = new MeshBasicMaterial({ map: texZnak, transparent: true, blending: AdditiveBlending, depthWrite: false, fog: false });
     const matZamek = new MeshBasicMaterial({ map: texZamek, transparent: true, blending: AdditiveBlending, depthWrite: false });
@@ -285,8 +300,8 @@ export function vytvorSvet3D(platno) {
         if (sady[sada]) return sady[sada];
         const s = sady[sada] = { zbyva: 6, hotovo: false };
         for (const j of ["zed", "podlaha", "strop"]) {
-            nactiTexturu(`../../img/kobka/3d/sada${sada}/${j}_barva.jpg`, true, s, `${j}_barva`);
-            nactiTexturu(`../../img/kobka/3d/sada${sada}/${j}_normala.jpg`, false, s, `${j}_normala`);
+            nactiTexturu(`../../img/kobka/3d/${NALADA[sada].slozka}/${j}_barva.jpg`, true, s, `${j}_barva`);
+            nactiTexturu(`../../img/kobka/3d/${NALADA[sada].slozka}/${j}_normala.jpg`, false, s, `${j}_normala`);
         }
         return s;
     }
@@ -319,13 +334,13 @@ export function vytvorSvet3D(platno) {
                 m.needsUpdate = true;
             }
         }
-        // další sadu načti dopředu (patro 19, 39, …)
-        if (sada < 6) sadaTextur(sada + 1);
+        // další téma načti dopředu (patro 9, 19, …)
+        if (sada < POCET_TEMAT) sadaTextur(sada + 1);
         if (dvereTex.hotovo && !dvereNasazeny) {
             dvereNasazeny = true;
             matDvere.map = dvereTex.barva || null;
             matDvere.normalMap = dvereTex.normala || null;
-            matDvere.color.setHex(0xd2c4b6);
+            matDvere.color.setHex(0xe8dccc);
             matDvere.needsUpdate = true;
         }
     }
@@ -348,7 +363,7 @@ export function vytvorSvet3D(platno) {
     function postavPatro(mapa) {
         zrusSvet();
         const skupina = new Group();
-        const zdi = [], podlahy = [], stropy = [], zelezo = [], drevo = [], tma = [];
+        const zdi = [], podlahy = [], stropy = [], zelezo = [], drevo = [], tma = [], plochyPochodni = [], plochyModrych = [];
         const pochodne = [], modre = [], zamky = [], dvere = [];
         const otevrenaHrana = (c, s) => otevreno(mapa, c % mapa.w, Math.floor(c / mapa.w), s);
         const stred = c => [(c % mapa.w) * B, Math.floor(c / mapa.w) * B];
@@ -392,7 +407,7 @@ export function vytvorSvet3D(platno) {
             if ((jeZnacka || maPochoden) && zavrene.length) {
                 const s = zavrene[(c * 5 + (mapa.seme >>> 3)) % zavrene.length];
                 const posunX = jeZnacka ? -0.42 : 0.35;
-                pridejPochoden(s, x, z, posunX, jeZnacka, zelezo, drevo, skupina, jeZnacka ? modre : pochodne);
+                pridejPochoden(s, x, z, posunX, jeZnacka, jeZnacka ? plochyModrych : plochyPochodni, skupina, jeZnacka ? modre : pochodne);
                 if (jeZnacka) {
                     const znak = new Mesh(new PlaneGeometry(0.34, 0.34), matZnak);
                     znak.position.set(0.22, 1.08, -B / 2 + 0.02);
@@ -454,13 +469,8 @@ export function vytvorSvet3D(platno) {
             const kridla = [-1, 1].map(strana => {
                 const pant = new Group();
                 pant.position.set(strana * OTVOR, 0, 0);
+                // ručně malované dveře – kování je přímo v textuře
                 pant.add(new Mesh(geometrieKridla(strana), matDvere));
-                // železné kování
-                for (const y of [0.25, ROVNE + 0.1]) {
-                    const pas = new Mesh(new BoxGeometry(OTVOR * 0.85, 0.05, 0.09), matZelezo);
-                    pas.position.set(-strana * OTVOR * 0.45, y, 0);
-                    pant.add(pas);
-                }
                 obal.add(pant);
                 return pant;
             });
@@ -480,7 +490,7 @@ export function vytvorSvet3D(platno) {
             dvere.push({ cislo, a, b, ex, ez, vodorovne, kridla, strana: mistniZ >= 0 ? 1 : -1, otevreni: -1 });
         }
 
-        for (const [geos, mat] of [[zdi, matPovrch.zed], [podlahy, matPovrch.podlaha], [stropy, matPovrch.strop], [zelezo, matZelezo], [drevo, matDrevo], [tma, matTma]]) {
+        for (const [geos, mat] of [[zdi, matPovrch.zed], [podlahy, matPovrch.podlaha], [stropy, matPovrch.strop], [zelezo, matZelezo], [drevo, matDrevo], [tma, matTma], [plochyPochodni, matPochoden], [plochyModrych, matPochodenModra]]) {
             const g = slouc(geos);
             if (g) skupina.add(new Mesh(g, mat));
         }
@@ -533,32 +543,32 @@ export function vytvorSvet3D(platno) {
     }
 
     // Pochodeň na zdi s: železný držák, dřevěná násada, plamen (sprite) a záře
-    function pridejPochoden(s, x, z, posunX, modra, zelezo, drevo, skupina, seznam) {
+    function pridejPochoden(s, x, z, posunX, modra, plochy, skupina, seznam) {
         const zedZ = -B / 2;
-        const drzak = new BoxGeometry(0.05, 0.05, 0.16);
-        drzak.translate(posunX, 0.92, zedZ + 0.08);
-        zelezo.push(naMisto(drzak, s, x, z));
-        const kruh = new CylinderGeometry(0.045, 0.045, 0.04, 10, 1, true);
-        kruh.translate(posunX, 0.95, zedZ + 0.16);
-        zelezo.push(naMisto(kruh, s, x, z));
-        const nasada = new CylinderGeometry(0.03, 0.022, 0.34, 8);
-        nasada.rotateX(0.32).translate(posunX, 1.0, zedZ + 0.15);
-        drevo.push(naMisto(nasada, s, x, z));
+        // malovaná pochodeň s držákem na zdi (obrázek 141 × 360 px)
+        const plocha = new PlaneGeometry(0.2, 0.51);
+        plocha.translate(posunX, 1.035, zedZ + 0.025);
+        plochy.push(naMisto(plocha, s, x, z));
         // poloha plamene ve světě
-        const lx = posunX, lz = zedZ + 0.2;
+        const lx = posunX, lz = zedZ + 0.06;
         const uhel = -s * Math.PI / 2;
         const wx = x + lx * Math.cos(uhel) + lz * Math.sin(uhel);
         const wz = z - lx * Math.sin(uhel) + lz * Math.cos(uhel);
         const barva = modra ? 0x58b8ff : NALADA[aktSada || 1].pochoden;
         const plamen = new Sprite(new SpriteMaterial({ map: texPlamen, color: barva, blending: AdditiveBlending, depthWrite: false, transparent: true }));
-        plamen.position.set(wx, 1.27, wz);
-        plamen.scale.set(0.17, 0.3, 1);
+        // živý plamínek přes malovaný oheň (mihotání)
+        plamen.material.opacity = 0.55;
+        plamen.position.set(wx, 1.22, wz);
+        plamen.scale.set(0.12, 0.2, 1);
         const zare = new Sprite(new SpriteMaterial({ map: texZare, color: barva, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.45 }));
         zare.position.set(wx, 1.24, wz);
         zare.scale.set(0.9, 0.9, 1);
         plamen.material.userData.vlastni = zare.material.userData.vlastni = true;
         skupina.add(plamen, zare);
-        seznam.push({ x: wx, z: wz, plamen, zare, faze: (wx * 3.1 + wz * 1.7) % 6.28 });
+        // světlo trochu před zdí, ať zeď nemá přepálenou skvrnu
+        const sz = zedZ + 0.22;
+        const svx = x + lx * Math.cos(uhel) + sz * Math.sin(uhel), svz = z - lx * Math.sin(uhel) + sz * Math.cos(uhel);
+        seznam.push({ x: svx, z: svz, plamen, zare, faze: (wx * 3.1 + wz * 1.7) % 6.28 });
     }
 
     // ---------- VYKRESLENÍ SNÍMKU ----------
@@ -594,8 +604,7 @@ export function vytvorSvet3D(platno) {
         }
         return d;
     }
-    // V souboji se kamera natočí do nejdelší volné chodby, ať nepřátelé nestojí ve zdi
-    let odchylka = 0, posledniCas = 0;
+    let posledniCas = 0;
 
     let zobrazeno = false;
     function zobraz(ano) {
@@ -635,19 +644,8 @@ export function vytvorSvet3D(platno) {
         const dt = Math.min(0.1, Math.max(0, (cas - posledniCas) / 1000));
         posledniCas = cas;
         hlidejVykon(dt);
-        let cil = 0, volno = volnaHloubka(m, sv.pos, sv.smer, sv.prosleDvere);
-        if (stav?.nepratele?.length && !a) {
-            let nej = sv.smer, nejVolno = volno;
-            for (const d of [0, 1, -1, 2]) {
-                const s = (sv.smer + d + 4) % 4, h = volnaHloubka(m, sv.pos, s, sv.prosleDvere);
-                if (h > nejVolno + 0.01) { nej = s; nejVolno = h; }
-            }
-            cil = ((nej - sv.smer + 4) % 4 + 1) % 4 - 1;   // -1, 0, 1, 2
-            volno = nejVolno;
-        }
-        odchylka += (cil - odchylka) * Math.min(1, dt * 5);
-        if (Math.abs(cil - odchylka) < 0.002) odchylka = cil;
-        smer += odchylka;
+        // hráč se k nepřátelům otáčí doopravdy (hra.js), kamera se tedy nikam sama nestáčí ani nevrací
+        const volno = volnaHloubka(m, sv.pos, sv.smer, sv.prosleDvere);
         const dech = Math.sin(cas / 900) * 0.006;
         kamera.position.set(cx, OKO + kyv + dech, cz);
         const otres = stav?.otres || 0;
@@ -699,7 +697,7 @@ export function vytvorSvet3D(platno) {
         for (const [seznam, svetla, sila] of [[svet.pochodne, svetlaPochodni, 2.4], [svet.modre, svetlaModra, 1.1]]) {
             for (const p of seznam) {
                 const k = 1 + Math.sin(cas / 70 + p.faze * 5) * 0.12 + Math.sin(cas / 29 + p.faze) * 0.06;
-                p.plamen.scale.set(0.17 * (2 - k) * 0.95, 0.3 * k, 1);
+                p.plamen.scale.set(0.12 * (2 - k) * 0.95, 0.2 * k, 1);
                 p.zare.material.opacity = 0.32 * k;
                 p.k = k;
             }

@@ -795,3 +795,12 @@ body.kobka-otevrena { overflow: hidden; }
 @media (min-width: 801px) {
     .kobka__okno[data-faze="souboj"] .kobka-boj__cil { display: block; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 }
+
+/* Obchodník: obměna zboží a vylepšení */
+.kobka-obchod-sluzby { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.kobka-obchod-sluzby .kobka-tlacitko { padding: 6px 10px; font-size: 0.85rem; }
+/* Upozornění na nepřátele před hráčem */
+.kobka-varovani { color: #ffb08a; border-left: 3px solid #e0603a; padding-left: 8px; }
+.kobka-tlacitko:disabled, .kobka-tlacitko--hlavni:disabled, .kobka-tlacitko--zvlastni:disabled { opacity: 0.45; filter: grayscale(0.6); cursor: not-allowed; }
+.kobka-obchod-sluzby .kobka-tlacitko { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.kobka-obchod-sluzby .kobka-tlacitko img { height: 1em; width: auto; }

@@ -4,19 +4,7 @@ Staženo skriptem nastroje/kobka_polyhaven.py
 sada1/zed: https://polyhaven.com/a/castle_wall_slates
 sada1/podlaha: https://polyhaven.com/a/cobblestone_floor_05
 sada1/strop: https://polyhaven.com/a/medieval_blocks_06
-sada2/zed: https://polyhaven.com/a/mossy_rock
-sada2/podlaha: https://polyhaven.com/a/brown_mud_rocks_01
-sada2/strop: https://polyhaven.com/a/rock_wall_02
-sada3/zed: https://polyhaven.com/a/stone_brick_wall_001
-sada3/podlaha: https://polyhaven.com/a/stone_tiles_02
-sada3/strop: https://polyhaven.com/a/stone_block_wall
-sada4/zed: https://polyhaven.com/a/red_bricks_02
-sada4/podlaha: https://polyhaven.com/a/volcanic_rock_tiles
-sada4/strop: https://polyhaven.com/a/dark_rock
-sada5/zed: https://polyhaven.com/a/marble_rock_02
-sada5/podlaha: https://polyhaven.com/a/snow_02
-sada5/strop: https://polyhaven.com/a/rock_01
-sada6/zed: https://polyhaven.com/a/granite_tile_03
-sada6/podlaha: https://polyhaven.com/a/slate_floor
-sada6/strop: https://polyhaven.com/a/dark_rock_02
 dvere: https://polyhaven.com/a/rough_pine_door
+
+tema02_mech … tema11_propast, pochoden*.webp, dvere_barva.jpg: ručně malované v Google Flow (VONDRLANDS),
+rozřezané na navazující dlaždice; normálové mapy dopočítané z jasu.

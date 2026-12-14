@@ -17,8 +17,10 @@ const sance = (procent, r) => r() * 100 < procent;
  *         talenty: [ID dovedností ze stromu], posledniDechPouzit, panosi: [{ typ, jmeno }] }
  * privolej(nepritel) → nový slabší nepřítel (dodá hra, aby souboj zůstal čistou logikou)
  * nepratele: [{ nazev, hp, maxhp, dmg: [min,max], iniciativa, obrana, uhyb, schopnosti: [], boss? }]
+ * moznosti.prekvapeni: "hrac" = hráč zaútočil první (hraje první a první úder +50 %),
+ *                      "nepratele" = přepadení (v prvním kole hrají nejdřív nepřátelé)
  */
-export function vytvorSouboj(hrac, nepratele, r = Math.random, privolej = null) {
+export function vytvorSouboj(hrac, nepratele, r = Math.random, privolej = null, moznosti = {}) {
     const tal = efektyStromu(hrac.rytir, hrac.talenty || [], hrac.rad);
     // synergie zbraně a relikvie – síla podle úrovně relikvie
     const syn = { dmg: 0, krit: 0, presnost: 0, omraceniSance: 0, krvaceniSila: 0, blok: 0, zmrazeni: 0, rozmach: 0, dalsiUtok: 0, vampir: 0, poprava: 0 };
@@ -34,6 +36,8 @@ export function vytvorSouboj(hrac, nepratele, r = Math.random, privolej = null) 
         ef: { krvaceni: 0, otrava: 0, kyselina: 0, unava: 0, uskok: false, kryt: false, pokrik: 0, olovo: 0, stit: 0, slabina: false, trny: 0, stin: 0, zurivost: false, ruze: false, krvavaOcel: 0 },
         zabito: 0,
         prvniUtok: true,
+        prekvapeni: moznosti.prekvapeni || null,
+        bonusPrvni: moznosti.prekvapeni === "hrac" ? 0.5 : 0,
         dotHrac: { krvaceni: 0, otrava: 0 },
         pouziteRelikvie: [],
         ukradeno: null,
@@ -128,6 +132,11 @@ function noveKolo(s) {
     const ucastnici = [{ kdo: "hrac", ini: st.iniciativa + s.r() * 5 }];
     for (const n of zivi(s)) ucastnici.push({ kdo: n.id, ini: n.iniciativa + s.r() * 5 });
     s.fronta = ucastnici.sort((a, b) => b.ini - a.ini).map(u => u.kdo);
+    // první kolo po přepadení / prvním úderu: kdo překvapil, jde první
+    if (s.kolo === 1 && s.prekvapeni) {
+        const nepr = s.fronta.filter(k => k !== "hrac");
+        s.fronta = s.prekvapeni === "hrac" ? ["hrac", ...nepr] : [...nepr, "hrac"];
+    }
 }
 
 /** Posune souboj na dalšího, kdo hraje. Vrátí události začátku tahu (krvácení, omráčení…). */
@@ -321,6 +330,7 @@ function zautoc(s, st, d, cil, udalosti, { jistota = false } = {}) {
     let dmg = mezi(st.dmg[0], st.dmg[1], s.r) * (d.nasobek || 1) * (krit ? HRAC.kritNasobek + (s.tal.kritNasobek || 0) : 1);
     if (cil.hp < cil.maxhp * 0.3) dmg *= 1 + (s.tal.poprava || 0) + (s.syn.poprava || 0);
     if (s.prvniUtok && !d.panos) { dmg *= 1 + (s.tal.prvniUder || 0); s.prvniUtok = false; }
+    if (s.bonusPrvni && !d.panos) { dmg *= 1 + s.bonusPrvni; s.bonusPrvni = 0; }   // útok ze zálohy
     if (s.ef.zurivost && !d.panos) { dmg *= 2; s.ef.zurivost = false; }
     if (s.tal.protiZlu && (cil.boss || cil.varianta === "demon" || cil.varianta === "killer")) dmg *= 1 + s.tal.protiZlu;
     const pruraz = ruze ? 1 : d.pruraz || (krit ? 0.3 : 0);
@@ -441,6 +451,52 @@ export function tahNepritele(s) {
     if (!n || n.hp <= 0) return udalosti;
     const st = statyHrace(s);
     if (n.kletba > 0) n.kletba--;
+    // ---------- FÁZE BOSSŮ ----------
+    if (n.fazeMax) {
+        // 2. fáze (pod 50 % životů): zuřivost – silnější, rychlejší a přivolá pomoc
+        if (n.faze === 1 && n.hp <= n.maxhp * 0.5) {
+            n.faze = 2;
+            n.dmg = n.dmg.map(x => x * 1.3);
+            n.iniciativa += 2;
+            udalosti.push({ typ: "faze", kdo: n.id, text: "ZUŘIVOST!", zapis: `<strong>${n.nazev}</strong> zuří! Je silnější a rychlejší.` });
+            if (s.privolej && zivi(s).length < 4) {
+                const novy = s.privolej(n);
+                if (novy) {
+                    Object.assign(novy, { dot: { krvaceni: 0, krvaceniDmg: 0 }, omracen: false, id: novy.id || Math.random().toString(36).slice(2, 7) });
+                    s.nepratele.push(novy);
+                    udalosti.push({ typ: "privolani", kdo: n.id, novy: novy.id });
+                }
+            }
+            return udalosti;
+        }
+        // 3. fáze (pod 25 %, hlubší bossové): každý 3. tah ohlášený drtivý úder
+        if (n.fazeMax >= 3 && n.faze === 2 && n.hp <= n.maxhp * 0.25) {
+            n.faze = 3;
+            n.citacUderu = 0;
+            udalosti.push({ typ: "faze", kdo: n.id, text: "POSLEDNÍ VZDOR!", zapis: `<strong>${n.nazev}</strong> sbírá poslední síly – chystá drtivé údery!` });
+        }
+        if (n.faze === 3) {
+            if (n.nabiti) {
+                // drtivý úder: dvojnásobná síla, jde zčásti přes zbroj; postoj Kryt a úskok pomáhají
+                n.nabiti = false;
+                udalosti.push({ typ: "utok", kdo: n.id });
+                if (s.ef.uskok && sance(60, s.r)) { udalosti.push({ typ: "minul", cil: "hrac", kdo: n.id }); return udalosti; }
+                let dmg = mezi(n.dmg[0], n.dmg[1], s.r) * 2.2 * (1 - snizeni(st.obrana) * 0.5) * (s.ef.kryt ? 0.35 : 1);
+                dmg = Math.max(1, Math.round(dmg));
+                s.hrac.hp -= dmg;
+                udalosti.push({ typ: "text", text: "DRTIVÝ ÚDER!" });
+                udalosti.push({ typ: "zasah", cil: "hrac", dmg, kdo: n.id });
+                zkontrolujSmrtHrace(s, udalosti);
+                return udalosti;
+            }
+            n.citacUderu = (n.citacUderu || 0) + 1;
+            if (n.citacUderu % 3 === 1) {
+                n.nabiti = true;
+                udalosti.push({ typ: "faze", kdo: n.id, text: "NABÍRÁ SÍLU…", zapis: `<strong>${n.nazev}</strong> se napřahuje k drtivému úderu! Příští tah se kryj (postoj Kryt nebo Úskok).` });
+                return udalosti;
+            }
+        }
+    }
     // přivolání pomoci: místo útoku si zavolá slabšího pomocníka (max. 4 nepřátelé naráz)
     n.cekaniPrivolani = Math.max(0, (n.cekaniPrivolani || 0) - 1);
     if (n.schopnosti.includes("privolani") && s.privolej && !n.cekaniPrivolani && zivi(s).length < 4 && sance(n.boss ? 40 : 30, s.r)) {
@@ -521,7 +577,7 @@ export function zacatekSouboje(s) {
     const prvni = s.nepratele[0];
     if (prvni.schopnosti.includes("klon")) {
         const klon = {
-            ...prvni, id: prvni.id + "k", nazev: `${prvni.nazev} (klon)`, klon: true, boss: null,
+            ...prvni, id: prvni.id + "k", nazev: `${prvni.nazev} (klon)`, klon: true, boss: null, fazeMax: 0, faze: 0, nabiti: false,
             hp: Math.round(prvni.maxhp * (prvni.boss ? 0.35 : 0.6)), maxhp: Math.round(prvni.maxhp * (prvni.boss ? 0.35 : 0.6)),
             schopnosti: prvni.schopnosti.filter(x => x !== "klon"),
             dot: { krvaceni: 0, krvaceniDmg: 0 }, omracen: false

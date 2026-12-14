@@ -15,8 +15,10 @@ export function vahy(mapa, r = Math.random) {
 }
 export const noveId = () => Math.random().toString(36).slice(2, 10);
 
-export function novyNepritel(hloubka, r = Math.random) {
-    const [druh, n] = nahodne(Object.entries(NEPRATELE).filter(([, x]) => x.od <= hloubka), r);
+// druhVynucen: konkrétní druh (skupiny rozmístěné při tvorbě patra mají druhy předem dané)
+export function novyNepritel(hloubka, r = Math.random, druhVynucen = null) {
+    const [druh, n] = druhVynucen && NEPRATELE[druhVynucen] ? [druhVynucen, NEPRATELE[druhVynucen]]
+        : nahodne(Object.entries(NEPRATELE).filter(([, x]) => x.od <= hloubka), r);
     const varianta = hloubka < 3 ? "basic" : vahy({
         basic: VARIANTY.basic.sance,
         killer: VARIANTY.killer.sance + hloubka * 0.004,
@@ -53,16 +55,22 @@ export function novyBoss(idBosse, hloubka, porazeno, r = Math.random) {
         if (kandidati.length) schopnosti.push(nahodne(kandidati, r));
     }
     // statistiky jsou naladěné na hloubku „od“ – přepočítají se na skutečnou hloubku
-    const hpN = (1 + hloubka * RUST.hp) / (1 + b.od * RUST.hp);
-    const dmgN = (1 + hloubka * RUST.dmg) / (1 + b.od * RUST.dmg);
+    // bossové jsou výrazně silnější: víc životů, síly a obrany, fáze souboje (zuřivost, drtivé údery)
+    const hpN = (1 + hloubka * RUST.hp) / (1 + b.od * RUST.hp) * BOSS_SILA.hp;
+    const dmgN = (1 + hloubka * RUST.dmg) / (1 + b.od * RUST.dmg) * BOSS_SILA.dmg;
     if (!schopnosti.includes("privolani")) schopnosti.push("privolani");
     return {
         druh: b.druh, sprite: b.id, varianta: "boss", boss: b.id,   // sprite = vlastní obrázek bosse (img/kobka/prisery)
         nazev: b.nazev, hp: Math.round(b.hp * hpN), maxhp: Math.round(b.hp * hpN),
-        dmg: b.dmg.map(x => x * dmgN), iniciativa: b.iniciativa, uhyb: 5, obrana: b.obrana * Math.min(1.6, Math.max(0.6, dmgN)),
-        schopnosti, zlato: 60 + hloubka * 6
+        dmg: b.dmg.map(x => x * dmgN), iniciativa: b.iniciativa + 1, uhyb: 6, obrana: b.obrana * BOSS_SILA.obrana * Math.min(1.6, Math.max(0.6, dmgN / BOSS_SILA.dmg)),
+        schopnosti, zlato: Math.round((60 + hloubka * 6) * 1.5),
+        // fáze: 2 = zuřivost pod 50 % životů, 3 = drtivé údery pod 25 % (bossové od 50. patra a finále)
+        faze: 1, fazeMax: (b.patro || 0) >= 50 || b.finale ? 3 : 2
     };
 }
+
+// Síla bossů oproti původnímu ladění
+export const BOSS_SILA = { hp: 1.7, dmg: 1.3, obrana: 1.15 };
 
 // Strážce patra: zesílený nepřítel, který hlídá schody dolů (bez odměny do obchodu)
 const PRIDAVKY_STRAZCU = ["Obří", "Starý", "Krvavý", "Prastarý", "Proklatý", "Železný"];
