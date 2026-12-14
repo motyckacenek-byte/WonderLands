@@ -758,7 +758,7 @@ function ukazatelZivotu(g, n, p) {
     g.restore();
 }
 // Kreslená příšera (obrázek z img/kobka/prisery) s animací; vrací stejné údaje jako pixelová postava
-function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, cas = 0, seme = 0, utok = 0, smrt = 1, aura = null }) {
+function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, cas = 0, seme = 0, utok = 0, smrt = 1, aura = null, svetly = false }) {
     const img = obrazekPrisery(id);
     if (!img) return null;
     const info = PRISERY[id];
@@ -784,7 +784,8 @@ function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, po
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = "high";
     // nasvícení: dál od lucerny a hlouběji v kobce je postava tmavší, teplý nádech světla
-    const jas = Math.max(0.45, Math.min(1.05, 1.2 - z * 0.17)) * (1 - tmaPatra * 0.25) + (info.pohyb === "duch" ? 0.15 : 0);
+    // nepřátelé v dálce jsou dobře vidět (aby šlo zaútočit první), jen trochu ztmavlí
+    const jas = Math.max(svetly ? 0.72 : 0.45, Math.min(1.05, 1.2 - z * (svetly ? 0.08 : 0.17))) * (1 - tmaPatra * 0.25) + (info.pohyb === "duch" ? 0.15 : 0);
     if ("filter" in g) g.filter = `brightness(${jas.toFixed(2)}) sepia(0.14) saturate(0.92)`;
     if (aura) {
         // aura kolem vybraného cíle (červená) nebo postavy pod myší (světlá) – pulzuje
@@ -812,11 +813,11 @@ function kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, po
     return { x, y: spodek - vyska * 0.55, w: sirka, h: vyska, m: vyska / 12, vrsek: spodek - vyska, hd: true };
 }
 
-function kresliPostavu(g, jmeno, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, prebarvit = null, zalozni = null, cas = 0, seme = 0, utok = 0, smrt = 1, aura = null } = {}) {
+function kresliPostavu(g, jmeno, wx, z, vyskaSveta, { obrys, alfa = 1, bily = 0, posunY = 0, prebarvit = null, zalozni = null, cas = 0, seme = 0, utok = 0, smrt = 1, aura = null, svetly = false } = {}) {
     // kreslená příšera (boss podle ID, jinak podle druhu); dokud se obrázek načítá, pixelová postava
     for (const id of [jmeno, zalozni]) {
         if (id && PRISERY[id]) {
-            const p = kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa, bily, posunY, cas, seme, utok, smrt, aura });
+            const p = kresliPriseru(g, id, wx, z, vyskaSveta, { obrys, alfa, bily, posunY, cas, seme, utok, smrt, aura, svetly });
             if (p) return p;
         }
     }
@@ -1278,6 +1279,26 @@ export function kresliScenu(g, stav, cas) {
     // při otáčení ve 3D postava / předmět před hráčem na chvíli zmizí (otáčí se celý svět)
     const otaciSe = posledni3D && pv.svet.anim && pv.svet.anim.typ !== "krok";
 
+    // v průzkumu: skupiny nepřátel a předměty v chodbě před hráčem (od nejvzdálenějších)
+    if (!stav.nepratele?.length && pv?.vzdalene?.length && !otaciSe) {
+        for (const o of [...pv.vzdalene].sort((a, b) => b.z - a.z)) {
+            if (o.z < 0.9) continue;
+            if (o.predmet) {
+                kresliPostavu(g, o.typ, 0.15, o.z, o.typ === "truhla" ? 0.7 : 0.6, { zalozni: o.typ, cas, svetly: true,
+                    posunY: o.typ === "klic" || o.typ.startsWith("kamen") ? Math.sin(cas / 300) * 3 - 4 : 0 });
+                continue;
+            }
+            const n = o.druhy.length;
+            o.druhy.forEach((druh, i) => {
+                // skupina stojí v řadě napříč chodbou, prostřední o kousek dál
+                const wx = (i - (n - 1) / 2) * (n > 2 ? 0.5 : 0.62);
+                const z = o.z + (n > 2 && (i === 1 || i === 2) ? 0.35 : 0);
+                kresliPostavu(g, druh, wx, z, 0.85, { zalozni: druh, cas, seme: i + o.c, svetly: true,
+                    posunY: Math.sin(cas / 380 + i) * 0.6, obrys: "rgba(255,90,50,0.55)" });
+            });
+        }
+    }
+
     const polohy = [];
     if (stav.nepratele?.length) {
         // rozmístění jen pro viditelné (živé a právě umírající); polohy se vrací podle pořadí v souboji
@@ -1300,12 +1321,13 @@ export function kresliScenu(g, stav, cas) {
             const hloubkaK = Math.min(1, Math.max(0.45, (volno3D - 0.35) / 3.4));
             const z = ((dveRady ? [2.2, 2.85, 2.85, 2.2, 3.3][Math.min(i, 4)] : (boss ? 2.05 : 1.85) + (pocet - 1) * 0.25) - utok * 0.7) * hloubkaK;
             // obrys podle varianty (červená je vyhrazená pro auru vybraného cíle)
-            const obrys = boss ? "#e0b040" : n.varianta === "killer" ? "#a8551a" : n.varianta === "demon" ? "#8b2fc9" : null;
+            const obrys = boss ? (n.faze >= 2 ? "#ff4a14" : "#e0b040") : n.varianta === "killer" ? "#a8551a" : n.varianta === "demon" ? "#8b2fc9" : null;
             const alfa = n.hp <= 0 ? Math.max(0, n.animSmrt ?? 0) : n.klon ? 0.7 : 1;
             if (alfa <= 0) { polohy[puvodni] = null; return; }
             // červená aura = cíl útoku, světlá = nepřítel pod myší
-            const aura = n.hp > 0 && n.vybrany ? "255,40,30" : n.hp > 0 && stav.najeto === puvodni ? "255,225,170" : null;
-            const p = kresliPostavu(g, n.sprite, wx, z, boss ? 1.25 : 0.85, {
+            // boss nabíjející drtivý úder svítí zlatě (varování), jinak červená = cíl, světlá = pod myší
+            const aura = n.hp > 0 && n.nabiti ? "255,190,40" : n.hp > 0 && n.vybrany ? "255,40,30" : n.hp > 0 && stav.najeto === puvodni ? "255,225,170" : null;
+            const p = kresliPostavu(g, n.sprite, wx, z, boss ? (n.faze >= 2 ? 1.3 : 1.25) : 0.85, {
                 obrys, alfa, aura, bily: n.animZasah > 0 ? n.animZasah : 0, posunY: dech + (n.hp <= 0 ? (1 - alfa) * 20 : 0),
                 zalozni: n.druh, cas, seme: i + (n.id ? String(n.id).length : 0), utok: n.animUtok || 0, smrt: n.hp <= 0 ? alfa : 1
             });
@@ -1384,5 +1406,29 @@ export function kresliScenu(g, stav, cas) {
     }
     g.globalAlpha = 1;
     g.restore();
+    if (stav.oznameni) kresliOznameni(g, stav.oznameni, cas);
     return polohy;
+}
+
+// Oznámení nového prostředí (každých 10 pater): velký nápis, který se rozsvítí a zase zmizí
+function kresliOznameni(g, o, cas) {
+    if (o.od == null) o.od = cas;
+    const t = (cas - o.od) / 1000;      // cas je v milisekundách
+    if (t > 4.2) return;
+    const a = Math.min(1, t / 0.6, (4.2 - t) / 1.2);
+    g.save();
+    g.globalAlpha = a;
+    const grad = g.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, "rgba(0,0,0,0)"); grad.addColorStop(0.5, "rgba(0,0,0,0.65)"); grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 44, W, 50);
+    g.textAlign = "center";
+    g.fillStyle = "#c9b48a";
+    g.font = "600 7px Georgia, serif";
+    g.fillText(o.horni || "", W / 2, 58);
+    g.fillStyle = "#f3e2b8";
+    g.shadowColor = "rgba(255,180,90,0.8)"; g.shadowBlur = 8;
+    g.font = "700 17px Georgia, serif";
+    g.fillText(o.text, W / 2, 80);
+    g.restore();
 }

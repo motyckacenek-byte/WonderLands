@@ -217,6 +217,10 @@ export const OBCHODNIK = {
     od: 3,            // od jaké hloubky se může objevit
     sance: 0.08,      // šance v každé místnosti
     ceny: { kamen: 20, klic: 35, relikvie: 160, mapa: 1000 },   // mapa = Astroláb zeměměřiče, pevná cena bez slev
+    // obměna zboží (roll) a vylepšení obchodníka: počáteční ceny, každý další nákup ×2 (platí celou výpravu)
+    roll: 100,
+    vylepseni: 5000,
+    maxUroven: 5,
     cenaVeci: uroven => Math.round(18 * (uroven + 1) ** 1.6),
     vykup: (uroven, relikvie) => (relikvie ? 60 : Math.round(6 * (uroven + 1) ** 1.5))
 };
@@ -523,3 +527,8 @@ export function stromRytire(rytir, rad) {
     const zaklad = STROMY[rytir] || [];
     return STROMY_RADU[rad] ? [...zaklad.slice(0, 3), STROMY_RADU[rad]] : zaklad;
 }
+
+// Názvy prostředí – mění se každých 10 pater (stejné pořadí jako TEMATA ve scena3d.js)
+export const PROSTREDI = ["Hradní sklepení", "Mechové jeskyně", "Krypta", "Stoky", "Výhně", "Opuštěné doly",
+    "Ledové síně", "Houbová hlubina", "Písečná hrobka", "Obsidiánový chrám", "Propast"];
+export const prostrediPatra = patro => Math.min(PROSTREDI.length, Math.floor(((patro || 1) - 1) / 10) + 1);

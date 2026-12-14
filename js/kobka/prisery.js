@@ -35,6 +35,8 @@ export const PRISERY = {
     // zvláštní bossové
     "bezejmenny-rytir": { vyska: 1.05, pohyb: "chuze" },
     "cerny-rytir": { vyska: 1.05, pohyb: "stin" },
+    // obchodník Vendelín (ručně kreslený, s nůší na zádech)
+    obchodnik: { vyska: 0.95, pohyb: "chuze", pevna: true },
     // předměty v chodbě (img/kobka/predmety) – pevná velikost, nezvětšují se jako bossové
     truhla: { vyska: 0.52, pohyb: "predmet", slozka: "predmety", pevna: true },
     klic: { vyska: 0.34, pohyb: "predmet", slozka: "predmety", pevna: true },
