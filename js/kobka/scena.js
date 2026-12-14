@@ -10,12 +10,12 @@ import { obrazekVeci, obrazekZbraneHD } from "./vzhled.js";
 import { nasvit } from "./material.js";
 import { RADY, VYCHOZI_RAD } from "./data.js";
 import { PRISERY, obrazekPrisery, pohybPrisery, nactiPrisery } from "./prisery.js";
-import { obrazekLeve, obrazekPrave, kresliLevouRuku, kresliPravouRuku } from "./ruce.js";
+import { obrazekLeve, pravaRuka, kresliLevouRuku, kresliPravouRuku } from "./ruce.js";
 
 export const W = 400, H = 225;
 // Plátno má 3× vyšší rozlišení než logické souřadnice – textury jsou ostré, postavy zůstávají pixelové.
 export const SK = 3;
-const CX = 200, CY = 98, F = 150;
+const CX = 200, CY = 98, F = 172;   // musí odpovídat scena3d.js
 const SIRKA = 1.05, STROP = 0.95, PODLAHA = 0.78;
 const SEGMENT = 0.6, DALKA = 10;
 
@@ -732,8 +732,18 @@ function kresliRovne(g, o, cas) {
 
 // ---------- POSTAVY A PŘEDMĚTY V CHODBĚ ----------
 // Jméno a ukazatel životů nad nepřítelem (v logických pixelech, plátno je 3× ostřejší)
+// jmenovky v jednom snímku (aby se nepřekrývaly – překrývající se posunou výš)
+let jmenovky = [];
 function ukazatelZivotu(g, n, p) {
-    const bw = Math.max(34, Math.min(62, p.w * 0.75)), bx = p.x - bw / 2, by = Math.max(14, p.vrsek - 9);
+    const bw = Math.max(34, Math.min(62, p.w * 0.75)), bx = p.x - bw / 2;
+    let by = Math.max(14, p.vrsek - 9);
+    for (let pokus = 0; pokus < 4; pokus++) {
+        const koliduje = jmenovky.find(j => Math.abs(j.x - p.x) < (j.w + bw) / 2 + 3 && Math.abs(j.y - by) < 14);
+        if (!koliduje) break;
+        by = Math.max(14, koliduje.y - 15);
+        if (by === 14 && pokus) break;
+    }
+    jmenovky.push({ x: p.x, y: by, w: bw });
     const podil = Math.max(0, Math.min(1, n.hp / n.maxhp));
     g.save();
     g.textAlign = "center";
@@ -1193,7 +1203,7 @@ function kresliRuce(g, stav, cas) {
     // kreslené ruce (img/kobka/ruce): levá s relikvií, pravá se zbraní; jinak původní kreslené ruce
     const jdeSe = stav.faze === "chuze" || stav.pohled?.svet?.anim?.typ === "krok";
     const levaObr = obrazekLeve(stav.relikvie?.typ, stav.zbran?.typ);
-    const pravaObr = obrazekPrave(stav.zbran?.typ, stav.relikvie?.typ);
+    const pravaObr = pravaRuka(stav.zbran?.typ, stav.relikvie?.typ);
     const jde = stav.faze === "chuze";
     const kyv = jde ? Math.sin(cas / 140) * 3 : Math.sin(cas / 600) * 1.2;
     const kyv2 = jde ? Math.cos(cas / 140) * 2 : 0;
@@ -1300,6 +1310,7 @@ export function kresliScenu(g, stav, cas) {
     }
 
     const polohy = [];
+    jmenovky = [];
     if (stav.nepratele?.length) {
         // rozmístění jen pro viditelné (živé a právě umírající); polohy se vrací podle pořadí v souboji
         const vsichni = stav.nepratele;
@@ -1405,6 +1416,33 @@ export function kresliScenu(g, stav, cas) {
         g.fillText(t.t, t.x, t.y);
     }
     g.globalAlpha = 1;
+    // drtivý úder bosse: červený záblesk po okrajích obrazu
+    if ((stav.cervena || 0) > 0) {
+        const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.62);
+        vg.addColorStop(0, "rgba(160,0,0,0)");
+        vg.addColorStop(1, `rgba(170,10,10,${0.6 * stav.cervena})`);
+        g.fillStyle = vg;
+        g.fillRect(0, 0, W, H);
+    }
+    // hlášky souboje: lišta vlevo nahoře, nejnovější dole
+    (stav.hlasky || []).forEach((h, i) => {
+        const a = Math.max(0, Math.min(1, h.zivot * 2, (2.6 - h.zivot) * 6));
+        const y = 22 + i * 15;
+        g.globalAlpha = a;
+        g.font = "bold 9px Georgia, serif";
+        const w = g.measureText(h.t).width + 16;
+        const x = 8 - (1 - Math.min(1, (2.6 - h.zivot) * 5)) * 20;
+        const gr = g.createLinearGradient(x, 0, x + w + 20, 0);
+        gr.addColorStop(0, "rgba(10,6,4,0.85)"); gr.addColorStop(0.75, "rgba(10,6,4,0.6)"); gr.addColorStop(1, "rgba(10,6,4,0)");
+        g.fillStyle = gr;
+        g.fillRect(x, y - 9, w + 20, 13);
+        g.fillStyle = h.barva;
+        g.fillRect(x, y - 9, 2, 13);
+        g.textAlign = "left";
+        g.fillText(h.t, x + 8, y + 0.5);
+    });
+    g.globalAlpha = 1;
+    g.textAlign = "center";
     g.restore();
     if (stav.oznameni) kresliOznameni(g, stav.oznameni, cas);
     return polohy;
